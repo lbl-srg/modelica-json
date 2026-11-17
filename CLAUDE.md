@@ -1,0 +1,60 @@
+# modelica-json
+
+Translates Modelica/CDL to JSON, CXF (JSON-LD) and documentation. Work in
+progress: a translator from CXF back to CDL. See `test/roundtrip/README.md`.
+
+## Environment
+
+The tests need Node 24, the Modelica Buildings Library v12.1.0 and the
+Modelica Standard Library v4.0.0, as in `.travis.yml`. None of these is
+installed system-wide. They live next to the repository, in its parent
+directory:
+
+| Path (from the repository root) | Contents |
+|---|---|
+| `../.node/` | Node 24 (official linux-x64 build from nodejs.org) |
+| `../.tmp/` | Buildings v12.1.0 |
+| `../.msl/` | Modelica Standard Library v4.0.0 |
+
+Set these in every shell before running anything:
+
+```bash
+export PATH="$(cd .. && pwd)/.node/bin:$PATH"
+export MODELICAPATH="../.tmp:../.msl"
+```
+
+To recreate the environment from scratch, run this from the repository root:
+
+```bash
+cd ..
+curl -fsSLO https://nodejs.org/dist/latest-v24.x/SHASUMS256.txt
+f=$(grep -o 'node-v24[^ ]*-linux-x64.tar.xz' SHASUMS256.txt)
+curl -fsSLO "https://nodejs.org/dist/latest-v24.x/$f"
+grep " $f\$" SHASUMS256.txt | sha256sum -c -
+mkdir -p .node && tar -xJf "$f" -C .node --strip-components=1 && rm "$f" SHASUMS256.txt
+git clone --depth=1 --branch v12.1.0 https://github.com/lbl-srg/modelica-buildings .tmp
+git clone --depth=1 --branch v4.0.0 https://github.com/modelica/ModelicaStandardLibrary .msl
+cd modelica-json && npm install
+```
+
+## Commands
+
+```bash
+npm test                                          # all tests and the linter (standard); about 2 minutes
+npx mocha --timeout 120000 test/test_roundtrip.js # round trip only; about 1 second, MODELICAPATH not needed
+npx standard                                      # linter only
+node test/roundtrip/compare.js A.mo B.mo [--profile fidelity] [--canonical]
+```
+
+`make test` runs `npm test`. The Makefile includes `.env`, which must exist
+but can be empty.
+
+## Constraints
+
+- CDL, and the way this package exports CDL to CXF, can't be changed for the
+  round trip. The CXF-to-CDL translator works with the CXF references as they
+  are. Something CXF doesn't record is a `CXF_LOSSES` rule in
+  `lib/cdlEquivalence.js` if it doesn't change what a controller computes, and
+  a question for a person if it does.
+- Don't add a Modelica simulator, such as OpenModelica, as a dependency.
+- The code style is `standard`, and `npm test` fails on a lint error.

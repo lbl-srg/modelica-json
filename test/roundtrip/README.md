@@ -17,9 +17,16 @@ identical. This directory holds the test setup for it:
 - **A (here):** the round-tripped CDL is equivalent to the original. Both are
   parsed with this package's parser, and the comparison ignores what doesn't
   change a class. Nothing is simulated.
-- **B (planned):** CXF(CDL'(CXF(x))) is isomorphic to CXF(x).
-- **C (planned):** both are simulated with the same inputs, and the outputs
-  are compared.
+- **B (planned, once the translator passes Level A for the flat fixtures):**
+  CXF(CDL'(CXF(x))) is graph-isomorphic to CXF(x). It needs no new
+  dependencies, since `rdflib` is already one.
+- **C (not planned):** simulate the original and the round trip with the same
+  inputs and compare the outputs. That needs a Modelica simulator such as
+  OpenModelica, and this package won't depend on one. Level A compares the
+  classes themselves, which is stricter than comparing outputs.
+
+To set up the environment and run the tests, see `CLAUDE.md` at the root of
+the repository.
 
 ## What "equivalent" means
 
@@ -82,6 +89,10 @@ change what is removed:
 - **Compare graphics too:** remove `'graphics'` from the profile's
   `annotationsIn(...)` call in `PROFILES`. A one-off variant also works:
   `{ ...PROFILES.fidelity, stripAnnotations: annotationsIn('documentation') }`.
+  Expect CXF losses here as well. The `S231:graphics` strings have unbalanced
+  parentheses, for example `"Placement(transformation(...)),iconTransformation(...)))"`,
+  and connection `Line` annotations aren't in CXF at all. Each of these would
+  need a `CXF_LOSSES` rule.
 - **Remove a new annotation:** add its name to a category.
 - **Add a profile:** add an entry to `PROFILES`. `test_roundtrip.js` runs the
   round trip under every profile, and `known-gaps.json` takes a section per profile.
@@ -107,6 +118,16 @@ no `@graph`: a file with a single node is that node.
 
 The translator can build the simplified `json` (`schema-cdl.json`) and print
 it with the existing `json2mo/`, which already backs `-o modelica`.
+
+Notes on the CXF that the translator reads:
+- Units: `fromCxf(node, { context: cxf['@context'] })` in `lib/qudt.js`
+  returns the CDL `{ unit, quantity, displayUnit }` of a CXF node. For single
+  values, use `qudtToUnit()` and `qudtToQuantity()`. `S231:displayUnit` is
+  the CDL string as written.
+- `final` on a value is `S231:isFinal` on the node of the modified parameter,
+  for example `ex:...gain.k`.
+- The package node in `FromModelica/package.jsonld` has the id `ex:package`.
+  Its class path is only in `S231:label`.
 
 ## Running
 
