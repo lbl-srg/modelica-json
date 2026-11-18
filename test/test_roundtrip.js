@@ -93,6 +93,10 @@ mo.describe('lib/cdlEquivalence.js', function () {
         block('  parameter Real a = 1;\n  parameter Real b = 2;'),
         block('  parameter Real b = 2, a = 1;'))
     })
+    mo.it('the order of arguments of a repeated name', function () {
+      const text = block('  parameter Real k = 1;\n  annotation(__cdl(propagate(instance="a", generatePointlist=true), propagate(instance="b", generatePointlist=false)));')
+      assertEquivalent(text, mutate(text, /\(propagate\((.*)\), propagate\((.*)\)\)\)/, '(propagate($2), propagate($1)))'), { ...eq.PROFILES.fidelity, cxfLosses: [] })
+    })
     mo.it('whitespace and the spelling of numeric literals', function () {
       assertEquivalent(
         block('  parameter Real k = 1e3*(x +1);\n  parameter Real x = 0.50;'),
@@ -135,6 +139,10 @@ mo.describe('lib/cdlEquivalence.js', function () {
     })
     mo.it('another numeric literal', function () {
       assertDifferent(block('  parameter Integer n = 2;'), block('  parameter Integer n = 20;'), /n\/.*expression/)
+    })
+    mo.it('another argument of a repeated name', function () {
+      const text = block('  parameter Real k = 1;\n  annotation(__cdl(propagate(instance="a", generatePointlist=true), propagate(instance="b", generatePointlist=true)));')
+      assertDifferent(text, mutate(text, /instance="a"/, 'instance="c"'), /propagate/, { ...eq.PROFILES.fidelity, cxfLosses: [] })
     })
     mo.it('an unknown annotation, under every built-in profile', function () {
       for (const profile of Object.values(eq.PROFILES)) {
