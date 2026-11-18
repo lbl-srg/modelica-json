@@ -56,7 +56,7 @@ Two known limitations:
 Neither CDL nor its translation to CXF can be changed, so the translator
 works with the CXF as it is. Where CXF doesn't record something, no
 translator can restore it. These losses are named rules in `CXF_LOSSES`, and
-both built-in profiles ignore all of them (`cxfLosses`). None of them changes
+all built-in profiles ignore all of them (`cxfLosses`). None of them changes
 what a controller computes:
 
 | Rule | CXF drops | Example |
@@ -70,11 +70,12 @@ what a controller computes:
 | `unrecordedAnnotations` | the annotations of the categories `documentation` (but `Documentation`), `dialog` and `toolHints` (`UNRECORDED_ANNOTATIONS`) | `Dialog(group="Gains")` in Parameter2, `defaultComponentName`, `uses` |
 | `componentDocumentation` | `Documentation` of a component (CXF keeps it for classes) | MisplacedInfoWithComponent |
 | `cdlEntries` | the `__cdl` entries that have no CXF property (`RECORDED_CDL_ENTRIES` lists those that do) | `__cdl(connection(hardwired=true), trend(...))` in MyController |
+| `connectionComments` | the description and annotation of a `connect` clause, such as its `Line`: CXF records only the two connectors (`S231:isConnectedTo`) | `connect(add2.y, y) annotation (Line(points={{12,0},{120,0}}, ...))` in MyController |
 | `propagatedPointlists` | whether `S231:generatePointlist` of an instance is its own or comes from `propagate()` of the class, and the other entries of `propagate()`. The flags of an instance are compared as a set. | `propagate(instance="subCon1", generatePointlist=false)` next to subCon1's own `true` in MyControllerWithExportAnnotation1 |
 
 A rule ignores exactly one kind of loss, wherever it occurs. Exempting whole
 fixtures in the ledger would also hide any other difference in them. To see
-everything CXF loses, use `{ ...PROFILES.fidelity, cxfLosses: [] }`. If you
+everything CXF loses, use `{ ...PROFILES.graphics, cxfLosses: [] }`. If you
 find a new loss, add a rule and a test for it in the `CXF_LOSSES` test of
 `test_roundtrip.js`. That test fails while a rule has no test.
 
@@ -88,18 +89,14 @@ from `S231:hasParameter`.
 | Profile | Removes | Use |
 |---|---|---|
 | `behavior` | annotations in the categories `graphics`, `documentation`, `dialog`, `toolHints` and `cdl`, plus descriptions | Must pass: the controls are the same. |
-| `fidelity` | annotations in the `graphics` category only; descriptions are kept | Everything CXF carries. |
+| `fidelity` | annotations in the `graphics` category only; descriptions are kept | Everything CXF carries but the graphics. |
+| `graphics` | nothing | Everything CXF carries, including the `Placement` of the components and the `Icon` and `Diagram` of the class. |
 
 The annotation names in each category are in `ANNOTATION_CATEGORIES`. To
 change what is removed:
 
-- **Compare graphics too:** remove `'graphics'` from the profile's
-  `annotationsIn(...)` call in `PROFILES`. A one-off variant also works:
+- **A variant of a profile:** spread it, for example
   `{ ...PROFILES.fidelity, stripAnnotations: annotationsIn('documentation') }`.
-  Expect CXF losses here as well. The `S231:graphics` strings have unbalanced
-  parentheses, for example `"Placement(transformation(...)),iconTransformation(...)))"`,
-  and connection `Line` annotations aren't in CXF at all. Each of these would
-  need a `CXF_LOSSES` rule.
 - **Remove a new annotation:** add its name to a category.
 - **Add a profile:** add an entry to `PROFILES`. `test_roundtrip.js` runs the
   round trip under every profile, and `known-gaps.json` takes a section per profile.
@@ -140,6 +137,11 @@ Notes on the CXF that the translator reads:
   `S231:label`; the two names differ in MyControllerWithPropagate.
 - A package is typed `S231:Block`, like a block. The translator writes a
   package for `ex:package`, and for a class that has constants only.
+- `S231:graphics` is the `Placement` of a component, with one `)` too many
+  after each `transformation(...)` and `iconTransformation(...)`, as in
+  `"Placement(transformation(extent={{-10,-10},{10,10}})))"`. The translator
+  removes it. `S231:icon` and `S231:diagram` are the arguments of `Icon(...)`
+  and `Diagram(...)`, and are balanced.
 - String values (of String parameters, `Documentation`, `__cdl` entries) lose
   every `"`, so the escape `\"` arrives as `\`. Descriptions keep their escapes.
 

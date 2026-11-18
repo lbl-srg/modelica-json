@@ -152,7 +152,7 @@ mo.describe('lib/cdlEquivalence.js', function () {
   })
 
   mo.describe('ignores what CXF does not record, unless the profile says otherwise', function () {
-    const noLosses = { ...eq.PROFILES.fidelity, cxfLosses: [] }
+    const noLosses = { ...eq.PROFILES.graphics, cxfLosses: [] }
     const cases = {
       finalOnAttributes: [
         read('FromModelica/VariableModification.mo'),
@@ -194,7 +194,11 @@ mo.describe('lib/cdlEquivalence.js', function () {
         read('FromModelica/MyControllerWithPropagate.mo'),
         // subCon1 has its own generatePointlist=true, as propagated.
         (t) => mutate(t, /propagate\(instance="subCon1", generatePointlist=true\),/, ''),
-        /propagate/]
+        /propagate/],
+      connectionComments: [
+        read('FromModelica/MyController.mo'),
+        (t) => mutate(t, /connect\(add2\.y, y\)\s*annotation \(Line\(points=\{\{12,0\},\{120,0\}\}, color=\{0,0,127\}\)\)/, 'connect(add2.y, y)'),
+        /equations/]
     }
     as.deepStrictEqual(Object.keys(cases).sort(), Object.keys(eq.CXF_LOSSES).sort(), 'every CXF loss has a test')
     for (const [loss, [text, change, pattern]] of Object.entries(cases)) {
@@ -210,10 +214,16 @@ mo.describe('lib/cdlEquivalence.js', function () {
   })
 
   mo.describe('profiles', function () {
-    mo.it('can be changed to compare the graphics', function () {
-      const withGraphics = { ...eq.PROFILES.fidelity, stripAnnotations: [] }
-      assertDifferent(read('FromModelica/MyController.mo'), read('roundtrip/cases/MyControllerRewritten.mo'), /Placement/, withGraphics)
-      assertDifferent(read('FromModelica/MyController.mo'), read('roundtrip/cases/MyControllerRewritten.mo'), /Line/, withGraphics)
+    mo.it('graphics compares the graphics, which the others do not', function () {
+      const original = read('FromModelica/MyController.mo')
+      const rewritten = read('roundtrip/cases/MyControllerRewritten.mo')
+      assertDifferent(original, rewritten, /Placement/, eq.PROFILES.graphics)
+      // The lines of the connections are a CXF loss, see connectionComments.
+      assertDifferent(original, rewritten, /Line/, { ...eq.PROFILES.graphics, cxfLosses: [] })
+      const moved = mutate(original, /extent=\{\{-10,-10\},\{10,10\}\}/, 'extent={{-10,-12},{10,8}}')
+      assertDifferent(original, moved, /add2\/.*Placement/, eq.PROFILES.graphics)
+      assertEquivalent(original, moved, eq.PROFILES.fidelity)
+      assertDifferent(original, mutate(original, /Text\(\n\s*lineColor=\{0,0,255\}/, 'Text(\n lineColor={0,0,254}'), /Icon/, eq.PROFILES.graphics)
     })
     mo.it('are built from annotation categories, which must exist', function () {
       as.deepStrictEqual(eq.annotationsIn('graphics'), ['Placement', 'Line', 'Icon', 'Diagram'])
