@@ -164,10 +164,13 @@ missing on one side.
 - Something CXF doesn't record isn't a ledger entry. It is a `CXF_LOSSES`
   rule, see above.
 
-The one entry, `MisplacedInfoWithEquation`, breaks this rule on purpose: CXF
-records only connect clauses, so its equation `y2 = k * u` is lost. That
-changes what the block computes, so it can't be a `CXF_LOSSES` rule, and it
-stays listed until a person decides what to do with it.
+The one entry, `MisplacedInfoWithEquation`, is an exception: the fixture is
+not valid CDL. Its equation `y2 = k * u` is allowed in Modelica but not in
+CDL, whose equation section "can only contain connections and annotations"
+(CDL specification, section 7.9 Equations). CXF records only connect clauses,
+so the equation is lost. This changes what the block computes, so it is not a
+`CXF_LOSSES` rule, but valid CDL can't lose information this way. The fixture
+exists to test where the parser accepts a `Documentation` annotation.
 
 ## Loop for an agent
 
