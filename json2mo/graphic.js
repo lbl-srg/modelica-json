@@ -73,10 +73,10 @@ function placementParse (obj) {
     strArr.push('iconVisible=' + util.format('%s', iconVisible))
   }
   if (transformation != null) {
-    strArr.push('transformation' + transformationParse(transformation) + ')')
+    strArr.push('transformation' + transformationParse(transformation))
   }
   if (iconTransformation != null) {
-    strArr.push('iconTransformation' + transformationParse(iconTransformation) + ')')
+    strArr.push('iconTransformation' + transformationParse(iconTransformation))
   }
   return 'Placement(' + strArr.join(',') + ')'
 }

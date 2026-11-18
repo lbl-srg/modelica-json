@@ -70,3 +70,34 @@ mo.describe('json2mo/expression.js', function () {
     })
   })
 })
+
+mo.describe('json2mo/graphic.js', function () {
+  const graphicParser = require('../json2mo/graphic.js')
+  const extent = (x1, y1, x2, y2) => [{ x: x1, y: y1 }, { x: x2, y: y2 }]
+
+  mo.it('closes each transformation of a Placement once', function () {
+    as.equal(
+      graphicParser.parse({ Placement: { transformation: { extent: extent(-10, -10, 10, 10) } } }),
+      'Placement(transformation(extent={{-10,-10},{10,10}}))')
+    as.equal(
+      graphicParser.parse({
+        Placement: {
+          transformation: { extent: extent(-140, 20, -100, 60) },
+          iconTransformation: { origin: { x: 0, y: 1 }, extent: extent(-140, 40, -100, 80), rotation: 90 }
+        }
+      }),
+      'Placement(transformation(extent={{-140,20},{-100,60}}),' +
+        'iconTransformation(origin={0,1},extent={{-140,40},{-100,80}},rotation=90))')
+  })
+
+  mo.it('prints the Placements of a class so that they parse and are unchanged', function () {
+    const fs = require('fs')
+    const path = require('path')
+    const eq = require('../lib/cdlEquivalence.js')
+    const storedDefinition = require('../json2mo/storedDefinition.js')
+    const json = JSON.parse(fs.readFileSync(path.join(__dirname, 'reference', 'json', 'FromModelica', 'MyController.json'), 'utf8'))
+    const original = fs.readFileSync(path.join(__dirname, 'FromModelica', 'MyController.mo'), 'utf8')
+    const result = eq.compareModelica(original, storedDefinition.parse(json, false), eq.PROFILES.graphics)
+    as.ok(result.equivalent, eq.formatDiffs(result.diffs))
+  })
+})

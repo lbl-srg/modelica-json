@@ -137,11 +137,9 @@ Notes on the CXF that the translator reads:
   `S231:label`; the two names differ in MyControllerWithPropagate.
 - A package is typed `S231:Block`, like a block. The translator writes a
   package for `ex:package`, and for a class that has constants only.
-- `S231:graphics` is the `Placement` of a component, with one `)` too many
-  after each `transformation(...)` and `iconTransformation(...)`, as in
-  `"Placement(transformation(extent={{-10,-10},{10,10}})))"`. The translator
-  removes it. `S231:icon` and `S231:diagram` are the arguments of `Icon(...)`
-  and `Diagram(...)`, and are balanced.
+- `S231:graphics` is the `Placement` annotation of a component, and
+  `S231:icon` and `S231:diagram` are the arguments of `Icon(...)` and
+  `Diagram(...)` of the class.
 - String values (of String parameters, `Documentation`, `__cdl` entries) lose
   every `"`, so the escape `\"` arrives as `\`. Descriptions keep their escapes.
 
