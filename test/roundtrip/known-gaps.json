@@ -6,6 +6,10 @@
     "so that an entry is removed as soon as the gap is closed. Only list a gap whose cause is known.",
     "What CXF itself does not record is not listed here: it is a rule of lib/cdlEquivalence.js, see CXF_LOSSES."
   ],
-  "behavior": {},
-  "fidelity": {}
+  "behavior": {
+    "FromModelica/MisplacedInfoWithEquation": "Not a translator gap, and awaiting a decision: CXF records only the connect clauses of an equation section, so the equation 'y2 = k * u' is lost, which changes what the block computes. CDL itself allows only connect clauses as equations."
+  },
+  "fidelity": {
+    "FromModelica/MisplacedInfoWithEquation": "Not a translator gap, and awaiting a decision: CXF records only the connect clauses of an equation section, so the equation 'y2 = k * u' is lost, which changes what the block computes. CDL itself allows only connect clauses as equations."
+  }
 }

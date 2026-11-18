@@ -64,10 +64,17 @@ what a controller computes:
 | `finalOnAttributes` | `final` on attributes (`unit`, `min`, ...). CXF keeps `final` on values (`gain(final k=k)` gives `S231:isFinal`), and that one is still compared. | `abs(u(final unit="K"))` in VariableModification |
 | `finalOnDeclarations` | `final` on declarations | `final parameter Real TOutHigLimCutHig` in Enable |
 | `siTypes` | the type of a `Modelica.SIunits.*` parameter, which is compared as `Real` | `parameter Modelica.SIunits.Area ARound` in ExtendsClause_1 |
+| `classDescriptions` | the description of a class (not of an enumeration type) | `block Block1 "A block that instantiates nothing"` |
+| `constrainedComments` | the description and annotation of a declaration with `constrainedby` | `con ... constrainedby ...CivilTime "Replaceable block, ..."` in ReplaceableBlock |
+| `quantityKinds` | the `quantity`, of which only the QUDT quantity kind is kept, so it is compared by that kind | `quantity="PressureDifference"` becomes `quantitykind:Pressure` in ParameterWithAttributes |
+| `unrecordedAnnotations` | the annotations of the categories `documentation` (but `Documentation`), `dialog` and `toolHints` (`UNRECORDED_ANNOTATIONS`) | `Dialog(group="Gains")` in Parameter2, `defaultComponentName`, `uses` |
+| `componentDocumentation` | `Documentation` of a component (CXF keeps it for classes) | MisplacedInfoWithComponent |
+| `cdlEntries` | the `__cdl` entries that have no CXF property (`RECORDED_CDL_ENTRIES` lists those that do) | `__cdl(connection(hardwired=true), trend(...))` in MyController |
+| `propagatedPointlists` | whether `S231:generatePointlist` of an instance is its own or comes from `propagate()` of the class, and the other entries of `propagate()`. The flags of an instance are compared as a set. | `propagate(instance="subCon1", generatePointlist=false)` next to subCon1's own `true` in MyControllerWithExportAnnotation1 |
 
 A rule ignores exactly one kind of loss, wherever it occurs. Exempting whole
 fixtures in the ledger would also hide any other difference in them. To see
-everything CXF loses, use `{ ...PROFILES.behavior, cxfLosses: [] }`. If you
+everything CXF loses, use `{ ...PROFILES.fidelity, cxfLosses: [] }`. If you
 find a new loss, add a rule and a test for it in the `CXF_LOSSES` test of
 `test_roundtrip.js`. That test fails while a rule has no test.
 
@@ -116,8 +123,9 @@ The test reads the committed CXF references (`test/reference/cxf/<fixture>.jsonl
 so it doesn't depend on running the CDL→CXF direction. Some references have
 no `@graph`: a file with a single node is that node.
 
-The translator can build the simplified `json` (`schema-cdl.json`) and print
-it with the existing `json2mo/`, which already backs `-o modelica`.
+`lib/cxfToModelica.js` writes the Modelica text directly. The values in CXF
+are already Modelica text (expressions are printed by `json2mo` on export),
+so there is little to gain from building the simplified `json` first.
 
 Notes on the CXF that the translator reads:
 - Units: `fromCxf(node, { context: cxf['@context'] })` in `lib/qudt.js`
@@ -128,6 +136,12 @@ Notes on the CXF that the translator reads:
   for example `ex:...gain.k`.
 - The package node in `FromModelica/package.jsonld` has the id `ex:package`.
   Its class path is only in `S231:label`.
+- The id of the class node is `<within>.<file name>`, and the class name is
+  `S231:label`; the two names differ in MyControllerWithPropagate.
+- A package is typed `S231:Block`, like a block. The translator writes a
+  package for `ex:package`, and for a class that has constants only.
+- String values (of String parameters, `Documentation`, `__cdl` entries) lose
+  every `"`, so the escape `\"` arrives as `\`. Descriptions keep their escapes.
 
 ## Running
 
@@ -150,7 +164,10 @@ missing on one side.
 - Something CXF doesn't record isn't a ledger entry. It is a `CXF_LOSSES`
   rule, see above.
 
-The ledger is empty for now.
+The one entry, `MisplacedInfoWithEquation`, breaks this rule on purpose: CXF
+records only connect clauses, so its equation `y2 = k * u` is lost. That
+changes what the block computes, so it can't be a `CXF_LOSSES` rule, and it
+stays listed until a person decides what to do with it.
 
 ## Loop for an agent
 

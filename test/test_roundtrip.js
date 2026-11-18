@@ -152,7 +152,7 @@ mo.describe('lib/cdlEquivalence.js', function () {
   })
 
   mo.describe('ignores what CXF does not record, unless the profile says otherwise', function () {
-    const noLosses = { ...eq.PROFILES.behavior, cxfLosses: [] }
+    const noLosses = { ...eq.PROFILES.fidelity, cxfLosses: [] }
     const cases = {
       finalOnAttributes: [
         read('FromModelica/VariableModification.mo'),
@@ -165,7 +165,36 @@ mo.describe('lib/cdlEquivalence.js', function () {
       siTypes: [
         read('FromModelica/Parameter3.mo'),
         (t) => mutate(t, /Modelica\.SIunits\.Temperature myParUnit/, 'Real myParUnit'),
-        /myParUnit\/component_clause\/type_specifier/]
+        /myParUnit\/component_clause\/type_specifier/],
+      classDescriptions: [
+        read('FromModelica/Block1.mo'),
+        (t) => mutate(t, / "A block that instantiates nothing"/, ''),
+        /Block1\/.*description_string/],
+      constrainedComments: [
+        read('FromModelica/ReplaceableBlock.mo'),
+        (t) => mutate(t, /\n\s*"Replaceable block[^"]*"/, ''),
+        /con\/description/],
+      quantityKinds: [
+        read('FromModelica/ParameterWithAttributes.mo'),
+        (t) => mutate(t, /quantity="PressureDifference"/, 'quantity="Pressure"'),
+        /kP\/.*\/quantity\//],
+      unrecordedAnnotations: [
+        read('FromModelica/Parameter2.mo'),
+        (t) => mutate(t, / annotation\(Dialog\(group="Gains"\)\)/, ''),
+        /myParInGroup\/.*annotation/],
+      componentDocumentation: [
+        read('FromModelica/MisplacedInfoWithComponent.mo'),
+        (t) => mutate(t, /\n\n {2}annotation \(Documentation\(info="[^"]*"\)\);/, ';'),
+        /bloPub\/.*annotation/],
+      cdlEntries: [
+        read('FromModelica/MyController.mo'),
+        (t) => mutate(t, /,\n\s*__cdl\(connection\(hardwired=true\), trend\(interval=60, enable=true\)\)/, ''),
+        /u1\/.*annotation/],
+      propagatedPointlists: [
+        read('FromModelica/MyControllerWithPropagate.mo'),
+        // subCon1 has its own generatePointlist=true, as propagated.
+        (t) => mutate(t, /propagate\(instance="subCon1", generatePointlist=true\),/, ''),
+        /propagate/]
     }
     as.deepStrictEqual(Object.keys(cases).sort(), Object.keys(eq.CXF_LOSSES).sort(), 'every CXF loss has a test')
     for (const [loss, [text, change, pattern]] of Object.entries(cases)) {
