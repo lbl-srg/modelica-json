@@ -105,19 +105,58 @@ user's go-ahead (`graphic.js`). Ask first.
 - `ExtendsClause_2` and `ExtendsClause_3`: two `extends`. The export rejects
   them on purpose (`checkValidCdl()`), and `test_parser.js` checks that.
 
+### Change to the CXF export, to discuss with the maintainers
+
+**`PressureDifference` is now exported with `qudt:isDeltaQuantity true`**
+(2026-11-20, on this branch). Before, CXF mapped both
+`quantity="PressureDifference"` and `quantity="AbsolutePressure"` to
+`quantitykind:Pressure` (`MODELICA_TO_QUDT_QK` in `lib/qudtVocab.js`),
+because QUDT has no `PressureDifference` quantity kind. The translator could
+only write `quantity="Pressure"` back, and the `quantityKinds` loss rule
+treated that as harmless.
+
+It isn't harmless. §7.7.4 sets the default of a removed `RealInput` with
+`unit="Pa"` and no `__cdl(default)` from the quantity: 0 Pa for a
+`PressureDifference`, 101325 Pa otherwise. Buildings v12.1.0 has no
+`__cdl(default)` in `Controls/OBC`, and four conditional `PressureDifference`
+inputs with no default, all in G36 AHU controllers: `dpBui` and `dpMinOutDam`
+in `AHUs/MultiZone/VAV/Controller.mo`, `dpMinOutDam` in
+`AHUs/MultiZone/VAV/Economizers/Controller.mo`, and `dpBui` in
+`AHUs/SingleZone/VAV/Controller.mo`. After a round trip, a removed one would
+default to 101325 Pa instead of 0 Pa. §7.17.1 also uses the quantity to catch
+a `PressureDifference` connected to an absolute pressure.
+
+What changed:
+
+- `lib/qudtVocab.js`: `DELTA_QUANTITIES` lists the quantities whose QUDT
+  kind doesn't record that they are a difference. Only `PressureDifference`
+  is listed. `TemperatureDifference` has its own kind, so it isn't.
+- `lib/cxfExtractor.js` and `toCxf()` in `lib/qudt.js` add
+  `qudt:isDeltaQuantity true` next to `qudt:hasQuantityKind`.
+  `fromCxf()` reads it back, so the translator writes `PressureDifference`.
+- `lib/s231ClassesProperties.ttl` allows `qudt:isDeltaQuantity`
+  (`xsd:boolean`) on the four shapes that allow `qudt:hasQuantityKind`.
+- `lib/cdlEquivalence.js`: the `quantityKinds` rule no longer equates
+  `PressureDifference` with `Pressure`.
+- References: `test/reference/cxf/FromModelica/ParameterWithAttributes.jsonld`
+  and `test/reference/cxf/CXF-Core.jsonld`.
+
+Why this property: QUDT defines `qudt:isDeltaQuantity` (schema 3.5.3) as a
+boolean that marks a `qudt:Quantity` as a change or interval, not an absolute
+value. The description of `quantitykind:GaugePressure` says a quantity of
+that kind "would typically also assert" it. `GaugePressure` itself was not
+used, because not every pressure difference is relative to the atmosphere (a
+pressure drop across a filter isn't). The CXF nodes aren't typed
+`qudt:Quantity`, but they already carry `qudt:hasUnit` and
+`qudt:hasQuantityKind`.
+
+Questions for the maintainers: Is this acceptable in CXF, or should it be
+an `S231` property? Should `TemperatureDifference` also get the flag, for
+consistency, even though its kind already says it?
+
 ### Decisions for the user
 
-1. **`PressureDifference` can change behavior, but the `quantityKinds` loss
-   rule treats it as harmless.** CXF maps both `quantity="PressureDifference"`
-   and `quantity="AbsolutePressure"` to `quantitykind:Pressure`
-   (`MODELICA_TO_QUDT_QK` in `lib/qudtVocab.js`), because QUDT v3.1.11 has no
-   `PressureDifference` quantity kind. Only `Pressure` and `GaugePressure`
-   exist. But §7.7.4 uses the quantity to set the default value of a removed
-   `RealInput` with `unit="Pa"` and no `__cdl(default)`: 0 Pa for
-   `PressureDifference`, 101325 Pa otherwise. §7.17.1 also uses the quantity
-   to reject connecting a `PressureDifference` to an `AbsolutePressure`. One
-   option is to also keep the CDL quantity string in CXF.
-   `TemperatureDifference` has its own QUDT kind and is not affected.
+1. **`PressureDifference`**: resolved by the export change above.
 2. **§7.14 says `replaceable`, `constrainedby` and `redeclare` "must be
    evaluated and removed (absent from CXF)".** The export keeps them as
    `S231:isReplaceable`, `S231:constrainedBy` and `S231:redeclare`, and the

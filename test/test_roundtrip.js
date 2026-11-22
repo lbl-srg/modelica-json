@@ -144,6 +144,15 @@ mo.describe('lib/cdlEquivalence.js', function () {
       const text = block('  parameter Real k = 1;\n  annotation(__cdl(propagate(instance="a", generatePointlist=true), propagate(instance="b", generatePointlist=true)));')
       assertDifferent(text, mutate(text, /instance="a"/, 'instance="c"'), /propagate/, { ...eq.PROFILES.fidelity, cxfLosses: [] })
     })
+    mo.it('a pressure difference made an absolute pressure, under every built-in profile', function () {
+      // CXF records PressureDifference with qudt:isDeltaQuantity true. CDL
+      // needs it: a removed input with unit="Pa" defaults to 0 Pa for a
+      // PressureDifference and 101325 Pa otherwise (CDL specification, 7.7.4).
+      const text = block('  Buildings.Controls.OBC.CDL.Interfaces.RealInput dp(final unit="Pa", final quantity="PressureDifference") if have_dp;\n  parameter Boolean have_dp = true;')
+      for (const profile of Object.values(eq.PROFILES)) {
+        assertDifferent(text, mutate(text, /"PressureDifference"/, '"Pressure"'), /dp\/.*\/quantity\//, profile)
+      }
+    })
     mo.it('an unknown annotation, under every built-in profile', function () {
       for (const profile of Object.values(eq.PROFILES)) {
         assertDifferent(block('  parameter Real k = 1 annotation(__vendor(x=1));'), block('  parameter Real k = 1;'), /__vendor/, profile)
@@ -175,8 +184,8 @@ mo.describe('lib/cdlEquivalence.js', function () {
         (t) => mutate(t, /\n\s*"Replaceable block[^"]*"/, ''),
         /con\/description/],
       quantityKinds: [
-        read('FromModelica/ParameterWithAttributes.mo'),
-        (t) => mutate(t, /quantity="PressureDifference"/, 'quantity="Pressure"'),
+        mutate(read('FromModelica/ParameterWithAttributes.mo'), /quantity="PressureDifference"/, 'quantity="AbsolutePressure"'),
+        (t) => mutate(t, /quantity="AbsolutePressure"/, 'quantity="Pressure"'),
         /kP\/.*\/quantity\//],
       unrecordedAnnotations: [
         read('FromModelica/Parameter2.mo'),

@@ -19,6 +19,7 @@ const {
   fromCxf,
   quantityToQudt,
   qudtToQuantity,
+  isDeltaQuantity,
   qudtToUnit,
   suggestQuantity,
   suggestUnit,
@@ -176,6 +177,12 @@ mo.describe('qudt.js — bidirectional Modelica/CDL <-> QUDT & CXF converter', f
       as.strictEqual(qudtToQuantity(`${QUDT_QK_NS}ThermodynamicTemperature`), 'ThermodynamicTemperature')
       as.strictEqual(quantityToQudt('PressureDifference'), `${QUDT_QK_NS}Pressure`)
       as.strictEqual(qudtToQuantity('q:Pressure'), 'Pressure')
+      as.strictEqual(qudtToQuantity('q:Pressure', { isDelta: true }), 'PressureDifference')
+      as.strictEqual(qudtToQuantity('q:Volume', { isDelta: true }), 'Volume')
+      as.strictEqual(isDeltaQuantity('PressureDifference'), true)
+      as.strictEqual(isDeltaQuantity('Modelica.Units.SI.PressureDifference'), true)
+      as.strictEqual(isDeltaQuantity('AbsolutePressure'), false)
+      as.strictEqual(isDeltaQuantity('TemperatureDifference'), false)
       as.strictEqual(quantityToQudt('Modelica.Units.SI.SpecificEnthalpy'), `${QUDT_QK_NS}SpecificEnthalpy`)
       as.strictEqual(quantityToQudt('ReflectionCoefficient'), `${QUDT_QK_NS}Reflectance`)
       as.strictEqual(qudtToQuantity('quantitykind:Reflectance'), 'ReflectionCoefficient')
@@ -301,6 +308,21 @@ mo.describe('qudt.js — bidirectional Modelica/CDL <-> QUDT & CXF converter', f
         quantity: 'SpecificHeatCapacity',
         displayUnit: 'J/(kg.degC)'
       })
+    })
+
+    mo.it('records a PressureDifference with qudt:isDeltaQuantity, and restores it', function () {
+      const cxfNode = toCxf({ unit: 'Pa', quantity: 'PressureDifference' })
+      as.deepStrictEqual(cxfNode['qudt:hasQuantityKind'], { '@id': 'q:Pressure' })
+      as.strictEqual(cxfNode['qudt:isDeltaQuantity'], true)
+      as.strictEqual(fromCxf(cxfNode).quantity, 'PressureDifference')
+      as.strictEqual(toCxf({ unit: 'Pa', quantity: 'AbsolutePressure' })['qudt:isDeltaQuantity'], undefined)
+      as.strictEqual(fromCxf({ 'qudt:hasQuantityKind': { '@id': 'q:Pressure' } }).quantity, 'Pressure')
+
+      const graph = rdflib.graph()
+      const subj = rdflib.Namespace(S231_NS)('dp')
+      graph.add(subj, rdflib.Namespace(QUDT_SCHEMA_NS)('hasQuantityKind'), rdflib.Namespace(QUDT_QK_NS)('Pressure'))
+      graph.add(subj, rdflib.Namespace(QUDT_SCHEMA_NS)('isDeltaQuantity'), true)
+      as.strictEqual(fromCxf(subj, { graph }).quantity, 'PressureDifference')
     })
   })
 

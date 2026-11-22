@@ -112,6 +112,11 @@ S231:InputConnector
     sh:class qudt:QuantityKind ;
   ] ;
   sh:property [
+    sh:path qudt:isDeltaQuantity ;
+    rdfs:comment "True if the input connector is a difference that its QuantityKind does not record, such as a CDL PressureDifference" ;
+    sh:datatype xsd:boolean ;
+  ] ;
+  sh:property [
     sh:path S231:quantity ;
     rdfs:comment "The quantity of the input connector as written in CDL, used when it has no QUDT QuantityKind" ;
     sh:datatype xsd:string ;
@@ -224,6 +229,11 @@ S231:OutputConnector
     sh:path qudt:hasQuantityKind ;
     rdfs:comment "The QuantityKind associated with the output connector" ;
     sh:class qudt:QuantityKind ;
+  ] ;
+  sh:property [
+    sh:path qudt:isDeltaQuantity ;
+    rdfs:comment "True if the output connector is a difference that its QuantityKind does not record, such as a CDL PressureDifference" ;
+    sh:datatype xsd:boolean ;
   ] ;
   sh:property [
     sh:path S231:quantity ;
@@ -345,6 +355,11 @@ S231:Parameter
     sh:class qudt:QuantityKind ;
   ] ;
   sh:property [
+    sh:path qudt:isDeltaQuantity ;
+    rdfs:comment "True if the parameter is a difference that its QuantityKind does not record, such as a CDL PressureDifference" ;
+    sh:datatype xsd:boolean ;
+  ] ;
+  sh:property [
     sh:path S231:quantity ;
     rdfs:comment "The quantity of the parameter as written in CDL, used when it has no QUDT QuantityKind" ;
     sh:datatype xsd:string ;
@@ -460,6 +475,11 @@ S231:Constant
     sh:path qudt:hasQuantityKind ;
     rdfs:comment "The QuantityKind associated with the constant" ;
     sh:class qudt:QuantityKind ;
+  ] ;
+  sh:property [
+    sh:path qudt:isDeltaQuantity ;
+    rdfs:comment "True if the constant is a difference that its QuantityKind does not record, such as a CDL PressureDifference" ;
+    sh:datatype xsd:boolean ;
   ] ;
   sh:property [
     sh:path S231:quantity ;
