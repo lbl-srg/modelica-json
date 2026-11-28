@@ -1,0 +1,82 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#",
+    "ex": "http://example.org#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:FromModelica.VectorInstanceConnect",
+      "@type": "S231:Block",
+      "S231:containsBlock": {
+        "@id": "ex:FromModelica.VectorInstanceConnect.gai"
+      },
+      "S231:hasInput": {
+        "@id": "ex:FromModelica.VectorInstanceConnect.u"
+      },
+      "S231:hasOutput": {
+        "@id": "ex:FromModelica.VectorInstanceConnect.y"
+      },
+      "S231:label": "VectorInstanceConnect"
+    },
+    {
+      "@id": "ex:FromModelica.VectorInstanceConnect.gai",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Gains",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.VectorInstanceConnect.gai.k"
+        },
+        {
+          "@id": "ex:FromModelica.VectorInstanceConnect.gai.y"
+        },
+        {
+          "@id": "http://example.org#FromModelica.VectorInstanceConnect.gai%5B1%5D.u"
+        },
+        {
+          "@id": "http://example.org#FromModelica.VectorInstanceConnect.gai%5B2%5D.u"
+        }
+      ],
+      "S231:isArray": true,
+      "S231:label": "gai[2]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(2)"
+    },
+    {
+      "@id": "ex:FromModelica.VectorInstanceConnect.gai.k",
+      "S231:isFinal": true,
+      "S231:value": "{1,2}"
+    },
+    {
+      "@id": "ex:FromModelica.VectorInstanceConnect.gai.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.VectorInstanceConnect.y"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.VectorInstanceConnect.u",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Real input",
+      "S231:isConnectedTo": [
+        {
+          "@id": "http://example.org#FromModelica.VectorInstanceConnect.gai%5B1%5D.u"
+        },
+        {
+          "@id": "http://example.org#FromModelica.VectorInstanceConnect.gai%5B2%5D.u"
+        }
+      ],
+      "S231:label": "u"
+    },
+    {
+      "@id": "ex:FromModelica.VectorInstanceConnect.y",
+      "@type": "S231:RealOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Real outputs",
+      "S231:isArray": true,
+      "S231:label": "y[2]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(2)"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "instances": {
+    "VectorInstanceConnect": {
+      "within": "FromModelica",
+      "fullMoFilePath": "/home/user/modelica-json/test/FromModelica/VectorInstanceConnect.mo",
+      "type": "long_class_specifier",
+      "class_prefixes": "block"
+    },
+    "u": {
+      "type_specifier": "Buildings.Controls.OBC.CDL.Interfaces.RealInput",
+      "type": "element",
+      "compositionSpecifier": "public",
+      "long_class_specifier_identifier": "VectorInstanceConnect",
+      "single_component_list": {
+        "declaration": {
+          "identifier": "u"
+        },
+        "description": {
+          "description_string": "Real input"
+        }
+      },
+      "annotation": null,
+      "semantics": {},
+      "cdl_annotations": {},
+      "isVector": false,
+      "arraySubscripts": "",
+      "replaceable": null,
+      "constraining_clause": null,
+      "within": "FromModelica",
+      "fullMoFilePath": "/home/user/modelica-json/test/FromModelica/VectorInstanceConnect.mo"
+    },
+    "y": {
+      "type_specifier": "Buildings.Controls.OBC.CDL.Interfaces.RealOutput",
+      "type": "element",
+      "compositionSpecifier": "public",
+      "long_class_specifier_identifier": "VectorInstanceConnect",
+      "single_component_list": {
+        "declaration": {
+          "identifier": "y",
+          "array_subscripts": [
+            {
+              "expression": {
+                "simple_expression": "2"
+              }
+            }
+          ]
+        },
+        "description": {
+          "description_string": "Real outputs"
+        }
+      },
+      "annotation": null,
+      "semantics": {},
+      "cdl_annotations": {},
+      "isVector": true,
+      "arraySubscripts": "[2]",
+      "replaceable": null,
+      "constraining_clause": null,
+      "within": "FromModelica",
+      "fullMoFilePath": "/home/user/modelica-json/test/FromModelica/VectorInstanceConnect.mo"
+    },
+    "gai": {
+      "type_specifier": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "type": "element",
+      "compositionSpecifier": "public",
+      "long_class_specifier_identifier": "VectorInstanceConnect",
+      "single_component_list": {
+        "declaration": {
+          "identifier": "gai",
+          "array_subscripts": [
+            {
+              "expression": {
+                "simple_expression": "2"
+              }
+            }
+          ],
+          "modification": {
+            "class_modification": [
+              {
+                "element_modification_or_replaceable": {
+                  "final": true,
+                  "element_modification": {
+                    "name": "k",
+                    "modification": {
+                      "equal": true,
+                      "expression": {
+                        "simple_expression": "{1,2}"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "description": {
+          "description_string": "Gains"
+        }
+      },
+      "annotation": null,
+      "semantics": {},
+      "cdl_annotations": {},
+      "isVector": true,
+      "arraySubscripts": "[2]",
+      "replaceable": null,
+      "constraining_clause": null,
+      "within": "FromModelica",
+      "fullMoFilePath": "/home/user/modelica-json/test/FromModelica/VectorInstanceConnect.mo"
+    }
+  },
+  "requiredReferences": {
+    "connections": {
+      "u": [
+        "gai[1].u",
+        "gai[2].u"
+      ],
+      "gai.y": [
+        "y"
+      ]
+    }
+  }
+}

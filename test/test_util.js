@@ -91,6 +91,7 @@ mo.describe('util', function () {
         'TestEvaluation_3.mo',
         'TestEvaluation_4.mo',
         'VariableModification.mo',
+        'VectorInstanceConnect.mo',
         'WithCDLElementary.mo',
         'package.mo'
       ]
