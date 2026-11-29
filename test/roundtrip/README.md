@@ -20,10 +20,11 @@ identical. This directory holds the test setup for it:
 - **B (planned, once the translator passes Level A for the flat fixtures):**
   CXF(CDL'(CXF(x))) is graph-isomorphic to CXF(x). It needs no new
   dependencies, since `rdflib` is already one.
-- **C (not planned):** simulate the original and the round trip with the same
-  inputs and compare the outputs. That needs a Modelica simulator such as
-  OpenModelica, and this package won't depend on one. Level A compares the
-  classes themselves, which is stricter than comparing outputs.
+- **C (`simulate.js`, optional):** simulate the validation models of real
+  sequences, once as they are and once with the round-tripped sequences, and
+  compare every variable. See "Simulation" below. It needs Docker, and isn't
+  part of `npm test`. Level A is stricter for what the fixtures cover; Level C
+  tests real sequences, which the fixtures don't cover.
 
 To set up the environment and run the tests, see `CLAUDE.md` at the root of
 the repository.
@@ -171,6 +172,80 @@ CDL, whose equation section "can only contain connections and annotations"
 so the equation is lost. This changes what the block computes, so it is not a
 `CXF_LOSSES` rule, but valid CDL can't lose information this way. The fixture
 exists to test where the parser accepts a `Documentation` annotation.
+
+## Simulation (Level C)
+
+`simulate.js` checks that the round-tripped sequences of a package (by
+default `Buildings.Controls.OBC.ASHRAE.G36`) still compute the same. It
+
+1. exports each class of the package to CXF with `app.js`, one file at a
+   time, and translates the CXF back with `lib/cxfToModelica.js`. It passes
+   `test/reference/cxf/CXF-Core.jsonld` and the CXF of the other sequences as
+   the `library`, from which the translator takes the types of parameters that
+   a sequence sets in its components;
+2. writes the translated blocks into a package `RoundTrip` that mirrors the
+   library, so `Buildings.Controls.OBC.ASHRAE.G36.X` becomes
+   `RoundTrip.Controls.OBC.ASHRAE.G36.X`. Relative class names, which CXF
+   keeps as written (`@type ex:CDL.Reals.Add`), are made fully qualified
+   first, since they only resolve where the original class is;
+3. copies each validation model of the package (each model in a
+   `Validation` package that has an `experiment` annotation) into `RoundTrip`,
+   with the sequences that it instantiates replaced by their round trips. The
+   parameters and input signals are the ones the library authors chose;
+4. simulates the original and the copy with OpenModelica, and compares every
+   variable of the two results, protected ones included (`-emit_protected`).
+
+Without `--deep`, a round-tripped sequence still instantiates the original
+sub-sequences, so a difference points at the sequence of the validation
+model. With `--deep`, every sequence is round-tripped, as a whole library
+translated from CXF would be.
+
+Run it from the repository root, with the environment of `CLAUDE.md`, and
+with access to Docker:
+
+```bash
+node test/roundtrip/simulate.js                 # all of G36, about 20 minutes with --jobs 4
+node test/roundtrip/simulate.js --deep
+node test/roundtrip/simulate.js --filter 'SetPoints.Validation.CoolingCoil$'
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--package` | `Buildings.Controls.OBC.ASHRAE.G36` | The package whose sequences and validation models are used |
+| `--filter` | | A regular expression on the names of the validation models |
+| `--deep` | off | Round-trip the sub-sequences too |
+| `--jobs` | 3 | Simulations at a time |
+| `--tol` | `1e-6` | The largest difference of a variable, relative to its largest magnitude in the original |
+| `--work` | `$TMPDIR/cdl-roundtrip-simulation` | The working directory: CXF, `RoundTrip`, results and `report.json` |
+| `--image` | `openmodelica/openmodelica:v1.27.1-minimal` | The Docker image |
+| `--force` | off | Simulate the original models again, instead of using the results of an earlier run |
+| `--dry` | off | Write `RoundTrip`, and stop |
+
+The environment variable `DOCKER` replaces the `docker` command, and
+`CXF_TRANSLATOR` replaces the translator, for example with a copy that has a
+planted bug.
+
+The libraries of `MODELICAPATH` are mounted read-only into the container,
+each as `<name> <version>`. omc loads a library by version only under that
+name, and a clone of the Modelica Standard Library is named `Modelica`.
+
+Each validation model gets one of these results:
+
+- `same`: every variable is within the tolerance.
+- `differs`: a variable differs, or exists in only one of the results.
+- `roundtrip-fails`: the round trip does not parse, build or simulate. A
+  sequence that omc can't parse is found before simulating, since one such
+  file would keep omc from loading all of `RoundTrip`.
+- `original-fails`: the original does not simulate, so nothing is compared.
+
+The comparison skips variables whose name starts with `$`, such as
+`$whenCondition12`. OpenModelica makes them, and numbers them in the order
+of the equations, which the round trip changes. It also skips the points of
+an event, where a variable has two values at the same time.
+
+### Results
+
+See `NEXT_STEPS.md`.
 
 ## Loop for an agent
 

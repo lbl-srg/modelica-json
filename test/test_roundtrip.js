@@ -290,3 +290,65 @@ mo.describe('CDL -> CXF -> CDL round trip', function () {
     })
   }
 })
+
+mo.describe('lib/cxfToModelica.js', function () {
+  // CXF stores a string value without its quotes, and doesn't record the type
+  // of a parameter that is set in a modification of a component. The CXF of
+  // the component's class, here CXF-Core.jsonld, gives that type.
+  const cxf = {
+    '@graph': [
+      { '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:containsBlock': { '@id': 'ex:P.B.assMes' } },
+      {
+        '@id': 'ex:P.B.assMes',
+        '@type': 'ex:Buildings.Controls.OBC.CDL.Utilities.Assert',
+        'S231:label': 'assMes',
+        'S231:hasInstance': [{ '@id': 'ex:P.B.assMes.message' }, { '@id': 'ex:P.B.assMes.u' }]
+      },
+      { '@id': 'ex:P.B.assMes.message', 'S231:isFinal': true, 'S231:value': 'Above 10%, the fan is on!' }
+    ]
+  }
+  const original = 'within P;\nblock B\n  Buildings.Controls.OBC.CDL.Utilities.Assert assMes(final message="Above 10%, the fan is on!");\nend B;\n'
+
+  mo.it('quotes a String set in a modification of a component, given the CXF of its class', function () {
+    const library = [JSON.parse(read('reference/cxf/CXF-Core.jsonld'))]
+    assertEquivalent(original, translator.cxfToModelica(cxf, { library }), eq.PROFILES.fidelity)
+  })
+  mo.it('does not know that it is a String without the CXF of its class', function () {
+    as.ok(translator.cxfToModelica(cxf).includes('final message = Above 10%, the fan is on!'))
+  })
+
+  // CXF records no type for an enumeration parameter without a value.
+  const enumType = 'Buildings.Controls.OBC.ASHRAE.G36.Types.VentilationStandard'
+  mo.it('takes the type of an enumeration parameter without a value from a comparison', function () {
+    const original = `within P;\nblock B\n  parameter ${enumType} venStd "Standard";\n` +
+      `  Buildings.Controls.OBC.CDL.Interfaces.RealInput u if venStd == ${enumType}.California_Title_24 "Input";\nend B;\n`
+    const enumCxf = {
+      '@graph': [
+        { '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:hasParameter': { '@id': 'ex:P.B.venStd' }, 'S231:hasInput': { '@id': 'ex:P.B.u' } },
+        { '@id': 'ex:P.B.venStd', 'S231:label': 'venStd', 'S231:description': 'Standard' },
+        { '@id': 'ex:P.B.u', '@type': 'S231:RealInput', 'S231:label': 'u', 'S231:description': 'Input', 'S231:conditionalExpression': `venStd == ${enumType}.California_Title_24` }
+      ]
+    }
+    assertEquivalent(original, translator.cxfToModelica(enumCxf), eq.PROFILES.fidelity)
+  })
+  mo.it('takes the type of an enumeration parameter without a value from a binding to a component', function () {
+    const original = `within P;\nblock B\n  parameter ${enumType} venStd "Standard";\n` +
+      '  Q.C c(final std=venStd) "Component";\nend B;\n'
+    const library = [{
+      '@graph': [
+        { '@id': 'ex:Q.C', '@type': 'S231:Block', 'S231:label': 'C', 'S231:hasParameter': { '@id': 'ex:Q.C.std' } },
+        { '@id': 'ex:Q.C.std', 'S231:label': 'std', 'S231:value': `${enumType}.ASHRAE62_1` }
+      ]
+    }]
+    const enumCxf = {
+      '@graph': [
+        { '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:hasParameter': { '@id': 'ex:P.B.venStd' }, 'S231:containsBlock': { '@id': 'ex:P.B.c' } },
+        { '@id': 'ex:P.B.venStd', 'S231:label': 'venStd', 'S231:description': 'Standard' },
+        { '@id': 'ex:P.B.c', '@type': 'ex:Q.C', 'S231:label': 'c', 'S231:description': 'Component', 'S231:hasInstance': { '@id': 'ex:P.B.c.std' } },
+        { '@id': 'ex:P.B.c.std', 'S231:isFinal': true, 'S231:value': 'venStd' }
+      ]
+    }
+    assertEquivalent(original, translator.cxfToModelica(enumCxf, { library }), eq.PROFILES.fidelity)
+    as.ok(translator.cxfToModelica(enumCxf).includes('parameter Real venStd'), 'without the library, the type is unknown')
+  })
+})

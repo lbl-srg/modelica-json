@@ -219,14 +219,64 @@ Other open items, by priority:
   to CXF(x).
 - **Weak spots of the translator** that no fixture tests:
   - A string in a modification of a sub-component, `blk(name="abc")`, comes
-    back as `name=abc`. CXF strips the quotes, and the translator only knows a
-    value is a string when the parameter itself is declared `String`.
+    back as `name=abc` unless the translator is given the CXF of the
+    sub-component's class as `library` (see "Simulation" below).
   - CXF strips `"` from string values, so `\"` arrives as `\`, and the
     translator turns a lone `\` back into `\"`. An original `\n` would come
     back wrong.
   - A class that has only constants is written as a `package`.
   - `S231:isFinal` on the node of an attribute of a sub-component would be
     written as `final u(...)`, not `u(final unit=...)`.
+
+## Simulation of G36 (2026-11-23)
+
+`simulate.js` (see `README.md`, "Simulation") simulates the 119 validation
+models of `Buildings.Controls.OBC.ASHRAE.G36` with OpenModelica 1.27.1, once
+with the original sequences and once with their round trips, and compares
+every variable, protected ones included. All 110 blocks of G36 export,
+translate and parse.
+
+| Run | Result |
+|---|---|
+| Round trip of the sequence of each validation model | 119 of 119 the same, 45,621 variables. 113 identical, the other 6 within 6e-11 (the solver) |
+| `--deep`: every sub-sequence round-tripped too | 119 of 119 the same, 45,621 variables. 115 identical, the other 4 within 6e-11 |
+| Planted bug: every non-integer value 1% off | 80 of 119 found. The other 39 override or don't use the values. Two of the 39 differed by 1e-4 to 5e-4, which led to the tolerance of 1e-6 |
+
+Translator fixes that the simulation found, which no fixture covered:
+
+1. **A String set in a modification of a component**, as in
+   `Assert(message="...")`, came back without its quotes, so the sequences
+   with an `Assert` didn't parse. (With the library, 18 of the 120 G36
+   classes translate differently.) CXF strips the quotes and doesn't record the type of
+   `message`. The translator now takes an optional `library` of CXF documents,
+   such as `CXF-Core.jsonld`, which records `message` as `S231:String`.
+2. **An enumeration parameter without a value**, such as
+   `parameter Types.VentilationStandard venStd;`, came back as `Real`. CXF
+   records no type for it: an enumeration type is only known from the value.
+   The translator now takes the type from a comparison with an enumeration
+   literal (`venStd == Types.VentilationStandard.California_Title_24`) or
+   from a binding to a component parameter whose type the library gives. A
+   parameter that is used neither way would still come back as `Real`.
+
+For the maintainers, both are gaps of CXF: it doesn't record the data type of
+an enumeration parameter without a value, and it keeps the values of
+`String` modifications without quotes. Two more were found:
+
+- **Relative class names stay relative.** In `TrimAndRespond`,
+  `CDL.Reals.Sources.Constant resAmoCon` is exported as
+  `@type ex:CDL.Reals.Sources.Constant`, not
+  `ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant`. In RDF these are two
+  different classes, and only Modelica lookup from the original package
+  tells that they are the same. `simulate.js` resolves them when it moves a
+  class into `RoundTrip`. The translator writes them back as they are, which
+  is correct where the class is.
+- **Single quotes are removed from strings.** `message="Trim amount 'triAmo'
+  ..."` arrives in CXF as `Trim amount triAmo ...`. This only changes the text
+  of an alarm message.
+
+What the simulation doesn't test: values that the validation models override,
+and branches that they don't reach (39 of 119 models did not notice the
+planted bug). Level A covers those for the fixtures.
 
 ## Probe class
 

@@ -44,6 +44,7 @@ npm test                                          # all tests and the linter (st
 npx mocha --timeout 120000 test/test_roundtrip.js # round trip only; about 1 second, MODELICAPATH not needed
 npx standard                                      # linter only
 node test/roundtrip/compare.js A.mo B.mo [--profile fidelity] [--canonical]
+node test/roundtrip/simulate.js [--filter REGEX] [--deep]  # simulates G36 in Docker; about 20 minutes
 ```
 
 `make test` runs `npm test`. The Makefile includes `.env`, which must exist
@@ -56,5 +57,8 @@ but can be empty.
   are. Something CXF doesn't record is a `CXF_LOSSES` rule in
   `lib/cdlEquivalence.js` if it doesn't change what a controller computes, and
   a question for a person if it does.
-- Don't add a Modelica simulator, such as OpenModelica, as a dependency.
+- Don't add a Modelica simulator, such as OpenModelica, as a dependency. The
+  one exception is `test/roundtrip/simulate.js`, which runs OpenModelica from
+  its Docker image, only when it is run by hand. `npm test` never runs it,
+  and nothing in `package.json` refers to it.
 - The code style is `standard`, and `npm test` fails on a lint error.
