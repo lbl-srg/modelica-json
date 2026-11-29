@@ -83,11 +83,17 @@ probe class (see the end of this file) and run through the translator.
    The error is thrown by `getInstanceNode()` in `lib/cxfExtractor.js`, which has
    `// TODO: handle vector connections`. §7.10 allows connecting elements of
    vector connectors.
+   - **Upstream PR:** `lbl-srg/modelica-json#354` (closes `#334`) fixes the
+     dotted branch (`mul[1].y`) by looking up `baseInstance` and keeping the
+     `[...]` index on the node IRI. However, it still misses the top-level
+     no-dot branch (`y[1]`), which goes to `else if (element in newInstances)`
+     and would still throw. Fix this in `#354` rather than here.
 2. **An attribute set with `fill` is dropped.**
    `parameter Real VSet_flow[n](final unit=fill("m3/s", n)) = fill(0.1, n)`
    arrives in CXF with no unit. The cause is `addAttributesToNode()` in
    `lib/cxfExtractor.js`, which skips values starting with `fill` (it has a TODO
    for it). This example is from the specification itself (§7.7.2).
+   - **Upstream status:** No PR yet; tracked by open `lbl-srg/modelica-json#232`.
 
 Fixing either one changes the CDL → CXF output. That was done once with the
 user's go-ahead (`graphic.js`). Ask first.
@@ -186,8 +192,14 @@ Two smaller mismatches between the specification and the export:
 1. **Add remaining fixture** (no code changes needed):
    - `CdlConstructs.mo`, `ExtendsClause_5.mo` (`extends Buildings.Controls.OBC.Utilities.PIDWithInputGains(final yMin=0, final yMax=1)`), and `CoolingCoil.mo` (and their references in `test/reference/`) are now added in `test/FromModelica/`.
    - Still uncovered by a valid-CDL fixture: `redeclare` inside a valid `extends` of a composite block.
-2. **Fix the two export bugs**, after asking the user.
-3. **Get the four decisions** from the user.
+2. **Fix the two export bugs** in upstream PRs rather than here:
+   - Array-element connections: `lbl-srg/modelica-json#354` (add the no-dot `y[1]` case there).
+   - `fill(...)` on attributes: no PR yet (`lbl-srg/modelica-json#232`).
+3. **Coordinate other CXF fixes with existing upstream PRs** instead of duplicating them here:
+   - `lbl-srg/modelica-json#320` (*Fix/enum parameter data type*) — addresses CXF missing data types for enumeration parameters without a value.
+   - `lbl-srg/modelica-json#349` (*fix: emit the class comment and the final keyword onto CXF*).
+   - `lbl-srg/modelica-json#342` (*Update s231ClassesProperties.ttl for QUDT/S231 unit and quantity predicates and add test*) — relevant to `s231ClassesProperties.ttl` changes such as `qudt:isDeltaQuantity`.
+4. **Get the four decisions** from the user.
 
 Other open items, by priority:
 
