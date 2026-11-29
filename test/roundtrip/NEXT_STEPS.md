@@ -183,19 +183,9 @@ Two smaller mismatches between the specification and the export:
 
 ## Next steps
 
-1. **Add fixtures** (no code changes needed). Each new `.mo` in
-   `test/FromModelica` also needs its references in `test/reference/` (`json`,
-   `raw-json`, `cxf`, ...), since `test_parser.js` compares all of them. The
-   fixtures needed:
-   - the constructs under "Not covered by a fixture";
-   - a valid `extends` of a composite block, with `final` and `redeclare`
-     in it. §7.15 has an example:
-     `extends Buildings.Controls.OBC.Utilities.PIDWithInputGains(final yMin = 0, final yMax = 1);`
-   - the G36 sequence `CoolingCoil`, whose CXF is already in
-     `test/reference/cxf/Buildings/Controls/OBC/ASHRAE/G36/AHUs/SingleZone/VAV/SetPoints/`.
-     It is the only real composite control sequence there. The other files
-     in that tree are mostly CDL elementary blocks, which round-trip only
-     their interface.
+1. **Add remaining fixture** (no code changes needed):
+   - `CdlConstructs.mo`, `ExtendsClause_5.mo` (`extends Buildings.Controls.OBC.Utilities.PIDWithInputGains(final yMin=0, final yMax=1)`), and `CoolingCoil.mo` (and their references in `test/reference/`) are now added in `test/FromModelica/`.
+   - Still uncovered by a valid-CDL fixture: `redeclare` inside a valid `extends` of a composite block.
 2. **Fix the two export bugs**, after asking the user.
 3. **Get the four decisions** from the user.
 
