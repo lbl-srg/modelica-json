@@ -7,7 +7,7 @@ When exporting Control Description Language (CDL) or Modelica models to CXF (`.j
 During CXF extraction in [`lib/cxfExtractor.js`](../lib/cxfExtractor.js):
 
 - **`unit`** is converted via `unitToQudt()` in [`lib/qudt.js`](../lib/qudt.js) and emitted as `qudt:hasUnit` (`http://qudt.org/schema/qudt/hasUnit`) with a `unit:` IRI (`http://qudt.org/vocab/unit/<NAME>`).
-- **`quantity`** is converted via `quantityToQudt()` in [`lib/qudt.js`](../lib/qudt.js) and emitted as `qudt:hasQuantityKind` (`http://qudt.org/schema/qudt/hasQuantityKind`) with a `q:` / `quantitykind:` IRI (`http://qudt.org/vocab/quantitykind/<NAME>`).
+- **`quantity`** is converted via `quantityToQudt()` in [`lib/qudt.js`](../lib/qudt.js) and emitted as `qudt:hasQuantityKind` (`http://qudt.org/schema/qudt/hasQuantityKind`) with a `q:` / `quantitykind:` IRI (`http://qudt.org/vocab/quantitykind/<NAME>`). For quantities in `DELTA_QUANTITIES` (such as `PressureDifference`, which maps to `quantitykind:Pressure`), `qudt:isDeltaQuantity` is also emitted as `true` so the difference semantics are preserved.
 - **`displayUnit`** is emitted as `S231:displayUnit` (`http://data.ashrae.org/S231#displayUnit`) with its literal string value.
 
 ### Fallback and Suggestions
@@ -34,7 +34,7 @@ If a `unit` or `quantity` cannot be mapped to a QUDT term:
   - `UCUM_SYMBOLS` for UCUM atoms spelled differently from Modelica symbols
   - `PREFERRED_QUDT_UNITS` for choosing a primary QUDT unit when multiple QUDT units share the same factors
   - `MODELICA_SPELLINGS` for specifying preferred Modelica factor ordering
-  - `QUANTITY_RENAMES` (bidirectional 1:1 renames), `BROADER_QUANTITIES` (one-way fallbacks), and `QUANTITY_PREFIXES` (prefix-based mappings such as `Voltage.*`)
+  - `QUANTITY_RENAMES` (bidirectional 1:1 renames), `BROADER_QUANTITIES` (one-way fallbacks), `DELTA_QUANTITIES` (difference quantities recorded with `qudt:isDeltaQuantity true`), and `QUANTITY_PREFIXES` (prefix-based mappings such as `Voltage.*`)
 - [`lib/qudtUnits.json`](../lib/qudtUnits.json): Generated index containing the pinned `qudtVersion`, `symbolDimensions`, `units`, `aliases`, and `quantityKinds`.
 - [`lib/qudt.js`](../lib/qudt.js): Runtime conversion functions using `lib/qudtVocab.js`, `lib/modelicaUnit.js`, and `lib/qudtUnits.json`.
 - [`lib/qudtSuggest.js`](../lib/qudtSuggest.js): Suggestion and warning formatter for unmapped units and quantities.
