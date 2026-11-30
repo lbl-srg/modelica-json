@@ -34,7 +34,6 @@ If a `unit` or `quantity` cannot be mapped to a QUDT term the attribute falls ba
   - `QUANTITY_RENAMES` (bidirectional 1:1 renames), `BROADER_QUANTITIES` (one-way fallbacks), `DELTA_QUANTITIES` (difference quantities recorded with `qudt:isDeltaQuantity true`), and `QUANTITY_PREFIXES` (prefix-based mappings such as `Voltage.*`)
 - [`lib/qudtUnits.json`](../lib/qudtUnits.json): Generated index containing the pinned `qudtVersion`, `symbolDimensions`, `units`, `aliases`, and `quantityKinds`.
 - [`lib/qudt.js`](../lib/qudt.js): Runtime conversion functions using `lib/qudtVocab.js`, `lib/modelicaUnit.js`, and `lib/qudtUnits.json`.
-- [`lib/qudtSuggest.js`](../lib/qudtSuggest.js): Suggestion and warning formatter for unmapped units and quantities.
 - [`scripts/generateQudtUnits.js`](../scripts/generateQudtUnits.js): Script that fetches the pinned QUDT Turtle vocabularies and regenerates `lib/qudtUnits.json`.
 
 ## Updating the QUDT Mappings
@@ -63,7 +62,7 @@ or directly:
 node scripts/generateQudtUnits.js
 ```
 
-### Common Maintenance Tasks
+### Maintenance Tasks
 
 - **Add or update unit symbols, prefixes, compound symbols, UCUM mappings, preferred QUDT units, or Modelica spellings**:
   1. Edit the corresponding table in [`lib/qudtVocab.js`](../lib/qudtVocab.js).
