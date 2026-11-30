@@ -207,7 +207,11 @@ by the classes in `jsParser/parser/`:
 make update-grammar
 ```
 
-## 7. Useful Links
+## 7. QUDT Unit and Quantity Mapping
+
+For details on how `modelica-json` maps Modelica/CDL units and quantities to QUDT and how to update the generated QUDT vocabulary index, see [docs/qudt.md](docs/qudt.md).
+
+## 8. Useful Links
 
 - [Modelica-json GitHub page](https://github.com/lbl-srg/modelica-json)
 - [The Modelica Association](https://www.modelica.org)
