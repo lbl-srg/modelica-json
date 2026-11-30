@@ -1,0 +1,351 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#",
+    "ex": "http://example.org#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "ex:FromModelica.IndexedArrayConnections.con"
+        },
+        {
+          "@id": "ex:FromModelica.IndexedArrayConnections.gai"
+        }
+      ],
+      "S231:hasInput": [
+        {
+          "@id": "ex:FromModelica.IndexedArrayConnections.u"
+        },
+        {
+          "@id": "ex:FromModelica.IndexedArrayConnections.uDir"
+        }
+      ],
+      "S231:hasOutput": [
+        {
+          "@id": "ex:FromModelica.IndexedArrayConnections.y"
+        },
+        {
+          "@id": "ex:FromModelica.IndexedArrayConnections.yDir"
+        },
+        {
+          "@id": "ex:FromModelica.IndexedArrayConnections.yGai"
+        },
+        {
+          "@id": "ex:FromModelica.IndexedArrayConnections.ySca"
+        }
+      ],
+      "S231:label": "IndexedArrayConnections"
+    },
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections.con",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Array of scalar sources",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.IndexedArrayConnections.con.k"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,1%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,2%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,3%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B2,3%5D"
+        }
+      ],
+      "S231:isArray": true,
+      "S231:label": "con[2,3]",
+      "S231:numberDimensions": 2,
+      "S231:sizeOfDimensions": "(2,3)"
+    },
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections.con.k",
+      "S231:value": 1
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,1%5D",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasInstance": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,1%5D.y"
+      },
+      "S231:label": "con[1,1]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,1%5D.y",
+      "@type": "S231:RealOutput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.y%5B1%5D"
+      }
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,2%5D",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasInstance": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,2%5D.y"
+      },
+      "S231:label": "con[1,2]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,2%5D.y",
+      "@type": "S231:RealOutput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.y%5B2%5D"
+      }
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,3%5D",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasInstance": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,3%5D.y"
+      },
+      "S231:label": "con[1,3]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B1,3%5D.y",
+      "@type": "S231:RealOutput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.y%5B3%5D"
+      }
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B2,3%5D",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:hasInstance": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B2,3%5D.y"
+      },
+      "S231:label": "con[2,3]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.con%5B2,3%5D.y",
+      "@type": "S231:RealOutput",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.IndexedArrayConnections.ySca"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections.gai",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Array of gains",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.IndexedArrayConnections.gai.k"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B1%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B2%5D"
+        }
+      ],
+      "S231:isArray": true,
+      "S231:label": "gai[2]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(2)"
+    },
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections.gai.k",
+      "S231:value": 2
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B1%5D",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:hasInstance": [
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B1%5D.u"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B1%5D.y"
+        }
+      ],
+      "S231:label": "gai[1]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B1%5D.u",
+      "@type": "S231:RealInput"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B1%5D.y",
+      "@type": "S231:RealOutput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.yGai%5B1%5D"
+      }
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B2%5D",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:hasInstance": [
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B2%5D.u"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B2%5D.y"
+        }
+      ],
+      "S231:label": "gai[2]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B2%5D.u",
+      "@type": "S231:RealInput"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B2%5D.y",
+      "@type": "S231:RealOutput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.yGai%5B2%5D"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections.u",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Vector input whose elements feed elements of an instance array",
+      "S231:hasInstance": [
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.u%5B1%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.u%5B2%5D"
+        }
+      ],
+      "S231:isArray": true,
+      "S231:label": "u[2]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(2)"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.u%5B1%5D",
+      "@type": "S231:RealInput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B1%5D.u"
+      },
+      "S231:label": "u[1]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.u%5B2%5D",
+      "@type": "S231:RealInput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.gai%5B2%5D.u"
+      },
+      "S231:label": "u[2]"
+    },
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections.uDir",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Vector input connected by an indexed connector",
+      "S231:hasInstance": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.uDir%5B1%5D"
+      },
+      "S231:isArray": true,
+      "S231:label": "uDir[3]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(3)"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.uDir%5B1%5D",
+      "@type": "S231:RealInput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.yDir%5B2%5D"
+      },
+      "S231:label": "uDir[1]"
+    },
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections.y",
+      "@type": "S231:RealOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Vector output connected from an array slice",
+      "S231:hasInstance": [
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.y%5B1%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.y%5B2%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.y%5B3%5D"
+        }
+      ],
+      "S231:isArray": true,
+      "S231:label": "y[3]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(3)"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.y%5B1%5D",
+      "@type": "S231:RealOutput",
+      "S231:label": "y[1]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.y%5B2%5D",
+      "@type": "S231:RealOutput",
+      "S231:label": "y[2]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.y%5B3%5D",
+      "@type": "S231:RealOutput",
+      "S231:label": "y[3]"
+    },
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections.yDir",
+      "@type": "S231:RealOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Vector output connected by an indexed connector",
+      "S231:hasInstance": {
+        "@id": "http://example.org#FromModelica.IndexedArrayConnections.yDir%5B2%5D"
+      },
+      "S231:isArray": true,
+      "S231:label": "yDir[3]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(3)"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.yDir%5B2%5D",
+      "@type": "S231:RealOutput",
+      "S231:label": "yDir[2]"
+    },
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections.yGai",
+      "@type": "S231:RealOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Vector output connected from an instance array",
+      "S231:hasInstance": [
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.yGai%5B1%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.IndexedArrayConnections.yGai%5B2%5D"
+        }
+      ],
+      "S231:isArray": true,
+      "S231:label": "yGai[2]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(2)"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.yGai%5B1%5D",
+      "@type": "S231:RealOutput",
+      "S231:label": "yGai[1]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.IndexedArrayConnections.yGai%5B2%5D",
+      "@type": "S231:RealOutput",
+      "S231:label": "yGai[2]"
+    },
+    {
+      "@id": "ex:FromModelica.IndexedArrayConnections.ySca",
+      "@type": "S231:RealOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Scalar output connected from an element of a two-dimensional instance array",
+      "S231:label": "ySca"
+    }
+  ]
+}
