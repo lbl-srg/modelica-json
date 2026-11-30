@@ -5,7 +5,7 @@ const fs = require('fs')
 const mo = require('mocha')
 const path = require('path')
 const { formatUnit, parseUnit, unitKey } = require('../lib/modelicaUnit')
-const { fromCxf, quantityToQudt, qudtToQuantity, qudtToUnit, unitToQudt } = require('../lib/qudt')
+const { fromCxf, isDeltaQuantity, quantityToQudt, qudtToQuantity, qudtToUnit, unitToQudt } = require('../lib/qudt')
 const vocab = require('../lib/qudtVocab')
 const { aliases, quantityKinds, units } = require('../lib/qudtUnits.json')
 
@@ -234,6 +234,13 @@ mo.describe('qudt.js', function () {
     mo.it('maps quantities without an exact QUDT kind to a broader one', function () {
       as.strictEqual(quantityToQudt('PressureDifference'), 'Pressure')
       as.strictEqual(qudtToQuantity('Pressure'), 'Pressure')
+      as.strictEqual(qudtToQuantity('Pressure', { isDelta: true }), 'PressureDifference')
+      as.strictEqual(qudtToQuantity('Volume', { isDelta: true }), 'Volume')
+      as.strictEqual(isDeltaQuantity('PressureDifference'), true)
+      as.strictEqual(isDeltaQuantity('Modelica.Units.SI.PressureDifference'), true)
+      as.strictEqual(isDeltaQuantity('AbsolutePressure'), false)
+      as.strictEqual(isDeltaQuantity('TemperatureDifference'), false)
+      as.strictEqual(isDeltaQuantity(null), false)
       as.strictEqual(quantityToQudt('1'), 'DimensionlessRatio')
     })
 
@@ -277,6 +284,19 @@ mo.describe('qudt.js', function () {
 
     mo.it('returns nulls for a node without these attributes', function () {
       as.deepStrictEqual(fromCxf({}), { unit: null, quantity: null, displayUnit: null })
+    })
+
+    mo.it('restores a delta quantity when qudt:isDeltaQuantity is true', function () {
+      const deltaNode = {
+        'qudt:hasQuantityKind': { '@id': 'q:Pressure' },
+        'qudt:isDeltaQuantity': true
+      }
+      as.strictEqual(fromCxf(deltaNode).quantity, 'PressureDifference')
+      as.strictEqual(fromCxf({ 'qudt:hasQuantityKind': { '@id': 'q:Pressure' } }).quantity, 'Pressure')
+      as.strictEqual(fromCxf({
+        'qudt:hasQuantityKind': { '@id': 'q:Pressure' },
+        'qudt:isDeltaQuantity': { '@value': 'true', '@type': 'xsd:boolean' }
+      }).quantity, 'PressureDifference')
     })
   })
 
