@@ -12,10 +12,7 @@ During CXF extraction in [`lib/cxfExtractor.js`](../lib/cxfExtractor.js):
 
 ### Fallback and Suggestions
 
-If a `unit` or `quantity` cannot be mapped to a QUDT term:
-
-1. `lib/cxfExtractor.js` logs a warning formatted by [`lib/qudtSuggest.js`](../lib/qudtSuggest.js), which suggests close QUDT matches based on dimension vector, syntax normalization, and lexical similarity.
-2. The attribute falls back to `S231:unit` or `S231:quantity` with the original literal string value.
+If a `unit` or `quantity` cannot be mapped to a QUDT term the attribute falls back to `S231:unit` or `S231:quantity` with the original literal string value.
 
 ### Reverse Mapping
 
