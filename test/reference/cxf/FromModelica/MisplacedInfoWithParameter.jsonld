@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -10,7 +12,8 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.MisplacedInfoWithParameter.kP"
       },
-      "S231:label": "MisplacedInfoWithParameter"
+      "S231:label": "MisplacedInfoWithParameter",
+      "S231_SSPC:description": "A block that places info section in parameter annotation"
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithParameter.kP",
@@ -21,7 +24,8 @@
         "@id": "S231:Real"
       },
       "S231:label": "kP",
-      "S231:value": 1
+      "S231:value": 1,
+      "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nThis is the info section.\n</p>\n</html>\"))"
     }
   ]
 }

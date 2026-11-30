@@ -4,7 +4,9 @@
     "qudt": "http://qudt.org/schema/qudt/",
     "unit": "http://qudt.org/vocab/unit/",
     "q": "http://qudt.org/vocab/quantitykind/",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -22,7 +24,9 @@
           "@id": "ex:FromModelica.ParameterWithInvalidUnits.unmappedUnitValidQuantity"
         }
       ],
-      "S231:label": "ParameterWithInvalidUnits"
+      "S231:label": "ParameterWithInvalidUnits",
+      "S231_SSPC:description": "Block with invalid and unmapped units and quantity kinds",
+      "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nThis is the info section.\n</p>\n</html>\"))"
     },
     {
       "@id": "ex:FromModelica.ParameterWithInvalidUnits.customPar",
@@ -36,7 +40,8 @@
       "S231:label": "customPar",
       "S231:quantity": "CustomQuantity",
       "S231:unit": "customUnit",
-      "S231:value": 1
+      "S231:value": 1,
+      "LBL:quantity": "CustomQuantity"
     },
     {
       "@id": "ex:FromModelica.ParameterWithInvalidUnits.dpDes",
@@ -51,7 +56,8 @@
       "S231:value": 1,
       "qudt:hasUnit": {
         "@id": "unit:PA"
-      }
+      },
+      "LBL:quantity": "PresureDifference"
     },
     {
       "@id": "ex:FromModelica.ParameterWithInvalidUnits.unmappedUnitValidQuantity",
@@ -66,7 +72,8 @@
       "S231:value": 1,
       "qudt:hasQuantityKind": {
         "@id": "q:Time"
-      }
+      },
+      "LBL:quantity": "Time"
     }
   ]
 }

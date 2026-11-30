@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -35,7 +37,17 @@
         }
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}",
-      "S231:label": "PointList"
+      "S231:label": "PointList",
+      "S231_SSPC:description": "Block demonstrating point list generation",
+      "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true,\n\tcontrolledDevice=\"Test device\"), defaultComponentName=\"poiLis\", Icon(\n\tcoordinateSystem(preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"con1.y\",\"to\":\"y2\",\"annotation\":\"(Line(color={0,0,127},points={{12,60},{120,60}}))\"}",
+        "{\"from\":\"con2.y\",\"to\":\"y1\",\"annotation\":\"(Line(color={0,0,127},points={{12,-60},{120,-60}}))\"}",
+        "{\"from\":\"u1\",\"to\":\"con1.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-120,60},{-80,60},{-80,66},{-12,66}}))\"}",
+        "{\"from\":\"u1\",\"to\":\"con2.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-120,60},{-80,60},{-80,-54},{-12,-54}}))\"}",
+        "{\"from\":\"u2\",\"to\":\"con1.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-60},{-60,-60},{-60,54},{-12,54}}))\"}",
+        "{\"from\":\"u2\",\"to\":\"con2.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-60},{-60,-60},{-60,-66},{-12,-66}}))\"}"
+      ]
     },
     {
       "@id": "ex:FromModelica.PointList.con1",
@@ -54,7 +66,8 @@
           "@id": "ex:FromModelica.PointList.con1.y"
         }
       ],
-      "S231:label": "con1"
+      "S231:label": "con1",
+      "LBL:annotation": "(__cdl(\n\tpropagate(\n\tinstance=\"subCon1\",\n\tgeneratePointlist=true),\n\tpropagate(\n\tinstance=\"subCon2\",\n\tgeneratePointlist=true),\n\tpropagate(\n\tinstance=\"subCon2.u\",\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=120,\n\tenable=true))), Placement(transformation(extent={{-10,50},{10,70}})))"
     },
     {
       "@id": "ex:FromModelica.PointList.con1.y",
@@ -80,7 +93,8 @@
           "@id": "ex:FromModelica.PointList.con2.y"
         }
       ],
-      "S231:label": "con2"
+      "S231:label": "con2",
+      "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true), Placement(transformation(extent={{-10,-70},{10,-50}})))"
     },
     {
       "@id": "ex:FromModelica.PointList.con2.y",
@@ -102,7 +116,8 @@
           "@id": "ex:FromModelica.PointList.con2.u1"
         }
       ],
-      "S231:label": "u1"
+      "S231:label": "u1",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,40},{-100,80}}),iconTransformation(extent={{-140,40},{-100,80}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
     },
     {
       "@id": "ex:FromModelica.PointList.u2",
@@ -118,7 +133,8 @@
           "@id": "ex:FromModelica.PointList.con2.u2"
         }
       ],
-      "S231:label": "u2"
+      "S231:label": "u2",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-80},{-100,-40}}),iconTransformation(extent={{-140,-80},{-100,-40}})), __cdl(\n\tconnection(\n\thardwired=false),\n\ttrend(\n\tinterval=120,\n\tenable=true)))"
     },
     {
       "@id": "ex:FromModelica.PointList.y1",
@@ -126,7 +142,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Output one",
       "S231:graphics": "Placement(transformation(extent={{100,-80},{140,-40}}),iconTransformation(extent={{100,40},{140,80}}))",
-      "S231:label": "y1"
+      "S231:label": "y1",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-80},{140,-40}}),iconTransformation(extent={{100,40},{140,80}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
     },
     {
       "@id": "ex:FromModelica.PointList.y2",
@@ -134,7 +151,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Output two",
       "S231:graphics": "Placement(transformation(extent={{100,40},{140,80}}),iconTransformation(extent={{100,-80},{140,-40}}))",
-      "S231:label": "y2"
+      "S231:label": "y2",
+      "LBL:annotation": "(Placement(transformation(extent={{100,40},{140,80}}),iconTransformation(extent={{100,-80},{140,-40}})), __cdl(\n\tconnection(\n\thardwired=false),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
     }
   ]
 }

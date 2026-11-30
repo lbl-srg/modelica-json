@@ -4,7 +4,9 @@
     "qudt": "http://qudt.org/schema/qudt/",
     "unit": "http://qudt.org/vocab/unit/",
     "q": "http://qudt.org/vocab/quantitykind/",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -21,7 +23,8 @@
           "@id": "ex:FromModelica.VariableModification.u"
         }
       ],
-      "S231:label": "VariableModification"
+      "S231:label": "VariableModification",
+      "S231_SSPC:description": "Block with instantiated class that the connector attribute being specified"
     },
     {
       "@id": "ex:FromModelica.VariableModification.abs",
@@ -37,14 +40,16 @@
           "@id": "ex:FromModelica.VariableModification.abs.y"
         }
       ],
-      "S231:label": "abs"
+      "S231:label": "abs",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-10},{12,10}})))"
     },
     {
       "@id": "ex:FromModelica.VariableModification.abs.u",
       "S231:displayUnit": "degC",
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231_SSPC:finalAttribute": "unit"
     },
     {
       "@id": "ex:FromModelica.VariableModification.abs.y",
@@ -65,7 +70,10 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231_SSPC:finalAttribute": "unit",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,20},{-100,60}}),iconTransformation(extent={{-140,20},{-100,60}})))",
+      "LBL:quantity": "ThermodynamicTemperature"
     },
     {
       "@id": "ex:FromModelica.VariableModification.u",
@@ -73,7 +81,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Input connector",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-40},{-100,0}}))",
-      "S231:label": "u"
+      "S231:label": "u",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-40},{-100,0}})))"
     }
   ]
 }

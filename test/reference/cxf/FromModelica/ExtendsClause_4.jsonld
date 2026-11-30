@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -14,7 +16,8 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.ExtendsClause_4.length"
       },
-      "S231:label": "ExtendsClause_4"
+      "S231:label": "ExtendsClause_4",
+      "S231_SSPC:description": "model with extends clause"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_4.gain",
@@ -25,7 +28,8 @@
       "S231:hasInstance": {
         "@id": "ex:FromModelica.ExtendsClause_4.gain.k"
       },
-      "S231:label": "gain"
+      "S231:label": "gain",
+      "LBL:annotation": "(Placement(transformation(extent={{-60,-50},{-40,-30}})))"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_4.gain.k",
@@ -34,9 +38,11 @@
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_4.length",
+      "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Length of the pipe",
-      "S231:label": "length"
+      "S231:label": "length",
+      "LBL:siType": "Modelica.SIunits.Length"
     }
   ]
 }

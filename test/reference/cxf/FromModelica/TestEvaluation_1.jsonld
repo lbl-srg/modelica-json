@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -15,7 +17,9 @@
         "@id": "ex:FromModelica.TestEvaluation_1.k1"
       },
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:label": "TestEvaluation_1"
+      "S231:label": "TestEvaluation_1",
+      "S231_SSPC:description": "Example for real parameter evaluation",
+      "LBL:annotation": "(Icon(\n\tcoordinateSystem(preserveAspectRatio=false)), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)), uses(\n\tBuildings(\n\tversion=\"8.0.0\")))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_1.con",
@@ -25,7 +29,8 @@
       "S231:hasInstance": {
         "@id": "ex:FromModelica.TestEvaluation_1.con.k"
       },
-      "S231:label": "con"
+      "S231:label": "con",
+      "LBL:annotation": "(Placement(transformation(extent={{-20,10},{0,30}})))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_1.con.k",

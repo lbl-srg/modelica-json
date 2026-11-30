@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -10,14 +12,16 @@
       "S231:containsBlock": {
         "@id": "ex:FromModelica.MisplacedInfoWithComponent.bloPub"
       },
-      "S231:label": "MisplacedInfoWithComponent"
+      "S231:label": "MisplacedInfoWithComponent",
+      "S231_SSPC:description": "A block that places info section in component annotation"
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithComponent.bloPub",
       "@type": "ex:FromModelica.Block1",
       "S231:accessSpecifier": "public",
       "S231:description": "A public block",
-      "S231:label": "bloPub"
+      "S231:label": "bloPub",
+      "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nThis is the info section.\n</p>\n</html>\"))"
     }
   ]
 }

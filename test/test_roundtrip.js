@@ -351,4 +351,55 @@ mo.describe('lib/cxfToModelica.js', function () {
     assertEquivalent(original, translator.cxfToModelica(enumCxf, { library }), eq.PROFILES.fidelity)
     as.ok(translator.cxfToModelica(enumCxf).includes('parameter Real venStd'), 'without the library, the type is unknown')
   })
+
+  mo.describe('S231 schema validation', function () {
+    mo.it('rejects non-object or missing @graph', function () {
+      as.throws(() => translator.cxfToModelica(null), /Invalid CXF input/)
+      as.throws(() => translator.cxfToModelica({}), /non-empty "@graph"/)
+      as.throws(() => translator.cxfToModelica({ '@graph': [{ 'S231:label': 'B' }] }), /missing "@id"/)
+    })
+    mo.it('rejects unknown S231 types and predicates with the node id', function () {
+      as.throws(() => translator.cxfToModelica({
+        '@graph': [{ '@id': 'ex:P.B', '@type': 'S231:BogusBlock', 'S231:label': 'B' }]
+      }), /Unknown S231 type "S231:BogusBlock" on node ex:P\.B/)
+      as.throws(() => translator.cxfToModelica({
+        '@graph': [{ '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:bogusProp': 1 }]
+      }), /Unknown S231 predicate "S231:bogusProp" on node ex:P\.B/)
+    })
+  })
+
+  mo.describe('lossy translation warnings', function () {
+    mo.it('warns on unquoted modification and unresolved reference without library, and clears them with library', function () {
+      const library = [JSON.parse(read('reference/cxf/CXF-Core.jsonld'))]
+      const withoutLib = translator.cxfToModelicaWithWarnings(cxf)
+      const codesWithout = withoutLib.warnings.map((w) => w.code)
+      as.ok(codesWithout.includes('unquoted-modification'))
+      as.ok(codesWithout.includes('unresolved-reference'))
+      as.ok(codesWithout.includes('missing-graphics'))
+
+      const withLib = translator.cxfToModelicaWithWarnings(cxf, { library })
+      const codesWith = withLib.warnings.map((w) => w.code)
+      as.ok(!codesWith.includes('unquoted-modification'))
+      as.ok(!codesWith.includes('unresolved-reference'))
+    })
+    mo.it('warns on extension blocks and inferred parameter types', function () {
+      const extCxf = {
+        '@graph': [
+          {
+            '@id': 'ex:P.B',
+            '@type': 'S231:Block',
+            'S231:label': 'B',
+            'S231:hasParameter': { '@id': 'ex:P.B.p' },
+            'S231:containsBlock': { '@id': 'ex:P.B.ext' }
+          },
+          { '@id': 'ex:P.B.p', 'S231:label': 'p' },
+          { '@id': 'ex:P.B.ext', '@type': ['ex:P.Ext', 'S231:ExtensionBlock'], 'S231:label': 'ext' }
+        ]
+      }
+      const { warnings } = translator.cxfToModelicaWithWarnings(extCxf)
+      const codes = warnings.map((w) => w.code)
+      as.ok(codes.includes('extension-block'))
+      as.ok(codes.includes('inferred-type'))
+    })
+  })
 })

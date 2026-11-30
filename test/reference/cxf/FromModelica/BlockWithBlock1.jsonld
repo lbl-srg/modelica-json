@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#"
   },
   "@graph": [
     {
@@ -15,7 +16,8 @@
           "@id": "ex:FromModelica.BlockWithBlock1.bloPub"
         }
       ],
-      "S231:label": "BlockWithBlock1"
+      "S231:label": "BlockWithBlock1",
+      "S231_SSPC:description": "A block that instantiates another public and protected block"
     },
     {
       "@id": "ex:FromModelica.BlockWithBlock1.bloPro",

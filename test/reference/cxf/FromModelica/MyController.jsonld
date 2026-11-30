@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -33,7 +35,16 @@
         "@id": "ex:FromModelica.MyController.y"
       },
       "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}",
-      "S231:label": "MyController"
+      "S231:label": "MyController",
+      "S231_SSPC:description": "My controller",
+      "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true,\n\tcontrolledDevice=\"My Device\"), defaultComponentName=\"myCon\", Icon(\n\tcoordinateSystem(preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"add2.y\",\"to\":\"y\",\"annotation\":\"(Line(color={0,0,127},points={{12,0},{120,0}}))\"}",
+        "{\"from\":\"u1\",\"to\":\"add2.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-120,40},{-60,40},{-60,6},{-12,6}}))\"}",
+        "{\"from\":\"u2\",\"to\":\"add2.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-60,-40},{-60,-6},{-12,-6}}))\"}",
+        "{\"from\":\"u2\",\"to\":\"subCon1.u\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-12,-40}}))\"}",
+        "{\"from\":\"u2\",\"to\":\"subCon2.u\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-60,-40},{-60,-80},{-12,-80}}))\"}"
+      ]
     },
     {
       "@id": "ex:FromModelica.MyController.add2",
@@ -52,7 +63,8 @@
           "@id": "ex:FromModelica.MyController.add2.y"
         }
       ],
-      "S231:label": "add2"
+      "S231:label": "add2",
+      "LBL:annotation": "(Placement(transformation(extent={{-10,-10},{10,10}})))"
     },
     {
       "@id": "ex:FromModelica.MyController.add2.y",
@@ -70,7 +82,8 @@
       "S231:hasInstance": {
         "@id": "ex:FromModelica.MyController.subCon1.u"
       },
-      "S231:label": "subCon1"
+      "S231:label": "subCon1",
+      "LBL:annotation": "(Placement(transformation(extent={{-10,-50},{10,-30}})), __cdl(\n\tgeneratePointlist=true))"
     },
     {
       "@id": "ex:FromModelica.MyController.subCon2",
@@ -81,7 +94,8 @@
       "S231:hasInstance": {
         "@id": "ex:FromModelica.MyController.subCon2.u"
       },
-      "S231:label": "subCon2"
+      "S231:label": "subCon2",
+      "LBL:annotation": "(Placement(transformation(extent={{-10,-90},{10,-70}})))"
     },
     {
       "@id": "ex:FromModelica.MyController.u1",
@@ -92,7 +106,8 @@
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.MyController.add2.u1"
       },
-      "S231:label": "u1"
+      "S231:label": "u1",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,20},{-100,60}}),iconTransformation(extent={{-140,40},{-100,80}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
     },
     {
       "@id": "ex:FromModelica.MyController.u2",
@@ -111,7 +126,8 @@
           "@id": "ex:FromModelica.MyController.subCon2.u"
         }
       ],
-      "S231:label": "u2"
+      "S231:label": "u2",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-60},{-100,-20}}),iconTransformation(extent={{-140,-80},{-100,-40}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
     },
     {
       "@id": "ex:FromModelica.MyController.y",
@@ -119,7 +135,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Real output",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}}))",
-      "S231:label": "y"
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
     }
   ]
 }

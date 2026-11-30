@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -15,7 +17,8 @@
           "@id": "ex:FromModelica.Parameter3.myParUnit"
         }
       ],
-      "S231:label": "Parameter3"
+      "S231:label": "Parameter3",
+      "S231_SSPC:description": "Some class comment"
     },
     {
       "@id": "ex:FromModelica.Parameter3.myPar1",
@@ -30,9 +33,11 @@
     },
     {
       "@id": "ex:FromModelica.Parameter3.myParUnit",
+      "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Some comment",
-      "S231:label": "myParUnit"
+      "S231:label": "myParUnit",
+      "LBL:siType": "Modelica.SIunits.Temperature"
     }
   ]
 }

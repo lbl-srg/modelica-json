@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -40,14 +42,25 @@
         }
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:label": "TestEvaluation_4"
+      "S231:label": "TestEvaluation_4",
+      "S231_SSPC:description": "Example for enumerate parameter evaluation",
+      "LBL:annotation": "(Icon(\n\tcoordinateSystem(preserveAspectRatio=false)), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"cooCoi.TAirSup\",\"to\":\"TAirSup\",\"annotation\":\"(Line(color={0,0,127},points={{-12,4},{-60,4},{-60,20},{-120,20}}))\"}",
+        "{\"from\":\"cooCoi.TSupCooSet\",\"to\":\"TSupCooSet\",\"annotation\":\"(Line(color={0,0,127},points={{-12,8},{-40,8},{-40,60},{-120,60}}))\"}",
+        "{\"from\":\"cooCoi.u1SupFan\",\"to\":\"u1SupFan\",\"annotation\":\"(Line(color={255,0,255},points={{-12,-8},{-40,-8},{-40,-60},{-120,-60}}))\"}",
+        "{\"from\":\"cooCoi.uZonSta\",\"to\":\"uZonSta\",\"annotation\":\"(Line(color={255,127,0},points={{-12,-4},{-60,-4},{-60,-20},{-120,-20}}))\"}",
+        "{\"from\":\"cooCoi.yCooCoi\",\"to\":\"yCooCoi\",\"annotation\":\"(Line(color={0,0,127},points={{12,0},{58,0},{58,0},{120,0}}))\"}"
+      ]
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.controllerTypeCooCoi",
+      "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Type of controller",
       "S231:label": "controllerTypeCooCoi",
-      "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI"
+      "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI",
+      "S231_SSPC:isOfDataType": "Buildings.Controls.OBC.CDL.Types.SimpleController"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.cooCoi",
@@ -81,7 +94,8 @@
           "@id": "ex:FromModelica.TestEvaluation_4.cooCoi.yCooCoi"
         }
       ],
-      "S231:label": "cooCoi"
+      "S231:label": "cooCoi",
+      "LBL:annotation": "(Placement(transformation(extent={{-10,-10},{10,10}})))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.cooCoi.controllerTypeCooCoi",
@@ -145,7 +159,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Supply air temperature measurement",
       "S231:graphics": "Placement(transformation(extent={{-140,0},{-100,40}}),iconTransformation(extent={{-140,20},{-100,60}}))",
-      "S231:label": "TAirSup"
+      "S231:label": "TAirSup",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,0},{-100,40}}),iconTransformation(extent={{-140,20},{-100,60}})))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.TiCooCoi",
@@ -164,7 +179,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Cooling supply air temperature setpoint",
       "S231:graphics": "Placement(transformation(extent={{-140,40},{-100,80}}),iconTransformation(extent={{-140,60},{-100,100}}))",
-      "S231:label": "TSupCooSet"
+      "S231:label": "TSupCooSet",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,40},{-100,80}}),iconTransformation(extent={{-140,60},{-100,100}})))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.u1SupFan",
@@ -172,7 +188,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Supply fan proven on",
       "S231:graphics": "Placement(transformation(extent={{-140,-80},{-100,-40}}),iconTransformation(extent={{-140,-98},{-100,-58}}))",
-      "S231:label": "u1SupFan"
+      "S231:label": "u1SupFan",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-80},{-100,-40}}),iconTransformation(extent={{-140,-98},{-100,-58}})))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.uZonSta",
@@ -180,7 +197,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Zone state",
       "S231:graphics": "Placement(transformation(extent={{-140,-40},{-100,0}}),iconTransformation(extent={{-140,-60},{-100,-20}}))",
-      "S231:label": "uZonSta"
+      "S231:label": "uZonSta",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-40},{-100,0}}),iconTransformation(extent={{-140,-60},{-100,-20}})))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.yCooCoi",
@@ -188,7 +206,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Cooling coil position",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}}))",
-      "S231:label": "yCooCoi"
+      "S231:label": "yCooCoi",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}})))"
     }
   ]
 }

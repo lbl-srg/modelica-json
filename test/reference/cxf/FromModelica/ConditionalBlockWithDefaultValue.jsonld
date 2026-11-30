@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -19,7 +21,8 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.ConditionalBlockWithDefaultValue.enaBlo"
       },
-      "S231:label": "ConditionalBlockWithDefaultValue"
+      "S231:label": "ConditionalBlockWithDefaultValue",
+      "S231_SSPC:description": "A block with a flag for disabling instances, with default input value"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithDefaultValue.abs",
@@ -29,7 +32,8 @@
       "S231:description": "Instance could be conditional disabled",
       "S231:graphics": "Placement(transformation(extent={{-8,-10},{12,10}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "abs"
+      "S231:label": "abs",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-10},{12,10}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithDefaultValue.enaBlo",
@@ -51,7 +55,8 @@
       "S231:description": "Input connector",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-20},{-100,20}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "u"
+      "S231:label": "u",
+      "LBL:annotation": "(__cdl(\n\tdefault=0), Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-20},{-100,20}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithDefaultValue.y",
@@ -59,7 +64,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Output connector",
       "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
-      "S231:label": "y"
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-10},{120,10}})))"
     }
   ]
 }

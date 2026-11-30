@@ -3,7 +3,9 @@
     "S231": "http://data.ashrae.org/S231#",
     "qudt": "http://qudt.org/schema/qudt/",
     "unit": "http://qudt.org/vocab/unit/",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -38,7 +40,8 @@
           "@id": "ex:FromModelica.Parameter2.myParUnit"
         }
       ],
-      "S231:label": "Parameter2"
+      "S231:label": "Parameter2",
+      "S231_SSPC:description": "Some class comment"
     },
     {
       "@id": "ex:FromModelica.Parameter2.myPar1",
@@ -59,7 +62,8 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
-      "S231:label": "myParInGroup"
+      "S231:label": "myParInGroup",
+      "LBL:annotation": "(Dialog(\n\tgroup=\"Gains\"))"
     },
     {
       "@id": "ex:FromModelica.Parameter2.myParInTab",
@@ -69,7 +73,8 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
-      "S231:label": "myParInTab"
+      "S231:label": "myParInTab",
+      "LBL:annotation": "(Dialog(\n\ttab=\"Initialization tab\"))"
     },
     {
       "@id": "ex:FromModelica.Parameter2.myParInTabInGroup1",
@@ -79,7 +84,8 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
-      "S231:label": "myParInTabInGroup1"
+      "S231:label": "myParInTabInGroup1",
+      "LBL:annotation": "(Dialog(\n\ttab=\"Initialization tab\",\n\tgroup=\"Initial state\"))"
     },
     {
       "@id": "ex:FromModelica.Parameter2.myParInTabInGroup2",
@@ -89,7 +95,8 @@
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
-      "S231:label": "myParInTabInGroup2"
+      "S231:label": "myParInTabInGroup2",
+      "LBL:annotation": "(Dialog(\n\ttab=\"Initialization tab\",\n\tgroup=\"Initial state\"))"
     },
     {
       "@id": "ex:FromModelica.Parameter2.myParMax",

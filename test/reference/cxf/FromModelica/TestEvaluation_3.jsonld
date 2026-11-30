@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -25,7 +27,9 @@
         }
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:label": "TestEvaluation_3"
+      "S231:label": "TestEvaluation_3",
+      "S231_SSPC:description": "Example for boolean parameter evaluation",
+      "LBL:annotation": "(Icon(\n\tcoordinateSystem(preserveAspectRatio=false)), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_3.con",
@@ -38,7 +42,8 @@
         "@id": "ex:FromModelica.TestEvaluation_3.con.k"
       },
       "S231:isConditionalComponent": true,
-      "S231:label": "con"
+      "S231:label": "con",
+      "LBL:annotation": "(Placement(transformation(extent={{-10,10},{10,30}})))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_3.con.k",
@@ -54,7 +59,8 @@
       "S231:hasInstance": {
         "@id": "ex:FromModelica.TestEvaluation_3.con1.k"
       },
-      "S231:label": "con1"
+      "S231:label": "con1",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-30},{12,-10}})))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_3.con1.k",

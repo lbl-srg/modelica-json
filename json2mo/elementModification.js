@@ -27,6 +27,9 @@ function parse (content, rawJson = false) {
     if (content.string_comment != null) {
       moOutput += util.format('%s', content.string_comment, rawJson)
     }
+    if (content.description_string != null) {
+      moOutput += ' "' + content.description_string.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"'
+    }
   }
   return moOutput
 }

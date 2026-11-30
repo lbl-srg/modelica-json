@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -26,7 +28,13 @@
         }
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:label": "TestEvaluation_2"
+      "S231:label": "TestEvaluation_2",
+      "S231_SSPC:description": "Example for real parameter evaluation",
+      "LBL:annotation": "(Icon(\n\tcoordinateSystem(preserveAspectRatio=false)), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)), uses(\n\tBuildings(\n\tversion=\"8.0.0\")))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"hys.u\",\"to\":\"u\",\"annotation\":\"(Line(color={0,0,127},points={{-12,0},{-120,0}}))\"}",
+        "{\"from\":\"hys.y\",\"to\":\"y\",\"annotation\":\"(Line(color={255,0,255},points={{12,0},{120,0}}))\"}"
+      ]
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_2.hys",
@@ -47,7 +55,8 @@
           "@id": "ex:FromModelica.TestEvaluation_2.hys.y"
         }
       ],
-      "S231:label": "hys"
+      "S231:label": "hys",
+      "LBL:annotation": "(Placement(transformation(extent={{-10,-10},{10,10}})))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_2.hys.u",
@@ -76,7 +85,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Real input signal",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-118,-20},{-78,20}}))",
-      "S231:label": "u"
+      "S231:label": "u",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-118,-20},{-78,20}})))"
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_2.uHigh",
@@ -110,7 +120,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Boolean output signal",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{80,-20},{120,20}}))",
-      "S231:label": "y"
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{80,-20},{120,20}})))"
     }
   ]
 }

@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -18,7 +20,9 @@
         "@id": "ex:FromModelica.WithCDLElementary.y"
       },
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:label": "WithCDLElementary"
+      "S231:label": "WithCDLElementary",
+      "S231_SSPC:description": "Block that instantiates CDL elementary block that there is inside class",
+      "LBL:annotation": "(Icon(\n\tcoordinateSystem(preserveAspectRatio=false)), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))"
     },
     {
       "@id": "ex:FromModelica.WithCDLElementary.gre",
@@ -26,7 +30,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "CDL elementary block with inside class",
       "S231:graphics": "Placement(transformation(extent={{-8,-10},{12,10}}))",
-      "S231:label": "gre"
+      "S231:label": "gre",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-10},{12,10}})))"
     },
     {
       "@id": "ex:FromModelica.WithCDLElementary.u",
@@ -34,7 +39,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Real input",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-212,-12},{-172,28}}))",
-      "S231:label": "u"
+      "S231:label": "u",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-212,-12},{-172,28}})))"
     },
     {
       "@id": "ex:FromModelica.WithCDLElementary.y",
@@ -42,7 +48,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Real output",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{-184,-4},{-144,36}}))",
-      "S231:label": "y"
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{-184,-4},{-144,36}})))"
     }
   ]
 }

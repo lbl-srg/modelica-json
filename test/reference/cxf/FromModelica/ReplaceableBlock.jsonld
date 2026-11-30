@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -21,7 +22,8 @@
         "@id": "ex:FromModelica.ReplaceableBlock.con.k"
       },
       "S231:isReplaceable": true,
-      "S231:label": "con"
+      "S231:label": "con",
+      "LBL:constrainedDescription": "Replaceable block, constrained by a block that imposes as a requirement \n    that the redeclaration provides a block with output y (but no parameter k is needed)"
     },
     {
       "@id": "ex:FromModelica.ReplaceableBlock.con.k",

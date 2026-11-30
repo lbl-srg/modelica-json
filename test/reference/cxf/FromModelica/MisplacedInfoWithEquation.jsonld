@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -24,7 +26,12 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.MisplacedInfoWithEquation.k"
       },
-      "S231:label": "MisplacedInfoWithEquation"
+      "S231:label": "MisplacedInfoWithEquation",
+      "S231_SSPC:description": "A block that places info section in equation section",
+      "LBL:connectionDetail": [
+        "{\"from\":\"gain.y\",\"to\":\"y1\",\"annotation\":\"(Line(color={0,0,127},points={{22,0},{110,0}}))\"}",
+        "{\"from\":\"u\",\"to\":\"gain.u\",\"annotation\":\"(Line(color={0,0,127},points={{-120,0},{-2,0}}))\"}"
+      ]
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain",
@@ -43,7 +50,8 @@
           "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain.y"
         }
       ],
-      "S231:label": "gain"
+      "S231:label": "gain",
+      "LBL:annotation": "(Placement(transformation(extent={{0,-10},{20,10}})))"
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain.k",
@@ -76,7 +84,8 @@
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain.u"
       },
-      "S231:label": "u"
+      "S231:label": "u",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,20},{-100,60}})))"
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.y1",
@@ -84,7 +93,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Output signal",
       "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
-      "S231:label": "y1"
+      "S231:label": "y1",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-10},{120,10}})))"
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.y2",
@@ -92,7 +102,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Output signal",
       "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
-      "S231:label": "y2"
+      "S231:label": "y2",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-10},{120,10}})))"
     }
   ]
 }

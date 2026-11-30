@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -30,7 +31,14 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.CustomPWithLimiterNoDescription.k"
       },
-      "S231:label": "CustomPWithLimiterNoDescription"
+      "S231:label": "CustomPWithLimiterNoDescription",
+      "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs <code>y = min(yMax, k*e)</code>,\nwhere\n<code>yMax</code> and <code>e</code> are real-valued input signals and\n<code>k</code> is a parameter.\n</p>\n</html>\"))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"e\",\"to\":\"gain.u\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-92,-40},{-62,-40}}))\"}",
+        "{\"from\":\"gain.y\",\"to\":\"minValue.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-39,-40},{-20,-40},{-20,-6},{18,-6}}))\"}",
+        "{\"from\":\"minValue.y\",\"to\":\"y\",\"annotation\":\"(Line(color={0,0,127},points={{41,0},{110,0}}))\"}",
+        "{\"from\":\"yMax\",\"to\":\"minValue.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-120,40},{-120,40},{-20,40},{-20,6},{18,6}}))\"}"
+      ]
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiterNoDescription.e",
@@ -40,7 +48,8 @@
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.CustomPWithLimiterNoDescription.gain.u"
       },
-      "S231:label": "e"
+      "S231:label": "e",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-60},{-100,-20}})))"
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiterNoDescription.gain",
@@ -58,7 +67,8 @@
           "@id": "ex:FromModelica.CustomPWithLimiterNoDescription.gain.y"
         }
       ],
-      "S231:label": "gain"
+      "S231:label": "gain",
+      "LBL:annotation": "(Placement(transformation(extent={{-60,-50},{-40,-30}})))"
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiterNoDescription.gain.k",
@@ -97,7 +107,8 @@
           "@id": "ex:FromModelica.CustomPWithLimiterNoDescription.minValue.y"
         }
       ],
-      "S231:label": "minValue"
+      "S231:label": "minValue",
+      "LBL:annotation": "(Placement(transformation(extent={{20,-10},{40,10}})))"
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiterNoDescription.minValue.y",
@@ -110,7 +121,8 @@
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
-      "S231:label": "y"
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-10},{120,10}})))"
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiterNoDescription.yMax",
@@ -120,7 +132,8 @@
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.CustomPWithLimiterNoDescription.minValue.u1"
       },
-      "S231:label": "yMax"
+      "S231:label": "yMax",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,20},{-100,60}})))"
     }
   ]
 }

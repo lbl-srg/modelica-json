@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -17,7 +18,8 @@
         "@id": "ex:ModelicaMode.SubControllerForControlsExport.y"
       },
       "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}",
-      "S231:label": "SubControllerForControlsExport"
+      "S231:label": "SubControllerForControlsExport",
+      "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true,\n\tcontrolledDevice=\"Sub Device\"), defaultComponentName=\"subCon\", Icon(\n\tcoordinateSystem(preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))"
     },
     {
       "@id": "ex:ModelicaMode.SubControllerForControlsExport.u",
@@ -25,7 +27,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Real input",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-20},{-100,20}}))",
-      "S231:label": "u"
+      "S231:label": "u",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-20},{-100,20}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
     },
     {
       "@id": "ex:ModelicaMode.SubControllerForControlsExport.y",
@@ -33,7 +36,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Real output",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}}))",
-      "S231:label": "y"
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
     }
   ]
 }

@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -12,7 +14,9 @@
       },
       "S231:documentation": "info=<html>\n<p>\nThis is the info section.\n</p>\n</html>",
       "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),graphics={Text(textString=\"true\",extent={{-90,80},{-46,54}},lineColor={0,0,0}),Text(textString=\"%name\",extent={{-150,150},{150,110}},lineColor={0,0,255})}",
-      "S231:label": "DynamicTextColor"
+      "S231:label": "DynamicTextColor",
+      "S231_SSPC:description": "Some class comment",
+      "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nThis is the info section.\n</p>\n</html>\"), Icon(\n\tcoordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),\n\tgraphics={Text(textString=\"true\",extent={{-90,80},{-46,54}},lineColor={0,0,0}),Text(textString=\"%name\",extent={{-150,150},{150,110}},lineColor={0,0,255})}))"
     },
     {
       "@id": "ex:FromModelica.DynamicTextColor.u",
@@ -20,7 +24,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Input connector",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-20},{-100,20}}))",
-      "S231:label": "u"
+      "S231:label": "u",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-20},{-100,20}})))"
     }
   ]
 }

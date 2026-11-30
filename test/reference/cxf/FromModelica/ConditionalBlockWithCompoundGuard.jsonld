@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -53,7 +55,8 @@
           "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.k"
         }
       ],
-      "S231:label": "ConditionalBlockWithCompoundGuard"
+      "S231:label": "ConditionalBlockWithCompoundGuard",
+      "S231_SSPC:description": "A block whose instances are guarded by compound conditions"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absAnd",
@@ -63,7 +66,8 @@
       "S231:description": "Guarded by a conjunction",
       "S231:graphics": "Placement(transformation(extent={{-8,20},{12,40}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "absAnd"
+      "S231:label": "absAnd",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,20},{12,40}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absCmp",
@@ -73,7 +77,8 @@
       "S231:description": "Guarded by a comparison",
       "S231:graphics": "Placement(transformation(extent={{-8,-10},{12,10}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "absCmp"
+      "S231:label": "absCmp",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-10},{12,10}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absGrouped",
@@ -83,7 +88,8 @@
       "S231:description": "Guarded by a parenthesised disjunction; without the parentheses and binds tighter and the meaning changes",
       "S231:graphics": "Placement(transformation(extent={{-8,-40},{12,-20}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "absGrouped"
+      "S231:label": "absGrouped",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-40},{12,-20}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absGroupedOr",
@@ -93,7 +99,8 @@
       "S231:description": "Guarded by a parenthesised conjunction under a disjunction",
       "S231:graphics": "Placement(transformation(extent={{-8,-70},{12,-50}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "absGroupedOr"
+      "S231:label": "absGroupedOr",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-70},{12,-50}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absNegated",
@@ -103,7 +110,8 @@
       "S231:description": "Guarded by a negated group, which carries a leading sign",
       "S231:graphics": "Placement(transformation(extent={{-8,-160},{12,-140}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "absNegated"
+      "S231:label": "absNegated",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-160},{12,-140}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absNot",
@@ -113,7 +121,8 @@
       "S231:description": "Guarded by a negation",
       "S231:graphics": "Placement(transformation(extent={{-8,50},{12,70}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "absNot"
+      "S231:label": "absNot",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,50},{12,70}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absNotRelation",
@@ -123,7 +132,8 @@
       "S231:description": "Guarded by a negated relation",
       "S231:graphics": "Placement(transformation(extent={{-8,-220},{12,-200}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "absNotRelation"
+      "S231:label": "absNotRelation",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-220},{12,-200}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absPower",
@@ -133,7 +143,8 @@
       "S231:description": "Guarded by a group raised to a power",
       "S231:graphics": "Placement(transformation(extent={{-8,-130},{12,-110}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "absPower"
+      "S231:label": "absPower",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-130},{12,-110}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absProduct",
@@ -143,7 +154,8 @@
       "S231:description": "Guarded by a group inside a product",
       "S231:graphics": "Placement(transformation(extent={{-8,-100},{12,-80}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "absProduct"
+      "S231:label": "absProduct",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-100},{12,-80}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absSubtracted",
@@ -153,7 +165,8 @@
       "S231:description": "Guarded by a group subtracted from a term",
       "S231:graphics": "Placement(transformation(extent={{-8,-190},{12,-170}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "absSubtracted"
+      "S231:label": "absSubtracted",
+      "LBL:annotation": "(Placement(transformation(extent={{-8,-190},{12,-170}})))"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.have_a",

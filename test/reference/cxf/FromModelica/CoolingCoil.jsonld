@@ -1,1 +1,458 @@
-{"@context":{"S231":"http://data.ashrae.org/S231#","qudt":"http://qudt.org/schema/qudt/","unit":"http://qudt.org/vocab/unit/","q":"http://qudt.org/vocab/quantitykind/","ex":"http://example.org#"},"@graph":[{"@id":"ex:FromModelica.CoolingCoil","@type":"S231:Block","S231:containsBlock":[{"@id":"ex:FromModelica.CoolingCoil.and2"},{"@id":"ex:FromModelica.CoolingCoil.conCoi"},{"@id":"ex:FromModelica.CoolingCoil.conInt"},{"@id":"ex:FromModelica.CoolingCoil.const"},{"@id":"ex:FromModelica.CoolingCoil.intEqu"},{"@id":"ex:FromModelica.CoolingCoil.switch"}],"S231:diagram":"coordinateSystem(preserveAspectRatio=false)","S231:documentation":"info=<html>\n<p>\nThis block outputs the cooling coil control signal if the fan is on and the zone is\nin cooling status (see\n<a href=\\modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates\\>\nBuildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates</a>).\nOtherwise, the control signal for the coil is set to <code>0</code>.\nThe implementation is according to the Section 5.18.5.3 of ASHRAE Guideline 36, May 2020.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nAugust 1, 2020, by Jianjun Hu:<br/>\nFirst implementation based on G36 official version.\n</li>\n</ul>\n</html>","S231:hasInput":[{"@id":"ex:FromModelica.CoolingCoil.TAirSup"},{"@id":"ex:FromModelica.CoolingCoil.TSupCooSet"},{"@id":"ex:FromModelica.CoolingCoil.u1SupFan"},{"@id":"ex:FromModelica.CoolingCoil.uZonSta"}],"S231:hasOutput":{"@id":"ex:FromModelica.CoolingCoil.yCooCoi"},"S231:hasParameter":[{"@id":"ex:FromModelica.CoolingCoil.controllerTypeCooCoi"},{"@id":"ex:FromModelica.CoolingCoil.kCooCoi"},{"@id":"ex:FromModelica.CoolingCoil.TdCooCoi"},{"@id":"ex:FromModelica.CoolingCoil.TiCooCoi"}],"S231:icon":"coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}})}","S231:label":"CoolingCoil"},{"@id":"ex:FromModelica.CoolingCoil.and2","@type":"ex:Buildings.Controls.OBC.CDL.Logical.And","S231:accessSpecifier":"protected","S231:description":"Conditions for cooling state","S231:graphics":"Placement(transformation(extent={{0,-10},{20,10}}))","S231:hasInstance":[{"@id":"ex:FromModelica.CoolingCoil.and2.u1"},{"@id":"ex:FromModelica.CoolingCoil.and2.u2"},{"@id":"ex:FromModelica.CoolingCoil.and2.y"}],"S231:label":"and2"},{"@id":"ex:FromModelica.CoolingCoil.and2.u2","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.u1SupFan"}},{"@id":"ex:FromModelica.CoolingCoil.and2.y","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.switch.u2"}},{"@id":"ex:FromModelica.CoolingCoil.conCoi","@type":"ex:Buildings.Controls.OBC.CDL.Reals.PIDWithReset","S231:accessSpecifier":"public","S231:description":"Cooling coil control signal","S231:graphics":"Placement(transformation(extent={{-10,70},{10,90}}))","S231:hasInstance":[{"@id":"ex:FromModelica.CoolingCoil.conCoi.controllerType"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.k"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.reverseActing"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.Td"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.Ti"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.trigger"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.u_m"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.u_s"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.y"}],"S231:label":"conCoi"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.controllerType","S231:isFinal":true,"S231:value":"controllerTypeCooCoi"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.k","S231:isFinal":true,"S231:value":"kCooCoi"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.reverseActing","S231:isFinal":true,"S231:value":false},{"@id":"ex:FromModelica.CoolingCoil.conCoi.Td","S231:isFinal":true,"S231:value":"TdCooCoi"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.Ti","S231:isFinal":true,"S231:value":"TiCooCoi"},{"@id":"ex:FromModelica.CoolingCoil.conCoi.trigger","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.u1SupFan"}},{"@id":"ex:FromModelica.CoolingCoil.conCoi.u_m","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.TAirSup"}},{"@id":"ex:FromModelica.CoolingCoil.conCoi.u_s","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.TSupCooSet"}},{"@id":"ex:FromModelica.CoolingCoil.conCoi.y","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.switch.u1"}},{"@id":"ex:FromModelica.CoolingCoil.conInt","@type":"ex:Buildings.Controls.OBC.CDL.Integers.Sources.Constant","S231:accessSpecifier":"protected","S231:description":"Cooling state value","S231:graphics":"Placement(transformation(extent={{-80,-10},{-60,10}}))","S231:hasInstance":[{"@id":"ex:FromModelica.CoolingCoil.conInt.k"},{"@id":"ex:FromModelica.CoolingCoil.conInt.y"}],"S231:label":"conInt"},{"@id":"ex:FromModelica.CoolingCoil.conInt.k","S231:isFinal":true,"S231:value":"Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates.cooling"},{"@id":"ex:FromModelica.CoolingCoil.conInt.y","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.intEqu.u1"}},{"@id":"ex:FromModelica.CoolingCoil.const","@type":"ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant","S231:accessSpecifier":"protected","S231:description":"Cooling off mode","S231:graphics":"Placement(transformation(extent={{20,-50},{40,-30}}))","S231:hasInstance":[{"@id":"ex:FromModelica.CoolingCoil.const.k"},{"@id":"ex:FromModelica.CoolingCoil.const.y"}],"S231:label":"const"},{"@id":"ex:FromModelica.CoolingCoil.const.k","S231:value":0},{"@id":"ex:FromModelica.CoolingCoil.const.y","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.switch.u3"}},{"@id":"ex:FromModelica.CoolingCoil.controllerTypeCooCoi","S231:accessSpecifier":"public","S231:description":"Type of controller","S231:label":"controllerTypeCooCoi","S231:value":"Buildings.Controls.OBC.CDL.Types.SimpleController.PI"},{"@id":"ex:FromModelica.CoolingCoil.intEqu","@type":"ex:Buildings.Controls.OBC.CDL.Integers.Equal","S231:accessSpecifier":"protected","S231:description":"Logical block to check if zone is in cooling state","S231:graphics":"Placement(transformation(extent={{-40,-10},{-20,10}}))","S231:hasInstance":[{"@id":"ex:FromModelica.CoolingCoil.intEqu.u1"},{"@id":"ex:FromModelica.CoolingCoil.intEqu.u2"},{"@id":"ex:FromModelica.CoolingCoil.intEqu.y"}],"S231:label":"intEqu"},{"@id":"ex:FromModelica.CoolingCoil.intEqu.y","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.and2.u1"}},{"@id":"ex:FromModelica.CoolingCoil.kCooCoi","@type":"S231:Parameter","S231:accessSpecifier":"public","S231:description":"Gain for cooling coil control loop signal","S231:isOfDataType":{"@id":"S231:Real"},"S231:label":"kCooCoi","S231:value":{"@value":"0.1","@type":"http://www.w3.org/2001/XMLSchema#decimal"},"qudt:hasUnit":{"@id":"unit:PER-K"}},{"@id":"ex:FromModelica.CoolingCoil.switch","@type":"ex:Buildings.Controls.OBC.CDL.Reals.Switch","S231:accessSpecifier":"protected","S231:description":"Switch to assign cooling coil control signal","S231:graphics":"Placement(transformation(extent={{72,-10},{92,10}}))","S231:hasInstance":[{"@id":"ex:FromModelica.CoolingCoil.switch.u1"},{"@id":"ex:FromModelica.CoolingCoil.switch.u2"},{"@id":"ex:FromModelica.CoolingCoil.switch.u3"},{"@id":"ex:FromModelica.CoolingCoil.switch.y"}],"S231:label":"switch"},{"@id":"ex:FromModelica.CoolingCoil.switch.y","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.yCooCoi"}},{"@id":"ex:FromModelica.CoolingCoil.TAirSup","@type":"S231:RealInput","S231:accessSpecifier":"public","S231:description":"Supply air temperature measurement","S231:displayUnit":"degC","S231:graphics":"Placement(transformation(extent={{-140,20},{-100,60}}))","S231:label":"TAirSup","qudt:hasQuantityKind":{"@id":"q:ThermodynamicTemperature"},"qudt:hasUnit":{"@id":"unit:K"}},{"@id":"ex:FromModelica.CoolingCoil.TdCooCoi","@type":"S231:Parameter","S231:accessSpecifier":"public","S231:description":"Time constant of derivative block for cooling coil control loop signal","S231:isOfDataType":{"@id":"S231:Real"},"S231:label":"TdCooCoi","S231:value":{"@value":"0.1","@type":"http://www.w3.org/2001/XMLSchema#decimal"},"qudt:hasUnit":{"@id":"unit:SEC"}},{"@id":"ex:FromModelica.CoolingCoil.TiCooCoi","@type":"S231:Parameter","S231:accessSpecifier":"public","S231:description":"Time constant of integrator block for cooling coil control loop signal","S231:isOfDataType":{"@id":"S231:Real"},"S231:label":"TiCooCoi","S231:value":900,"qudt:hasUnit":{"@id":"unit:SEC"}},{"@id":"ex:FromModelica.CoolingCoil.TSupCooSet","@type":"S231:RealInput","S231:accessSpecifier":"public","S231:description":"Cooling supply air temperature setpoint","S231:displayUnit":"degC","S231:graphics":"Placement(transformation(extent={{-140,60},{-100,100}}))","S231:label":"TSupCooSet","qudt:hasQuantityKind":{"@id":"q:ThermodynamicTemperature"},"qudt:hasUnit":{"@id":"unit:K"}},{"@id":"ex:FromModelica.CoolingCoil.u1SupFan","@type":"S231:BooleanInput","S231:accessSpecifier":"public","S231:description":"Supply fan proven on","S231:graphics":"Placement(transformation(extent={{-140,-100},{-100,-60}}))","S231:label":"u1SupFan"},{"@id":"ex:FromModelica.CoolingCoil.uZonSta","@type":"S231:IntegerInput","S231:accessSpecifier":"public","S231:description":"Zone state","S231:graphics":"Placement(transformation(extent={{-140,-40},{-100,0}}),iconTransformation(extent={{-140,-60},{-100,-20}}))","S231:isConnectedTo":{"@id":"ex:FromModelica.CoolingCoil.intEqu.u2"},"S231:label":"uZonSta"},{"@id":"ex:FromModelica.CoolingCoil.yCooCoi","@type":"S231:RealOutput","S231:accessSpecifier":"public","S231:description":"Cooling coil valve commanded position","S231:graphics":"Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}}))","S231:label":"yCooCoi"}]}
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "unit": "http://qudt.org/vocab/unit/",
+    "q": "http://qudt.org/vocab/quantitykind/",
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:FromModelica.CoolingCoil",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "ex:FromModelica.CoolingCoil.and2"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conCoi"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conInt"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.const"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.intEqu"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.switch"
+        }
+      ],
+      "S231:diagram": "coordinateSystem(preserveAspectRatio=false)",
+      "S231:documentation": "info=<html>\n<p>\nThis block outputs the cooling coil control signal if the fan is on and the zone is\nin cooling status (see\n<a href=\\modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates\\>\nBuildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates</a>).\nOtherwise, the control signal for the coil is set to <code>0</code>.\nThe implementation is according to the Section 5.18.5.3 of ASHRAE Guideline 36, May 2020.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nAugust 1, 2020, by Jianjun Hu:<br/>\nFirst implementation based on G36 official version.\n</li>\n</ul>\n</html>",
+      "S231:hasInput": [
+        {
+          "@id": "ex:FromModelica.CoolingCoil.TAirSup"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.TSupCooSet"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.u1SupFan"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.uZonSta"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "ex:FromModelica.CoolingCoil.yCooCoi"
+      },
+      "S231:hasParameter": [
+        {
+          "@id": "ex:FromModelica.CoolingCoil.controllerTypeCooCoi"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.kCooCoi"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.TdCooCoi"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.TiCooCoi"
+        }
+      ],
+      "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}})}",
+      "S231:label": "CoolingCoil",
+      "S231_SSPC:description": "Controller for cooling coil valve",
+      "LBL:annotation": "(defaultComponentName=\"cooCoi\", Icon(\n\tcoordinateSystem(preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}})}), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)), Documentation(\n\tinfo=\"<html>\n<p>\nThis block outputs the cooling coil control signal if the fan is on and the zone is\nin cooling status (see\n<a href=\\\"modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates\\\">\nBuildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates</a>).\nOtherwise, the control signal for the coil is set to <code>0</code>.\nThe implementation is according to the Section 5.18.5.3 of ASHRAE Guideline 36, May 2020.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nAugust 1, 2020, by Jianjun Hu:<br/>\nFirst implementation based on G36 official version.\n</li>\n</ul>\n</html>\"))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"and2.u2\",\"to\":\"u1SupFan\",\"annotation\":\"(Line(color={255,0,255},points={{-2,-8},{-6,-8},{-6,-80},{-120,-80}}))\"}",
+        "{\"from\":\"and2.y\",\"to\":\"switch.u2\",\"annotation\":\"(Line(color={255,0,255},points={{22,0},{70,0}}))\"}",
+        "{\"from\":\"conCoi.trigger\",\"to\":\"u1SupFan\",\"annotation\":\"(Line(color={255,0,255},points={{-6,68},{-6,-80},{-120,-80}}))\"}",
+        "{\"from\":\"conCoi.u_m\",\"to\":\"TAirSup\",\"annotation\":\"(Line(color={0,0,127},points={{0,68},{0,40},{-120,40}}))\"}",
+        "{\"from\":\"conCoi.u_s\",\"to\":\"TSupCooSet\",\"annotation\":\"(Line(color={0,0,127},points={{-12,80},{-120,80}}))\"}",
+        "{\"from\":\"conCoi.y\",\"to\":\"switch.u1\",\"annotation\":\"(Line(color={0,0,127},points={{12,80},{60,80},{60,8},{70,8}}))\"}",
+        "{\"from\":\"conInt.y\",\"to\":\"intEqu.u1\",\"annotation\":\"(Line(color={255,127,0},points={{-58,0},{-42,0}}))\"}",
+        "{\"from\":\"const.y\",\"to\":\"switch.u3\",\"annotation\":\"(Line(color={0,0,127},points={{42,-40},{60,-40},{60,-8},{70,-8}}))\"}",
+        "{\"from\":\"intEqu.y\",\"to\":\"and2.u1\",\"annotation\":\"(Line(color={255,0,255},points={{-18,0},{-2,0}}))\"}",
+        "{\"from\":\"switch.y\",\"to\":\"yCooCoi\",\"annotation\":\"(Line(color={0,0,127},points={{94,0},{120,0}}))\"}",
+        "{\"from\":\"uZonSta\",\"to\":\"intEqu.u2\",\"annotation\":\"(Line(color={255,127,0},points={{-120,-20},{-50,-20},{-50,-8},{-42,-8}}))\"}"
+      ]
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.and2",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Logical.And",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Conditions for cooling state",
+      "S231:graphics": "Placement(transformation(extent={{0,-10},{20,10}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.CoolingCoil.and2.u1"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.and2.u2"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.and2.y"
+        }
+      ],
+      "S231:label": "and2",
+      "LBL:annotation": "(Placement(transformation(extent={{0,-10},{20,10}})))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.and2.u2",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.u1SupFan"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.and2.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.switch.u2"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conCoi",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Cooling coil control signal",
+      "S231:graphics": "Placement(transformation(extent={{-10,70},{10,90}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conCoi.controllerType"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conCoi.k"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conCoi.reverseActing"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conCoi.Td"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conCoi.Ti"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conCoi.trigger"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conCoi.u_m"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conCoi.u_s"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conCoi.y"
+        }
+      ],
+      "S231:label": "conCoi",
+      "LBL:annotation": "(Placement(transformation(extent={{-10,70},{10,90}})))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conCoi.controllerType",
+      "S231:isFinal": true,
+      "S231:value": "controllerTypeCooCoi"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conCoi.k",
+      "S231:isFinal": true,
+      "S231:value": "kCooCoi"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conCoi.reverseActing",
+      "S231:isFinal": true,
+      "S231:value": false
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conCoi.Td",
+      "S231:isFinal": true,
+      "S231:value": "TdCooCoi"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conCoi.Ti",
+      "S231:isFinal": true,
+      "S231:value": "TiCooCoi"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conCoi.trigger",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.u1SupFan"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conCoi.u_m",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.TAirSup"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conCoi.u_s",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.TSupCooSet"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conCoi.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.switch.u1"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conInt",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Cooling state value",
+      "S231:graphics": "Placement(transformation(extent={{-80,-10},{-60,10}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conInt.k"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.conInt.y"
+        }
+      ],
+      "S231:label": "conInt",
+      "LBL:annotation": "(Placement(transformation(extent={{-80,-10},{-60,10}})))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conInt.k",
+      "S231:isFinal": true,
+      "S231:value": "Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates.cooling"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.conInt.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.intEqu.u1"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.const",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Cooling off mode",
+      "S231:graphics": "Placement(transformation(extent={{20,-50},{40,-30}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.CoolingCoil.const.k"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.const.y"
+        }
+      ],
+      "S231:label": "const",
+      "LBL:annotation": "(Placement(transformation(extent={{20,-50},{40,-30}})))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.const.k",
+      "S231:value": 0
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.const.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.switch.u3"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.controllerTypeCooCoi",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Type of controller",
+      "S231:label": "controllerTypeCooCoi",
+      "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI",
+      "S231_SSPC:isOfDataType": "Buildings.Controls.OBC.CDL.Types.SimpleController",
+      "S231_SSPC:valueInReference": false,
+      "LBL:annotation": "(__cdl(\n\tValueInReference=false), Dialog(\n\tgroup=\"Cooling coil loop signal\"))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.intEqu",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Integers.Equal",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Logical block to check if zone is in cooling state",
+      "S231:graphics": "Placement(transformation(extent={{-40,-10},{-20,10}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.CoolingCoil.intEqu.u1"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.intEqu.u2"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.intEqu.y"
+        }
+      ],
+      "S231:label": "intEqu",
+      "LBL:annotation": "(Placement(transformation(extent={{-40,-10},{-20,10}})))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.intEqu.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.and2.u1"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.kCooCoi",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Gain for cooling coil control loop signal",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "kCooCoi",
+      "S231:value": {
+        "@value": "0.1",
+        "@type": "http://www.w3.org/2001/XMLSchema#decimal"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:PER-K"
+      },
+      "S231_SSPC:finalAttribute": "unit",
+      "S231_SSPC:valueInReference": false,
+      "LBL:annotation": "(__cdl(\n\tValueInReference=false), Dialog(\n\tgroup=\"Cooling coil loop signal\"))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.switch",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Switch",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Switch to assign cooling coil control signal",
+      "S231:graphics": "Placement(transformation(extent={{72,-10},{92,10}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.CoolingCoil.switch.u1"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.switch.u2"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.switch.u3"
+        },
+        {
+          "@id": "ex:FromModelica.CoolingCoil.switch.y"
+        }
+      ],
+      "S231:label": "switch",
+      "LBL:annotation": "(Placement(transformation(extent={{72,-10},{92,10}})))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.switch.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.yCooCoi"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.TAirSup",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Supply air temperature measurement",
+      "S231:displayUnit": "degC",
+      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,60}}))",
+      "S231:label": "TAirSup",
+      "qudt:hasQuantityKind": {
+        "@id": "q:ThermodynamicTemperature"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:K"
+      },
+      "S231_SSPC:finalAttribute": [
+        "displayUnit",
+        "quantity",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-140,20},{-100,60}})))",
+      "LBL:quantity": "ThermodynamicTemperature"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.TdCooCoi",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Time constant of derivative block for cooling coil control loop signal",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "TdCooCoi",
+      "S231:value": {
+        "@value": "0.1",
+        "@type": "http://www.w3.org/2001/XMLSchema#decimal"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:SEC"
+      },
+      "S231_SSPC:finalAttribute": "unit",
+      "S231_SSPC:valueInReference": false,
+      "LBL:annotation": "(__cdl(\n\tValueInReference=false), Dialog(\n\tgroup=\"Cooling coil loop signal\",\n\tenable=controllerTypeCooCoi == Buildings.Controls.OBC.CDL.Types.SimpleController.PD or controllerTypeCooCoi == Buildings.Controls.OBC.CDL.Types.SimpleController.PID))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.TiCooCoi",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Time constant of integrator block for cooling coil control loop signal",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "TiCooCoi",
+      "S231:value": 900,
+      "qudt:hasUnit": {
+        "@id": "unit:SEC"
+      },
+      "S231_SSPC:finalAttribute": "unit",
+      "S231_SSPC:valueInReference": false,
+      "LBL:annotation": "(__cdl(\n\tValueInReference=false), Dialog(\n\tgroup=\"Cooling coil loop signal\",\n\tenable=controllerTypeCooCoi == Buildings.Controls.OBC.CDL.Types.SimpleController.PI or controllerTypeCooCoi == Buildings.Controls.OBC.CDL.Types.SimpleController.PID))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.TSupCooSet",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Cooling supply air temperature setpoint",
+      "S231:displayUnit": "degC",
+      "S231:graphics": "Placement(transformation(extent={{-140,60},{-100,100}}))",
+      "S231:label": "TSupCooSet",
+      "qudt:hasQuantityKind": {
+        "@id": "q:ThermodynamicTemperature"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:K"
+      },
+      "S231_SSPC:finalAttribute": [
+        "displayUnit",
+        "quantity",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-140,60},{-100,100}})))",
+      "LBL:quantity": "ThermodynamicTemperature"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.u1SupFan",
+      "@type": "S231:BooleanInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Supply fan proven on",
+      "S231:graphics": "Placement(transformation(extent={{-140,-100},{-100,-60}}))",
+      "S231:label": "u1SupFan",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-100},{-100,-60}})))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.uZonSta",
+      "@type": "S231:IntegerInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Zone state",
+      "S231:graphics": "Placement(transformation(extent={{-140,-40},{-100,0}}),iconTransformation(extent={{-140,-60},{-100,-20}}))",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.CoolingCoil.intEqu.u2"
+      },
+      "S231:label": "uZonSta",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-40},{-100,0}}),iconTransformation(extent={{-140,-60},{-100,-20}})))"
+    },
+    {
+      "@id": "ex:FromModelica.CoolingCoil.yCooCoi",
+      "@type": "S231:RealOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Cooling coil valve commanded position",
+      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}}))",
+      "S231:label": "yCooCoi",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}})))"
+    }
+  ]
+}

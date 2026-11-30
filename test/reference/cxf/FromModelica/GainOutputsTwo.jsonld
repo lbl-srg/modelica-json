@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -23,7 +24,13 @@
         }
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:label": "GainOutputsTwo"
+      "S231:label": "GainOutputsTwo",
+      "LBL:annotation": "(Icon(\n\tcoordinateSystem(preserveAspectRatio=false)), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"gain.y\",\"to\":\"y1\",\"annotation\":\"(Line(color={0,0,127},points={{4,-2},{84,-2},{84,34}}))\"}",
+        "{\"from\":\"gain.y\",\"to\":\"y2\",\"annotation\":\"(Line(color={0,0,127},points={{4,-2},{84,-2},{84,-36}}))\"}",
+        "{\"from\":\"u2\",\"to\":\"gain.u\",\"annotation\":\"(Line(color={0,0,127},points={{-102,-18},{-30,-18},{-30,-2},{-20,-2}}))\"}"
+      ]
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.gain",
@@ -42,7 +49,8 @@
           "@id": "ex:FromModelica.GainOutputsTwo.gain.y"
         }
       ],
-      "S231:label": "gain"
+      "S231:label": "gain",
+      "LBL:annotation": "(Placement(transformation(extent={{-18,-12},{2,8}})))"
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.gain.k",
@@ -69,7 +77,8 @@
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.GainOutputsTwo.gain.u"
       },
-      "S231:label": "u2"
+      "S231:label": "u2",
+      "LBL:annotation": "(Placement(transformation(extent={{-122,-38},{-82,2}})))"
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.y1",
@@ -77,7 +86,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Output 1",
       "S231:graphics": "Placement(transformation(extent={{64,14},{104,54}}))",
-      "S231:label": "y1"
+      "S231:label": "y1",
+      "LBL:annotation": "(Placement(transformation(extent={{64,14},{104,54}})))"
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.y2",
@@ -85,7 +95,8 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Output 2",
       "S231:graphics": "Placement(transformation(extent={{64,-56},{104,-16}}))",
-      "S231:label": "y2"
+      "S231:label": "y2",
+      "LBL:annotation": "(Placement(transformation(extent={{64,-56},{104,-16}})))"
     }
   ]
 }

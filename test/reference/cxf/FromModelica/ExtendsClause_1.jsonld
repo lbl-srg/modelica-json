@@ -1,7 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -20,14 +22,18 @@
           "@id": "ex:FromModelica.ExtendsClause_1.length"
         }
       ],
-      "S231:label": "ExtendsClause_1"
+      "S231:label": "ExtendsClause_1",
+      "S231_SSPC:description": "model with extends clause",
+      "LBL:annotation": "(defaultComponentName=\"res\", Documentation(\n\tinfo=\"<html>\ntest...test...test...test...test...\n</html>\",\n\trevisions=\"<html>\ntest...test...test...\n</html>\"))"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_1.ARound",
+      "@type": "S231:Parameter",
       "S231:accessSpecifier": "protected",
       "S231:description": "Cross sectional area (assuming a round cross section area)",
       "S231:label": "ARound",
-      "S231:value": "dh^2*Modelica.Constants.pi/4"
+      "S231:value": "dh^2*Modelica.Constants.pi/4",
+      "LBL:siType": "Modelica.SIunits.Area"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_1.gain",
@@ -38,7 +44,8 @@
       "S231:hasInstance": {
         "@id": "ex:FromModelica.ExtendsClause_1.gain.k"
       },
-      "S231:label": "gain"
+      "S231:label": "gain",
+      "LBL:annotation": "(Placement(transformation(extent={{-60,-50},{-40,-30}})))"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_1.gain.k",
@@ -47,9 +54,11 @@
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_1.length",
+      "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Length of the pipe",
-      "S231:label": "length"
+      "S231:label": "length",
+      "LBL:siType": "Modelica.SIunits.Length"
     }
   ]
 }

@@ -4,7 +4,9 @@
     "qudt": "http://qudt.org/schema/qudt/",
     "unit": "http://qudt.org/vocab/unit/",
     "q": "http://qudt.org/vocab/quantitykind/",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -155,7 +157,50 @@
         }
       ],
       "S231:icon": "coordinateSystem(extent={{-100,-140},{100,140}}),graphics={Rectangle(extent={{-100,-140},{100,140}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-100,180},{100,140}}),Line(color={0,0,127},thickness=0.5,points={{0,60},{80,60}}),Line(color={0,0,127},thickness=0.5,points={{-80,-60},{0,-60},{0,60}}),Text(textString=\"u1SupFan\",textColor={255,0,255},extent={{-98,38},{-56,24}},pattern=LinePattern.Dash),Text(textString=\"uFreProSta\",textColor={255,127,0},extent={{-100,18},{-44,4}},pattern=LinePattern.Dash),Text(textString=\"hOutCut\",textColor={0,0,127},extent={{-100,68},{-56,54}},visible=use_enthalpy,pattern=LinePattern.Dash),Text(textString=\"hOut\",textColor={0,0,127},extent={{-100,86},{-70,72}},visible=use_enthalpy,pattern=LinePattern.Dash),Text(textString=\"TOutCut\",textColor={0,0,127},extent={{-100,116},{-56,102}},pattern=LinePattern.Dash),Text(textString=\"TOut\",textColor={0,0,127},extent={{-100,138},{-72,124}},pattern=LinePattern.Dash),Text(textString=\"uRetDam_max\",textColor={0,0,127},extent={{-96,-100},{-32,-118}},pattern=LinePattern.Dash),Text(textString=\"uOutDam_max\",textColor={0,0,127},extent={{-96,-10},{-28,-28}},pattern=LinePattern.Dash),Text(textString=\"uOutDam_min\",textColor={0,0,127},extent={{-96,-30},{-28,-48}},pattern=LinePattern.Dash),Text(textString=\"uRetDamPhy_max\",textColor={0,0,127},extent={{-96,-80},{-12,-98}},pattern=LinePattern.Dash),Text(textString=\"uRetDam_min\",textColor={0,0,127},extent={{-96,-120},{-32,-138}},pattern=LinePattern.Dash),Text(textString=\"yOutDam_max\",textColor={0,0,127},extent={{36,110},{96,92}},pattern=LinePattern.Dash),Text(textString=\"yRetDam_max\",textColor={0,0,127},extent={{36,12},{96,-6}},pattern=LinePattern.Dash),Text(textString=\"yRetDam_min\",textColor={0,0,127},extent={{36,-88},{96,-106}},pattern=LinePattern.Dash)}",
-      "S231:label": "Enable"
+      "S231:label": "Enable",
+      "S231_SSPC:description": "Multi zone VAV AHU economizer enable/disable switch",
+      "LBL:annotation": "(defaultComponentName=\"enaDis\", __cdl(\n\tgeneratePointlist=true,\n\tcontrolledDevice=\"testController\"), Icon(\n\tcoordinateSystem(extent={{-100,-140},{100,140}}),\n\tgraphics={Rectangle(extent={{-100,-140},{100,140}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-100,180},{100,140}}),Line(color={0,0,127},thickness=0.5,points={{0,60},{80,60}}),Line(color={0,0,127},thickness=0.5,points={{-80,-60},{0,-60},{0,60}}),Text(textString=\"u1SupFan\",textColor={255,0,255},extent={{-98,38},{-56,24}},pattern=LinePattern.Dash),Text(textString=\"uFreProSta\",textColor={255,127,0},extent={{-100,18},{-44,4}},pattern=LinePattern.Dash),Text(textString=\"hOutCut\",textColor={0,0,127},extent={{-100,68},{-56,54}},visible=use_enthalpy,pattern=LinePattern.Dash),Text(textString=\"hOut\",textColor={0,0,127},extent={{-100,86},{-70,72}},visible=use_enthalpy,pattern=LinePattern.Dash),Text(textString=\"TOutCut\",textColor={0,0,127},extent={{-100,116},{-56,102}},pattern=LinePattern.Dash),Text(textString=\"TOut\",textColor={0,0,127},extent={{-100,138},{-72,124}},pattern=LinePattern.Dash),Text(textString=\"uRetDam_max\",textColor={0,0,127},extent={{-96,-100},{-32,-118}},pattern=LinePattern.Dash),Text(textString=\"uOutDam_max\",textColor={0,0,127},extent={{-96,-10},{-28,-28}},pattern=LinePattern.Dash),Text(textString=\"uOutDam_min\",textColor={0,0,127},extent={{-96,-30},{-28,-48}},pattern=LinePattern.Dash),Text(textString=\"uRetDamPhy_max\",textColor={0,0,127},extent={{-96,-80},{-12,-98}},pattern=LinePattern.Dash),Text(textString=\"uRetDam_min\",textColor={0,0,127},extent={{-96,-120},{-32,-138}},pattern=LinePattern.Dash),Text(textString=\"yOutDam_max\",textColor={0,0,127},extent={{36,110},{96,92}},pattern=LinePattern.Dash),Text(textString=\"yRetDam_max\",textColor={0,0,127},extent={{36,12},{96,-6}},pattern=LinePattern.Dash),Text(textString=\"yRetDam_min\",textColor={0,0,127},extent={{36,-88},{96,-106}},pattern=LinePattern.Dash)}), Diagram(\n\tcoordinateSystem(extent={{-260,-280},{240,280}},preserveAspectRatio=false,initialScale=0.05),\n\tgraphics={Rectangle(extent={{-240,-2},{220,-250}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Rectangle(extent={{-240,58},{220,6}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Rectangle(extent={{-240,118},{220,66}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Rectangle(extent={{-240,258},{220,130}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Text(textString=\"Outdoor air\nconditions\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,158},{204,138}}),Text(textString=\"Freeze protection -\ndisable if stage1\nand above\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,52},{298,18}}),Text(textString=\"Damper position\nlimit assignments\nwith delays\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,-198},{288,-246}}),Text(textString=\"Supply fan status\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,84},{214,74}})}), Documentation(\n\tinfo=\"<html>\n<p>\nThis is a multi zone VAV AHU economizer enable/disable sequence\nbased on the Section 5.16.7 of the ASHRAE Guideline 36, May 2020. Additional\nconditions included in the sequence are: freeze protection (freeze protection\nstage 0-3, see Section 5.16.12), supply fan status (on or off, see Section 5.16.5).\n</p>\n<p>\nThe economizer is disabled whenever the outdoor air conditions\nexceed the economizer high limit setpoint.\nThis sequence allows for all device types listed in\nASHRAE 90.1-2013 and Title 24-2013.\n</p>\n<p>\nIn addition, the economizer gets disabled without a delay whenever any of the\nfollowing is <code>true</code>:\n</p>\n<ul>\n<li>\nThe supply fan is off (<code>u1SupFan = false</code>),\n</li>\n<li>\nthe freeze protection stage\n<a href=\\\"modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages\\\">\nBuildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages</a>\nis not <code>stage0</code>.\n</li>\n</ul>\n<p>\nThe following state machine chart illustrates the transitions between enabling and disabling:\n</p>\n<p align=\\\"center\\\">\n<img alt=\\\"Image of economizer enable-disable state machine chart\\\"\nsrc=\\\"modelica://Buildings/Resources/Images/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Economizers/Subsequences/EconEnableDisableStateMachineChart.png\\\"/>\n</p>\n<p>\nAfter the disable signal is activated, the following procedure is applied, in order to\nprevent pressure fluctuations in the HVAC system:\n</p>\n<ul>\n<li>\nThe return damper gets fully opened (<code>yRetDam_max = uRetDamPhy_max</code> and\n<code>yRetDam_min = uRetDamPhy_max</code>) for <code>retDamFulOpeTim</code>\ntime period, after which the return damper gets released to its minimum outdoor airflow control position\n(<code>yRetDam_max = uRetDam_max</code> and <code>yRetDam_min = uRetDam_max</code>).\n</li>\n<li>\nThe outdoor air damper is closed to its minimum outoor airflow control limit (<code>yOutDam_max = uOutDam_min</code>)\nafter a <code>disDel</code> time delay.\n</li>\n</ul>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nOctober 13, 2017, by Michael Wetter:<br/>\nAdded freeze protection that tracks mixed air temperature.\n</li>\n<li>\nAugust 3, 2017, by Michael Wetter:<br/>\nRemoved unrequired input into block <code>and2</code> as this input\nwas always <code>true</code> if <code>and2.u2 = true</code>.\n</li>\n<li>\nJune 27, 2017, by Milica Grahovac:<br/>\nFirst implementation.\n</li>\n</ul>\n</html>\"))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"TOut\",\"to\":\"sub1.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-280,252},{-240,252},{-240,236},{-202,236}}))\"}",
+        "{\"from\":\"TOutCut\",\"to\":\"sub1.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-280,212},{-240,212},{-240,224},{-202,224}}))\"}",
+        "{\"from\":\"and1.y\",\"to\":\"andEnaDis.u1\",\"annotation\":\"(Line(color={255,0,255},points={{42,90},{50,90},{50,22},{58,22}}))\"}",
+        "{\"from\":\"and2.u1\",\"to\":\"not2.y\",\"annotation\":\"(Line(color={255,0,255},points={{158,-90},{126,-90},{126,-22},{-30,-22},{-30,-48},{-38,-48}}))\"}",
+        "{\"from\":\"and2.y\",\"to\":\"maxRetDamSwitch.u2\",\"annotation\":\"(Line(color={255,0,255},points={{182,-90},{190,-90},{190,-148},{40,-148},{40,-126},{58,-126}}))\"}",
+        "{\"from\":\"and2.y\",\"to\":\"minRetDamSwitch.u2\",\"annotation\":\"(Line(color={255,0,255},points={{182,-90},{190,-90},{190,-148},{40,-148},{40,-168},{58,-168}}))\"}",
+        "{\"from\":\"and3.u2\",\"to\":\"delOutDamOsc.y\",\"annotation\":\"(Line(color={255,0,255},points={{38,-52},{20,-52},{20,-48},{2,-48}}))\"}",
+        "{\"from\":\"andEnaDis.y\",\"to\":\"not2.u\",\"annotation\":\"(Line(color={255,0,255},points={{82,22},{92,22},{92,-8},{-80,-8},{-80,-48},{-62,-48}}))\"}",
+        "{\"from\":\"conInt.y\",\"to\":\"intEqu.u2\",\"annotation\":\"(Line(color={255,127,0},points={{-96,22},{-90,22},{-90,34},{-80,34}}))\"}",
+        "{\"from\":\"delOutDamOsc.u\",\"to\":\"not2.y\",\"annotation\":\"(Line(color={255,0,255},points={{-22,-48},{-38,-48}}))\"}",
+        "{\"from\":\"delRetDam.y\",\"to\":\"not1.u\",\"annotation\":\"(Line(color={255,0,255},points={{2,-98},{18,-98}}))\"}",
+        "{\"from\":\"entSubst1.y\",\"to\":\"or2.u2\",\"annotation\":\"(Line(color={255,0,255},points={{-138,190},{-100,190},{-100,184},{-62,184}}))\"}",
+        "{\"from\":\"hOut\",\"to\":\"sub2.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-280,172},{-240,172},{-240,156},{-202,156}}))\"}",
+        "{\"from\":\"hOutCut\",\"to\":\"sub2.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-280,132},{-240,132},{-240,144},{-202,144}}))\"}",
+        "{\"from\":\"hysOutEnt.y\",\"to\":\"or2.u2\",\"annotation\":\"(Line(color={255,0,255},points={{-138,150},{-100,150},{-100,184},{-62,184}}))\"}",
+        "{\"from\":\"hysOutTem.y\",\"to\":\"or2.u1\",\"annotation\":\"(Line(color={255,0,255},points={{-138,230},{-80,230},{-80,192},{-62,192}}))\"}",
+        "{\"from\":\"intEqu.y\",\"to\":\"andEnaDis.u2\",\"annotation\":\"(Line(color={255,0,255},points={{-56,42},{40,42},{40,14},{58,14}}))\"}",
+        "{\"from\":\"maxRetDamSwitch.y\",\"to\":\"yRetDam_max\",\"annotation\":\"(Line(color={0,0,127},points={{82,-126},{200,-126},{200,-18},{260,-18}}))\"}",
+        "{\"from\":\"minRetDamSwitch.y\",\"to\":\"yRetDam_min\",\"annotation\":\"(Line(color={0,0,127},points={{82,-168},{210,-168},{210,-78},{260,-78}}))\"}",
+        "{\"from\":\"not1.y\",\"to\":\"and2.u2\",\"annotation\":\"(Line(color={255,0,255},points={{42,-98},{158,-98}}))\"}",
+        "{\"from\":\"not2.y\",\"to\":\"and3.u1\",\"annotation\":\"(Line(color={255,0,255},points={{-38,-48},{-30,-48},{-30,-22},{28,-22},{28,-44},{38,-44}}))\"}",
+        "{\"from\":\"not2.y\",\"to\":\"delRetDam.u\",\"annotation\":\"(Line(color={255,0,255},points={{-38,-48},{-30,-48},{-30,-98},{-22,-98}}))\"}",
+        "{\"from\":\"not2.y\",\"to\":\"retDamSwitch.u2\",\"annotation\":\"(Line(color={255,0,255},points={{-38,-48},{-30,-48},{-30,-166},{-22,-166}}))\"}",
+        "{\"from\":\"or2.y\",\"to\":\"truFalHol.u\",\"annotation\":\"(Line(color={255,0,255},points={{-38,192},{18,192}}))\"}",
+        "{\"from\":\"outDamSwitch.u2\",\"to\":\"and3.y\",\"annotation\":\"(Line(color={255,0,255},points={{80,-68},{70,-68},{70,-44},{62,-44}}))\"}",
+        "{\"from\":\"outDamSwitch.y\",\"to\":\"yOutDam_max\",\"annotation\":\"(Line(color={0,0,127},points={{104,-68},{190,-68},{190,42},{260,42}}))\"}",
+        "{\"from\":\"retDamSwitch.y\",\"to\":\"minRetDamSwitch.u3\",\"annotation\":\"(Line(color={0,0,127},points={{2,-166},{20,-166},{20,-176},{58,-176}}))\"}",
+        "{\"from\":\"sub1.y\",\"to\":\"hysOutTem.u\",\"annotation\":\"(Line(color={0,0,127},points={{-178,230},{-162,230}}))\"}",
+        "{\"from\":\"sub2.y\",\"to\":\"hysOutEnt.u\",\"annotation\":\"(Line(color={0,0,127},points={{-178,150},{-162,150}}))\"}",
+        "{\"from\":\"truFalHol.y\",\"to\":\"and1.u1\",\"annotation\":\"(Line(color={255,0,255},points={{42,192},{50,192},{50,112},{10,112},{10,90},{18,90}}))\"}",
+        "{\"from\":\"u1SupFan\",\"to\":\"and1.u2\",\"annotation\":\"(Line(color={255,0,255},points={{-280,82},{18,82}}))\"}",
+        "{\"from\":\"uFreProSta\",\"to\":\"intEqu.u1\",\"annotation\":\"(Line(color={255,127,0},points={{-280,42},{-80,42}}))\"}",
+        "{\"from\":\"uOutDam_max\",\"to\":\"outDamSwitch.u3\",\"annotation\":\"(Line(color={0,0,127},points={{-280,-38},{-220,-38},{-220,-76},{80,-76}}))\"}",
+        "{\"from\":\"uOutDam_min\",\"to\":\"outDamSwitch.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-280,-78},{10,-78},{10,-60},{80,-60}}))\"}",
+        "{\"from\":\"uRetDamPhy_max\",\"to\":\"maxRetDamSwitch.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-280,-118},{58,-118}}))\"}",
+        "{\"from\":\"uRetDamPhy_max\",\"to\":\"minRetDamSwitch.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-280,-118},{20,-118},{20,-160},{58,-160}}))\"}",
+        "{\"from\":\"uRetDam_max\",\"to\":\"maxRetDamSwitch.u3\",\"annotation\":\"(Line(color={0,0,127},points={{-280,-158},{-158,-158},{-158,-134},{58,-134}}))\"}",
+        "{\"from\":\"uRetDam_max\",\"to\":\"retDamSwitch.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-280,-158},{-22,-158}}))\"}",
+        "{\"from\":\"uRetDam_min\",\"to\":\"retDamSwitch.u3\",\"annotation\":\"(Line(color={0,0,127},points={{-280,-198},{-152,-198},{-152,-174},{-22,-174}}))\"}"
+      ]
     },
     {
       "@id": "ex:FromModelica.Enable.and1",
@@ -174,7 +219,8 @@
           "@id": "ex:FromModelica.Enable.and1.y"
         }
       ],
-      "S231:label": "and1"
+      "S231:label": "and1",
+      "LBL:annotation": "(Placement(transformation(extent={{20,80},{40,100}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.and1.y",
@@ -199,7 +245,8 @@
           "@id": "ex:FromModelica.Enable.and2.y"
         }
       ],
-      "S231:label": "and2"
+      "S231:label": "and2",
+      "LBL:annotation": "(Placement(transformation(extent={{160,-100},{180,-80}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.and2.u1",
@@ -235,7 +282,8 @@
           "@id": "ex:FromModelica.Enable.and3.y"
         }
       ],
-      "S231:label": "and3"
+      "S231:label": "and3",
+      "LBL:annotation": "(Placement(transformation(extent={{40,-54},{60,-34}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.and3.u2",
@@ -260,7 +308,8 @@
           "@id": "ex:FromModelica.Enable.andEnaDis.y"
         }
       ],
-      "S231:label": "andEnaDis"
+      "S231:label": "andEnaDis",
+      "LBL:annotation": "(Placement(transformation(extent={{60,12},{80,32}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.andEnaDis.y",
@@ -282,7 +331,8 @@
           "@id": "ex:FromModelica.Enable.conInt.y"
         }
       ],
-      "S231:label": "conInt"
+      "S231:label": "conInt",
+      "LBL:annotation": "(Placement(transformation(extent={{-118,12},{-98,32}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.conInt.k",
@@ -310,7 +360,13 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:J-PER-KiloGM"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "quantity",
+        "unit"
+      ],
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Hysteresis\",\n\tenable=use_enthalpy))",
+      "LBL:quantity": "SpecificEnergy"
     },
     {
       "@id": "ex:FromModelica.Enable.delOutDamOsc",
@@ -329,7 +385,8 @@
           "@id": "ex:FromModelica.Enable.delOutDamOsc.y"
         }
       ],
-      "S231:label": "delOutDamOsc"
+      "S231:label": "delOutDamOsc",
+      "LBL:annotation": "(Placement(transformation(extent={{-20,-58},{0,-38}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.delOutDamOsc.delayTime",
@@ -359,7 +416,8 @@
           "@id": "ex:FromModelica.Enable.delRetDam.y"
         }
       ],
-      "S231:label": "delRetDam"
+      "S231:label": "delRetDam",
+      "LBL:annotation": "(Placement(transformation(extent={{-20,-108},{0,-88}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.delRetDam.delayTime",
@@ -388,7 +446,14 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "displayUnit",
+        "quantity",
+        "unit"
+      ],
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Hysteresis\"))",
+      "LBL:quantity": "TemperatureDifference"
     },
     {
       "@id": "ex:FromModelica.Enable.disDel",
@@ -405,7 +470,13 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:SEC"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "quantity",
+        "unit"
+      ],
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Delays at disable\"))",
+      "LBL:quantity": "Time"
     },
     {
       "@id": "ex:FromModelica.Enable.entSubst1",
@@ -423,7 +494,8 @@
         }
       ],
       "S231:isConditionalComponent": true,
-      "S231:label": "entSubst1"
+      "S231:label": "entSubst1",
+      "LBL:annotation": "(Placement(transformation(extent={{-160,180},{-140,200}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.entSubst1.k",
@@ -453,7 +525,13 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:J-PER-KiloGM"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "quantity",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-300,152},{-260,192}}),iconTransformation(extent={{-140,60},{-100,100}})))",
+      "LBL:quantity": "SpecificEnergy"
     },
     {
       "@id": "ex:FromModelica.Enable.hOutCut",
@@ -472,7 +550,13 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:J-PER-KiloGM"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "quantity",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-300,112},{-260,152}}),iconTransformation(extent={{-140,40},{-100,80}})))",
+      "LBL:quantity": "SpecificEnergy"
     },
     {
       "@id": "ex:FromModelica.Enable.hOutHigLimCutHig",
@@ -489,7 +573,13 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:J-PER-KiloGM"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "quantity",
+        "unit"
+      ],
+      "S231_SSPC:isFinal": true,
+      "LBL:quantity": "SpecificEnergy"
     },
     {
       "@id": "ex:FromModelica.Enable.hOutHigLimCutLow",
@@ -500,7 +590,8 @@
         "@id": "S231:Real"
       },
       "S231:label": "hOutHigLimCutLow",
-      "S231:value": "hOutHigLimCutHig -delEntHis"
+      "S231:value": "hOutHigLimCutHig -delEntHis",
+      "S231_SSPC:isFinal": true
     },
     {
       "@id": "ex:FromModelica.Enable.hysOutEnt",
@@ -524,7 +615,8 @@
         }
       ],
       "S231:isConditionalComponent": true,
-      "S231:label": "hysOutEnt"
+      "S231:label": "hysOutEnt",
+      "LBL:annotation": "(Placement(transformation(extent={{-160,140},{-140,160}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.hysOutEnt.uHigh",
@@ -562,7 +654,8 @@
           "@id": "ex:FromModelica.Enable.hysOutTem.y"
         }
       ],
-      "S231:label": "hysOutTem"
+      "S231:label": "hysOutTem",
+      "LBL:annotation": "(Placement(transformation(extent={{-160,220},{-140,240}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.hysOutTem.uHigh",
@@ -597,7 +690,8 @@
           "@id": "ex:FromModelica.Enable.intEqu.y"
         }
       ],
-      "S231:label": "intEqu"
+      "S231:label": "intEqu",
+      "LBL:annotation": "(Placement(transformation(extent={{-78,32},{-58,52}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.intEqu.y",
@@ -625,7 +719,8 @@
           "@id": "ex:FromModelica.Enable.maxRetDamSwitch.y"
         }
       ],
-      "S231:label": "maxRetDamSwitch"
+      "S231:label": "maxRetDamSwitch",
+      "LBL:annotation": "(Placement(transformation(extent={{60,-136},{80,-116}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.maxRetDamSwitch.y",
@@ -653,7 +748,8 @@
           "@id": "ex:FromModelica.Enable.minRetDamSwitch.y"
         }
       ],
-      "S231:label": "minRetDamSwitch"
+      "S231:label": "minRetDamSwitch",
+      "LBL:annotation": "(Placement(transformation(extent={{60,-178},{80,-158}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.minRetDamSwitch.y",
@@ -675,7 +771,8 @@
           "@id": "ex:FromModelica.Enable.not1.y"
         }
       ],
-      "S231:label": "not1"
+      "S231:label": "not1",
+      "LBL:annotation": "(Placement(transformation(extent={{20,-108},{40,-88}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.not1.y",
@@ -697,7 +794,8 @@
           "@id": "ex:FromModelica.Enable.not2.y"
         }
       ],
-      "S231:label": "not2"
+      "S231:label": "not2",
+      "LBL:annotation": "(Placement(transformation(extent={{-60,-58},{-40,-38}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.not2.y",
@@ -730,7 +828,8 @@
           "@id": "ex:FromModelica.Enable.or2.y"
         }
       ],
-      "S231:label": "or2"
+      "S231:label": "or2",
+      "LBL:annotation": "(Placement(transformation(extent={{-60,182},{-40,202}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.or2.y",
@@ -758,7 +857,8 @@
           "@id": "ex:FromModelica.Enable.outDamSwitch.y"
         }
       ],
-      "S231:label": "outDamSwitch"
+      "S231:label": "outDamSwitch",
+      "LBL:annotation": "(Placement(transformation(extent={{82,-78},{102,-58}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.outDamSwitch.u2",
@@ -787,7 +887,13 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:SEC"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "quantity",
+        "unit"
+      ],
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Delays at disable\"))",
+      "LBL:quantity": "Time"
     },
     {
       "@id": "ex:FromModelica.Enable.retDamSwitch",
@@ -809,7 +915,8 @@
           "@id": "ex:FromModelica.Enable.retDamSwitch.y"
         }
       ],
-      "S231:label": "retDamSwitch"
+      "S231:label": "retDamSwitch",
+      "LBL:annotation": "(Placement(transformation(extent={{-20,-176},{0,-156}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.retDamSwitch.y",
@@ -834,7 +941,8 @@
           "@id": "ex:FromModelica.Enable.sub1.y"
         }
       ],
-      "S231:label": "sub1"
+      "S231:label": "sub1",
+      "LBL:annotation": "(Placement(transformation(extent={{-200,220},{-180,240}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.sub1.y",
@@ -861,7 +969,8 @@
         }
       ],
       "S231:isConditionalComponent": true,
-      "S231:label": "sub2"
+      "S231:label": "sub2",
+      "LBL:annotation": "(Placement(transformation(extent={{-200,140},{-180,160}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.sub2.y",
@@ -885,7 +994,14 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "displayUnit",
+        "quantity",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-300,232},{-260,272}}),iconTransformation(extent={{-140,110},{-100,150}})))",
+      "LBL:quantity": "ThermodynamicTemperature"
     },
     {
       "@id": "ex:FromModelica.Enable.TOutCut",
@@ -903,7 +1019,14 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "displayUnit",
+        "quantity",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-300,192},{-260,232}}),iconTransformation(extent={{-140,90},{-100,130}})))",
+      "LBL:quantity": "ThermodynamicTemperature"
     },
     {
       "@id": "ex:FromModelica.Enable.TOutHigLimCutHig",
@@ -921,7 +1044,14 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "displayUnit",
+        "quantity",
+        "unit"
+      ],
+      "S231_SSPC:isFinal": true,
+      "LBL:quantity": "TemperatureDifference"
     },
     {
       "@id": "ex:FromModelica.Enable.TOutHigLimCutLow",
@@ -932,7 +1062,8 @@
         "@id": "S231:Real"
       },
       "S231:label": "TOutHigLimCutLow",
-      "S231:value": "TOutHigLimCutHig -delTOutHis"
+      "S231:value": "TOutHigLimCutHig -delTOutHis",
+      "S231_SSPC:isFinal": true
     },
     {
       "@id": "ex:FromModelica.Enable.truFalHol",
@@ -951,7 +1082,8 @@
           "@id": "ex:FromModelica.Enable.truFalHol.y"
         }
       ],
-      "S231:label": "truFalHol"
+      "S231:label": "truFalHol",
+      "LBL:annotation": "(Placement(transformation(extent={{20,182},{40,202}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.truFalHol.trueHoldDuration",
@@ -973,7 +1105,8 @@
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.Enable.and1.u2"
       },
-      "S231:label": "u1SupFan"
+      "S231:label": "u1SupFan",
+      "LBL:annotation": "(Placement(transformation(extent={{-300,62},{-260,102}}),iconTransformation(extent={{-140,10},{-100,50}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.uFreProSta",
@@ -984,7 +1117,8 @@
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.Enable.intEqu.u1"
       },
-      "S231:label": "uFreProSta"
+      "S231:label": "uFreProSta",
+      "LBL:annotation": "(Placement(transformation(extent={{-300,22},{-260,62}}),iconTransformation(extent={{-140,-10},{-100,30}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.uOutDam_max",
@@ -1000,7 +1134,13 @@
       "S231:min": 0,
       "qudt:hasUnit": {
         "@id": "unit:UNITLESS"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "max",
+        "min",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-300,-58},{-260,-18}}),iconTransformation(extent={{-140,-40},{-100,0}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.uOutDam_min",
@@ -1016,7 +1156,13 @@
       "S231:min": 0,
       "qudt:hasUnit": {
         "@id": "unit:UNITLESS"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "max",
+        "min",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-300,-98},{-260,-58}}),iconTransformation(extent={{-140,-60},{-100,-20}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.uRetDam_max",
@@ -1037,7 +1183,13 @@
       "S231:min": 0,
       "qudt:hasUnit": {
         "@id": "unit:UNITLESS"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "max",
+        "min",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-300,-178},{-260,-138}}),iconTransformation(extent={{-140,-130},{-100,-90}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.uRetDam_min",
@@ -1053,7 +1205,13 @@
       "S231:min": 0,
       "qudt:hasUnit": {
         "@id": "unit:UNITLESS"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "max",
+        "min",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-300,-218},{-260,-178}}),iconTransformation(extent={{-140,-150},{-100,-110}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.uRetDamPhy_max",
@@ -1074,7 +1232,13 @@
       "S231:min": 0,
       "qudt:hasUnit": {
         "@id": "unit:UNITLESS"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "max",
+        "min",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{-300,-138},{-260,-98}}),iconTransformation(extent={{-140,-110},{-100,-70}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.use_enthalpy",
@@ -1085,7 +1249,8 @@
         "@id": "S231:Boolean"
       },
       "S231:label": "use_enthalpy",
-      "S231:value": true
+      "S231:value": true,
+      "LBL:annotation": "(Dialog(\n\tgroup=\"Conditional\"))"
     },
     {
       "@id": "ex:FromModelica.Enable.yOutDam_max",
@@ -1098,7 +1263,13 @@
       "S231:min": 0,
       "qudt:hasUnit": {
         "@id": "unit:UNITLESS"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "max",
+        "min",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{240,22},{280,62}}),iconTransformation(extent={{100,80},{140,120}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.yRetDam_max",
@@ -1111,7 +1282,13 @@
       "S231:min": 0,
       "qudt:hasUnit": {
         "@id": "unit:UNITLESS"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "max",
+        "min",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{240,-38},{280,2}}),iconTransformation(extent={{100,-20},{140,20}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.yRetDam_min",
@@ -1124,7 +1301,13 @@
       "S231:min": 0,
       "qudt:hasUnit": {
         "@id": "unit:UNITLESS"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "max",
+        "min",
+        "unit"
+      ],
+      "LBL:annotation": "(Placement(transformation(extent={{240,-98},{280,-58}}),iconTransformation(extent={{100,-120},{140,-80}})))"
     }
   ]
 }
