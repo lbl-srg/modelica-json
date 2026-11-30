@@ -306,4 +306,267 @@ mo.describe('cxfExtractor.js', function () {
       }
     })
   })
+
+  mo.describe('getCxfGraph() — indexed array instances in connect()', function () {
+    function component (typeSpecifier, arraySubscripts = '') {
+      return {
+        type: 'element',
+        type_prefix: '',
+        type_specifier: typeSpecifier,
+        compositionSpecifier: 'public',
+        isVector: arraySubscripts !== '',
+        arraySubscripts,
+        within: 'FromModelica'
+      }
+    }
+
+    function connectedTo (graph, id) {
+      const node = graph['@graph'].find(entry => decodeURIComponent(entry['@id']) === id)
+      const connections = node['S231:isConnectedTo'] || []
+      return (Array.isArray(connections) ? connections : [connections]).map(connection => decodeURIComponent(connection['@id']))
+    }
+
+    function instanceIds (graph, id) {
+      const node = graph['@graph'].find(entry => decodeURIComponent(entry['@id']) === id)
+      const instances = node['S231:hasInstance'] || []
+      return (Array.isArray(instances) ? instances : [instances]).map(instance => decodeURIComponent(instance['@id']))
+    }
+
+    function types (graph, id) {
+      const node = graph['@graph'].find(entry => decodeURIComponent(entry['@id']) === id)
+      const nodeTypes = node['@type'] || []
+      return Array.isArray(nodeTypes) ? nodeTypes : [nodeTypes]
+    }
+
+    mo.it('preserves scalar indices and expands a known slice element-wise', function () {
+      const instances = {
+        IndexedArrayConnections: {
+          type: 'long_class_specifier',
+          class_prefixes: 'block',
+          within: 'FromModelica'
+        },
+        sources: component('Example.Source', '[2,3]'),
+        targets: component('Example.Target', '[2]'),
+        receiver: component('Example.Receiver'),
+        outputs: component('RealOutput', '[3]'),
+        inputs: component('RealInput', '[3]')
+      }
+      const requiredReferences = {
+        connections: {
+          'sources[2,3].y': ['targets[2].u'],
+          'sources[1,:].y': ['receiver.u'],
+          'outputs[2]': ['inputs[1]'],
+          'sources[config.index,3].y': ['receiver.u']
+        }
+      }
+
+      const graph = ce.getCxfGraph(instances, requiredReferences, 'IndexedArrayConnections', false, false)
+      const base = 'http://example.org#FromModelica.IndexedArrayConnections.'
+      const compactBase = 'ex:FromModelica.IndexedArrayConnections.'
+
+      as.deepEqual(connectedTo(graph, base + 'sources[2,3].y'), [base + 'targets[2].u'])
+      as.deepEqual(connectedTo(graph, base + 'outputs[2]'), [base + 'inputs[1]'])
+      as.deepEqual(connectedTo(graph, base + 'sources[config.index,3].y'), [compactBase + 'receiver.u'])
+      as.ok(instanceIds(graph, compactBase + 'sources').includes(base + 'sources[2,3]'))
+      as.ok(instanceIds(graph, base + 'sources[2,3]').includes(base + 'sources[2,3].y'))
+      as.deepEqual(types(graph, base + 'outputs[2]'), ['S231:RealOutput'])
+      as.deepEqual(types(graph, base + 'inputs[1]'), ['S231:RealInput'])
+      for (let i = 1; i <= 3; i++) {
+        as.deepEqual(connectedTo(graph, base + `sources[1,${i}].y`), [base + `receiver.u[${i}]`])
+      }
+    })
+
+    const block = {
+      type: 'long_class_specifier',
+      class_prefixes: 'block',
+      within: 'FromModelica'
+    }
+    const base = 'http://example.org#FromModelica.IndexedArrayConnections.'
+
+    function integerParameter (binding, final = true) {
+      const declaration = binding === undefined ? {} : { modification: { equal: true, expression: { simple_expression: binding } } }
+      return Object.assign(component('Integer'), { type_prefix: 'parameter', final, single_component_list: { declaration } })
+    }
+
+    function withWarnings (run) {
+      const warnings = []
+      const origWarn = logger.warn
+      logger.warn = function (msg) { warnings.push(msg) }
+      try {
+        return { result: run(), warnings }
+      } finally {
+        logger.warn = origWarn
+      }
+    }
+
+    function edges (graph) {
+      return graph['@graph'].flatMap(node => {
+        const targets = node['S231:isConnectedTo'] || []
+        return (Array.isArray(targets) ? targets : [targets]).map(target =>
+          `${decodeURIComponent(node['@id']).split('IndexedArrayConnections.')[1]} -> ${decodeURIComponent(target['@id']).split('IndexedArrayConnections.')[1]}`)
+      }).sort()
+    }
+
+    mo.it('expands slices over parameter-sized arrays, ranges and vector subscripts', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        n: integerParameter('3'),
+        con: component('Example.Source', '[n]'),
+        y: component('RealOutput', '[n]'),
+        z: component('RealOutput', '[2]'),
+        w: component('RealOutput', '[2]')
+      }
+      const connections = { 'con[:].y': ['y'], 'con[1:2].y': ['z'], 'con[{1,3}].y': ['w'] }
+      const graph = ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), [
+        'con[1].y -> w[1]', 'con[1].y -> y[1]', 'con[1].y -> z[1]', 'con[2].y -> y[2]',
+        'con[2].y -> z[2]', 'con[3].y -> w[2]', 'con[3].y -> y[3]'
+      ].sort())
+    })
+
+    mo.it('indexes the elements of an instance array, not its ports', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        u: component('RealInput', '[2]'),
+        gai: component('Example.Gain', '[2]'),
+        y: component('RealOutput', '[2]')
+      }
+      const connections = { 'u[:]': ['gai.u'], 'gai.y': ['y[:]'] }
+      const graph = ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), ['gai[1].y -> y[1]', 'gai[2].y -> y[2]', 'u[1] -> gai[1].u', 'u[2] -> gai[2].u'])
+      as.ok(instanceIds(graph, base + 'gai[1]').includes(base + 'gai[1].u'))
+    })
+
+    mo.it('fills a slice on a port from the other side', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        u: component('RealInput', '[3]'),
+        sum: component('Example.Sum')
+      }
+      const graph = ce.getCxfGraph(instances, { connections: { u: ['sum.u[:]'] } }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), ['u[1] -> sum.u[1]', 'u[2] -> sum.u[2]', 'u[3] -> sum.u[3]'])
+    })
+
+    mo.it('evaluates parameter, end and spaced subscripts to one element', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        n: integerParameter('3'),
+        con: component('Example.Source', '[3]'),
+        a: component('RealOutput'),
+        b: component('RealOutput'),
+        c: component('RealOutput'),
+        d: component('RealOutput')
+      }
+      const connections = { 'con[n].y': ['a'], 'con[ 3 ].y': ['b'], 'con[end].y': ['c'], 'con[n -1].y': ['d'] }
+      const graph = ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), ['con[2].y -> d', 'con[3].y -> a', 'con[3].y -> b', 'con[3].y -> c'])
+      as.deepEqual(instanceIds(graph, 'ex:FromModelica.IndexedArrayConnections.con').filter(id => id.includes('[')).sort(),
+        [base + 'con[2]', base + 'con[3]'])
+    })
+
+    mo.it('indexes the other side of a slice of length one', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        con: component('Example.Source', '[1]'),
+        y: component('RealOutput', '[1]')
+      }
+      const graph = ce.getCxfGraph(instances, { connections: { 'con[:].y': ['y'] } }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), ['con[1].y -> y[1]'])
+    })
+
+    mo.it('writes a connection as it is, with a warning, if the sizes do not match or cannot be evaluated', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        m: integerParameter(),
+        con: component('Example.Source', '[3]'),
+        dyn: component('Example.Source', '[m]'),
+        y: component('RealOutput', '[2]'),
+        y2: component('RealOutput', '[m]')
+      }
+      const connections = { 'con[:].y': ['y'], 'dyn[:].y': ['y2'], 'con[3:1].y': ['y2'], 'con[0].y': ['y2'] }
+      const { result: graph, warnings } = withWarnings(() =>
+        ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false))
+      as.deepEqual(edges(graph), ['con[0].y -> y2', 'con[3:1].y -> y2', 'con[:].y -> y', 'dyn[:].y -> y2'])
+      as.equal(warnings.length, 4)
+    })
+
+    mo.it('does not evaluate a parameter that is not final, as it can be changed where the class is used', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        n: integerParameter('3', false),
+        con: component('Example.Source', '[n]'),
+        y: component('RealOutput', '[n]'),
+        z: component('RealOutput', '[2]')
+      }
+      const connections = { 'con.y': ['y'], 'con[:].y': ['y'], 'con[1:2].y': ['z'] }
+      const { result: graph, warnings } = withWarnings(() =>
+        ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false))
+      // The whole array stays one connection and the slice over all of it is reported;
+      // elements named by literal indices exist whatever n is, and are expanded.
+      as.deepEqual(edges(graph), ['con.y -> y', 'con[1].y -> z[1]', 'con[2].y -> z[2]', 'con[:].y -> y'])
+      as.equal(warnings.length, 1)
+    })
+
+    mo.it('pairs the elements of a slice by position, not by index', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        con: component('Example.Source', '[3]'),
+        yA: component('RealOutput', '[2]'),
+        yC: component('RealOutput', '[3]'),
+        sum: component('Example.Sum'),
+        sum2: component('Example.Sum')
+      }
+      const connections = { 'con[2:3].y': ['yA'], 'con[3:-1:1].y': ['yC'], 'con[{1,3}].y': ['sum.u[:]'], 'con[1:2].y': ['sum2.u[{2,4}]'] }
+      const graph = ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), [
+        'con[1].y -> sum.u[1]', 'con[1].y -> sum2.u[2]', 'con[1].y -> yC[3]', 'con[2].y -> sum2.u[4]', 'con[2].y -> yA[1]',
+        'con[2].y -> yC[2]', 'con[3].y -> sum.u[2]', 'con[3].y -> yA[2]', 'con[3].y -> yC[1]'
+      ].sort())
+    })
+
+    mo.it('reads missing trailing subscripts and end in expressions', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        con: component('Example.Source', '[2,3]'),
+        y: component('RealOutput', '[3]'),
+        a: component('RealOutput')
+      }
+      const graph = ce.getCxfGraph(instances, { connections: { 'con[2].y': ['y'], 'con[1,end-1].y': ['a'] } }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), ['con[1,2].y -> a', 'con[2,1].y -> y[1]', 'con[2,2].y -> y[2]', 'con[2,3].y -> y[3]'])
+    })
+
+    mo.it('warns when slices of ports are kept as written', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        rep: component('Example.Replicator'),
+        sum: component('Example.Sum')
+      }
+      const { result: graph, warnings } = withWarnings(() =>
+        ce.getCxfGraph(instances, { connections: { 'rep.y[:]': ['sum.u[:]'] } }, 'IndexedArrayConnections', false, false))
+      as.deepEqual(edges(graph), ['rep.y[:] -> sum.u[:]'])
+      as.equal(warnings.length, 1)
+    })
+
+    mo.it('reads nested subscripts, blanks and quoted names, and rejects a malformed reference', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        con: component('Example.Source', '[3]'),
+        idx: component('Integer', '[2]'),
+        "'a.b'": component('Example.Source'),
+        "'x[1]'": component('Example.Source', '[2]'),
+        y: component('RealOutput'),
+        z: component('RealOutput'),
+        w: component('RealOutput', '[2]')
+      }
+      const connections = { 'con[idx[1]].y': ['z'], 'con [2] . y': ['y'], "'a.b'.y": ['z'], "'x[1]'.y": ['w'] }
+      const { result: graph, warnings } = withWarnings(() =>
+        ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false))
+      as.deepEqual(edges(graph), [
+        "'a.b'.y -> z", "'x[1]'[1].y -> w[1]", "'x[1]'[2].y -> w[2]", 'con[2].y -> y', 'con[idx[1]].y -> z'
+      ])
+      as.equal(warnings.length, 1)
+      as.throws(() => ce.getCxfGraph(instances, { connections: { 'con..y': ['z'] } }, 'IndexedArrayConnections', false, false),
+        /Invalid component reference 'con\.\.y': a name is empty/)
+    })
+  })
 })
