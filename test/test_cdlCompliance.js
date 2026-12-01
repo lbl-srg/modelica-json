@@ -106,6 +106,7 @@ const CASES = {
   UnitType: /constant eps is an instance of Modelica\.Units\.SI\.Time, which is not a native data type \(7\.4\.3\)/,
   ExtendsIcon: /Modelica\.Blocks\.Icons\.Block is a composite block that is not stored in its own file/,
   ExtendsCompositeBlock: null,
+  ExtendsDerivedBlock: null,
   // Patterns found in the Buildings library, which are compliant.
   UsesExtensionBlock: null,
   ExtensionBlockWithNonCdlClass: null,
@@ -258,12 +259,27 @@ mo.describe('cdlCompliance.js', function () {
       })
     })
 
-    mo.it('writes the CXF of a block that extends a composite block (issue 359)', function () {
+    mo.it('writes the CXF of a block that extends a composite block, and connects inherited elements (issue 359)', function () {
       const dir = makeTempDir()
       const result = runApp(['-i', fixture('ExtendsCompositeBlock'), '-o', 'cxf', '-d', dir])
       as.equal(result.status, 0, result.stdout + result.stderr)
-      as.equal(fs.existsSync(path.join(dir, 'cxf', 'CdlCompliance', 'ExtendsCompositeBlock.jsonld')), true)
       as.equal(fs.existsSync(path.join(dir, 'cxf', 'CdlCompliance', 'Baseline.jsonld')), true)
+      const cxf = JSON.parse(fs.readFileSync(path.join(dir, 'cxf', 'CdlCompliance', 'ExtendsCompositeBlock.jsonld'), 'utf8'))
+      const id = name => `ex:CdlCompliance.ExtendsCompositeBlock.${name}`
+      const node = name => cxf['@graph'].find(node => node['@id'] === id(name))
+      as.deepEqual(node('u')['S231:isConnectedTo'], { '@id': id('abs.u') })
+      as.deepEqual(node('gai')['S231:hasInstance'], { '@id': id('gai.y') })
+      as.deepEqual(node('gai.y')['S231:isConnectedTo'], { '@id': id('yGai') })
+    })
+
+    mo.it('writes the CXF of a block that connects an element inherited over two levels', function () {
+      const dir = makeTempDir()
+      const result = runApp(['-i', fixture('ExtendsDerivedBlock'), '-o', 'cxf', '-d', dir])
+      as.equal(result.status, 0, result.stdout + result.stderr)
+      const cxf = JSON.parse(fs.readFileSync(path.join(dir, 'cxf', 'CdlCompliance', 'ExtendsDerivedBlock.jsonld'), 'utf8'))
+      const id = name => `ex:CdlCompliance.ExtendsDerivedBlock.${name}`
+      const node = name => cxf['@graph'].find(node => node['@id'] === id(name))
+      as.deepEqual(node('gai.y')['S231:isConnectedTo'], { '@id': id('abs2.u') })
     })
 
     mo.it('checks the JSON as parsed, after the objects are extracted from it (issue 359)', function () {
