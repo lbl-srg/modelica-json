@@ -158,18 +158,26 @@ mo.describe('connectReference.js', function () {
       as.deepEqual(indices('{1, n}', '3'), { indices: [1, 3], varying: true })
     })
 
-    mo.it('returns null when the size is needed and unknown, out of bounds, or too large', function () {
+    mo.it('returns null when the size is needed and unknown, or out of bounds', function () {
       as.equal(indices(':', undefined), null)
       as.equal(indices('end', undefined), null)
       as.equal(indices('0', '3'), null)
       as.equal(indices('4', '3'), null)
       as.equal(indices('{1, 4}', '3'), null)
       as.equal(indices('1:0:3', '3'), null)
-      as.equal(indices(`1:${cr.MAX_EXPANDED_ELEMENTS + 1}`, undefined), null)
       as.deepEqual(indices('7', undefined), { indices: [7], varying: false })
       as.equal(indices('{1, x}', '3'), null)
       as.equal(indices('1:2:3:4', '9'), null)
       as.equal(cr.evaluateInteger('99999999999*99999999999', {}), null)
+    })
+
+    mo.it('gives only the number of indices when there are more than MAX_EXPANDED_ELEMENTS', function () {
+      const max = cr.MAX_EXPANDED_ELEMENTS
+      as.equal(indices(':', String(max)).indices.length, max)
+      as.deepEqual(indices(':', String(max + 1)), { indices: null, count: max + 1, varying: true })
+      as.deepEqual(indices(`1:${max + 1}`, undefined), { indices: null, count: max + 1, varying: true })
+      as.deepEqual(indices(`2:${max + 2}`, undefined), { indices: null, count: max + 1, varying: true })
+      as.equal(indices(`1:${max + 1}`, String(max)), null)
     })
   })
 
@@ -212,7 +220,7 @@ mo.describe('connectReference.js', function () {
       as.deepEqual(pairs('con[:].y', 'dyn'), ['con[1].y -> dyn[1]', 'con[2].y -> dyn[2]', 'con[3].y -> dyn[3]'])
     })
 
-    mo.it('writes a connection as it is, with one warning, when its sides cannot be paired', function () {
+    mo.it('writes a connection as in the source, with one warning, when its sides cannot be paired', function () {
       const cases = {
         'its sides have 2 and 3 elements': ['con[2:3].y', 'grid[1, :].y'],
         'the size of the array dyn cannot be evaluated': ['con[:].y', 'dyn.y'],
@@ -231,13 +239,40 @@ mo.describe('connectReference.js', function () {
       as.equal(warnings.length, 1)
     })
 
+    mo.it('writes a connection as in the source, with one warning, when a side has more than MAX_EXPANDED_ELEMENTS elements', function () {
+      const max = cr.MAX_EXPANDED_ELEMENTS
+      const large = { ...instances, big: sized([String(max + 1)]), bigY: sized([String(max + 1)]), wide: sized(['101', '100']), wideY: sized(['101', '100']) }
+      const cases = [
+        ['big.y', 'bigY', max + 1],
+        ['big[:].y', 'bigY', max + 1],
+        [`big[1:${max + 1}].y`, 'bigY', max + 1],
+        ['bigY', 'sum.u[:]', max + 1],
+        ['wide.y', 'wideY', 10100],
+        ['wide[1:101,:].y', 'wideY', 10100]
+      ]
+      for (const [from, to, count] of cases) {
+        const { result, warnings } = withWarnings(() => cr.getConnectionPairs(from, to, large).map(pair => pair.map(cr.formatReference).join(' -> ')))
+        as.deepEqual(result, [`${from} -> ${to}`], from)
+        as.deepEqual(warnings, [`The connection from ${from} to ${to} is written as in the source, without one connection per array element, as it has ${count} elements.`], from)
+      }
+    })
+
+    mo.it('expands a connection whose sides have MAX_EXPANDED_ELEMENTS elements', function () {
+      const max = cr.MAX_EXPANDED_ELEMENTS
+      const large = { ...instances, full: sized([String(max)]), fullY: sized([String(max)]) }
+      const { result, warnings } = withWarnings(() => cr.getConnectionPairs('full.y', 'fullY', large))
+      as.equal(result.length, max)
+      as.deepEqual(result[max - 1].map(cr.formatReference), [`full[${max}].y`, `fullY[${max}]`])
+      as.equal(warnings.length, 0)
+    })
+
     mo.it('keeps a whole array of unknown size as one connection, without a warning', function () {
       const { result, warnings } = withWarnings(() => pairs('dyn.y', 'sum.u'))
       as.deepEqual(result, ['dyn.y -> sum.u'])
       as.equal(warnings.length, 0)
     })
 
-    mo.it('writes a connection it cannot expand as it is, with a warning, and integer literals as indices', function () {
+    mo.it('writes a connection it cannot expand as in the source, with a warning, and integer literals as indices', function () {
       const { result, warnings } = withWarnings(() => cr.getConnectionPairs('con[:].y', 'z', instances))
       as.deepEqual(result.map(pair => pair.map(cr.formatReference)), [['con[:].y', 'z']])
       as.equal(warnings.length, 1)

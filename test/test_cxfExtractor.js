@@ -474,7 +474,7 @@ mo.describe('cxfExtractor.js', function () {
       as.deepEqual(edges(graph), ['con[1].y -> y[1]'])
     })
 
-    mo.it('writes a connection as it is, with a warning, if the sizes do not match or cannot be evaluated', function () {
+    mo.it('writes a connection as in the source, with a warning, if the sizes do not match or cannot be evaluated', function () {
       const instances = {
         IndexedArrayConnections: block,
         m: integerParameter(),
