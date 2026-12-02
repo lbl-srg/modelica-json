@@ -82,7 +82,7 @@ mocha.describe('cdlDoc', function () {
       const libPath = path.join(process.cwd(), 'test', 'cdlDoc')
       process.env.MODELICAPATH = process.env.MODELICAPATH + `:${libPath}`
       assert.deepStrictEqual(
-        processImg($, utilM2j.createLookup(), new Map()),
+        processImg($, utilM2j.createLookup()),
         { 'Library_Resources_Image.png': imgPath }
       )
       assert.strictEqual(
@@ -93,11 +93,11 @@ mocha.describe('cdlDoc', function () {
     })
   })
 
-  mocha.describe('#processImg() for several documents', function () {
+  mocha.describe('#processImg() with several lookups', function () {
     const processImg = cdlDoc.__get__('processImg')
-    mocha.it('should not use the library path found for another document', function () {
-      // A library with the same name in two locations, such as when the library
-      // of the class of a document is another copy than for the previous document.
+    mocha.it('should not use the library path found with another lookup', function () {
+      // A library with the same name in two locations: on MODELICAPATH,
+      // and as the library of the Modelica file of another lookup.
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdlDoc-'))
       const modelicaPath = process.env.MODELICAPATH
       try {
@@ -106,11 +106,13 @@ mocha.describe('cdlDoc', function () {
         fs.writeFileSync(moFile, 'within Library;\nblock Block\nend Block;\n')
         const otherDir = path.join(process.cwd(), 'test', 'cdlDoc')
         process.env.MODELICAPATH = otherDir
-        // As in 'buildDoc', the library paths found are stored for one document, with its lookup.
-        ;[[utilM2j.createLookup(), otherDir], [utilM2j.createLookup([moFile]), tmpDir]].forEach(([lookup, dir]) => {
+        // The library paths found are stored in the lookup, so each lookup gives its own path,
+        // also when it is used again for another document.
+        const lookups = [[utilM2j.createLookup(), otherDir], [utilM2j.createLookup([moFile]), tmpDir]]
+        ;[...lookups, ...lookups].forEach(([lookup, dir]) => {
           const $ = cheerio.load('<img src="modelica://Library/Resources/Image.png"/>')
           assert.deepStrictEqual(
-            processImg($, lookup, new Map()),
+            processImg($, lookup),
             { 'Library_Resources_Image.png': path.join(dir, 'Library', 'Resources', 'Image.png') }
           )
         })
