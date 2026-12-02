@@ -276,6 +276,9 @@ function getArguments () {
 /**
  * Generate the outputs in a working directory.
  *
+ * The library roots of all input files must be registered, see 'ut.withLibraryRoots',
+ * so that the classes of their libraries are looked up in the same way by all outputs.
+ *
  * @param {Object} args arguments, see 'getArguments'
  * @param {string} workDir working directory, to which all files are written, including the intermediate files
  * @param {string} outDir output directory, in which the simplified JSON representations of earlier runs are looked up
@@ -289,9 +292,6 @@ function run (args, workDir, outDir) {
   if (inputs.length === 0) {
     logger.warn(`All the classes of ${args.input} are excluded.`)
   }
-  // Register the library roots of all input files, see 'ut.addLibraryRoot'.
-  args.files.forEach(moFile => ut.addLibraryRoot(moFile))
-
   const errors = []
   const allJsons = [] // Simplified JSON representations of all parsed classes
   const validated = new Set() // Classes to validate with --validate
@@ -418,7 +418,7 @@ function main () {
   const workDir = ut.createTempDir('modelica-json-')
   let errors
   try {
-    errors = run(args, workDir, outDir)
+    errors = ut.withLibraryRoots(args.files, () => run(args, workDir, outDir))
     // Only the requested outputs are written, even if a class is not valid.
     args.outputs.map(obj => OUTPUT_FOLDERS[obj]).forEach((folder) => {
       if (fs.existsSync(path.join(workDir, folder))) {

@@ -418,8 +418,11 @@ async function checkCxfCoreGeneration () {
 function checkCxfFromModelica (message, moFilePath, outputFiles) {
   mo.it(message, () => {
     const moFiles = ut.getMoFiles(moFilePath)
-    pa.getJsons(moFiles, { outputFormat: 'objects', prettyPrint: true, isFollowed: pa.isFollowedForControlsExport })
-    ce.getCxfFromModelica(moFiles[0], 'current', true)
+    // The classes used by the model are looked up after parsing, as by app.js.
+    ut.withLibraryRoots(moFiles, () => {
+      pa.getJsons(moFiles, { outputFormat: 'objects', prettyPrint: true, isFollowed: pa.isFollowedForControlsExport })
+      ce.getCxfFromModelica(moFiles[0], 'current', true)
+    })
 
     for (let i = 0; i < outputFiles.length; i++) {
       const actualPath = path.join(process.cwd(), 'cxf', outputFiles[i])
@@ -542,12 +545,41 @@ mo.describe('parser.js', function () {
         // The outputs of the input file and of the class it uses are stored relative to the library root.
         as.ok(fs.existsSync(path.join(outDir, 'json', 'MyLib', 'A.json')), 'Output of MyLib.A not found')
         as.ok(fs.existsSync(path.join(outDir, 'json', 'MyLib', 'B.json')), 'Output of MyLib.B not found')
-        // Classes of the library can now be looked up by name.
-        as.deepEqual(ut.getMoFiles('MyLib.B'), [path.join(libDir, 'B.mo')])
+        // The library root is only registered during the call to getJsons.
+        as.deepEqual(ut.getMoFiles('MyLib.B'), [], 'MyLib must not be registered after the call')
+        // Within withLibraryRoots, the classes of the library can be looked up by name, also after getJsons.
+        ut.withLibraryRoots([path.join(libDir, 'A.mo')], () => {
+          pa.getJsons([path.join(libDir, 'A.mo')], { directory: outDir })
+          as.deepEqual(ut.getMoFiles('MyLib.B'), [path.join(libDir, 'B.mo')])
+        })
+        as.deepEqual(ut.getMoFiles('MyLib.B'), [], 'MyLib must not be registered after withLibraryRoots')
       } finally {
         fs.rmSync(tmpDir, { recursive: true, force: true })
-        // Do not keep the deleted library registered.
-        ut.resetLibraryRoots()
+      }
+    })
+    mo.it('Checking that the library roots do not carry over from one call to the next', function () {
+      // The same library in two locations, neither of which is on MODELICAPATH.
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
+      try {
+        const moFiles = ['first', 'second'].map((dir) => {
+          const libDir = path.join(tmpDir, dir, 'MyLib')
+          fs.mkdirSync(libDir, { recursive: true })
+          fs.writeFileSync(path.join(libDir, 'package.mo'), 'within ;\npackage MyLib\nend MyLib;\n')
+          fs.writeFileSync(path.join(libDir, 'A.mo'), `within MyLib;\nblock A "${dir}"\n  MyLib.B b;\nend A;\n`)
+          fs.writeFileSync(path.join(libDir, 'B.mo'), `within MyLib;\nblock B "${dir}"\nend B;\n`)
+          return path.join(libDir, 'A.mo')
+        })
+        // Each call parses the class used from the library of its input file.
+        moFiles.forEach((moFile, i) => {
+          const jsons = pa.getJsons([moFile], { directory: path.join(tmpDir, `out${i}`) })
+          const json = jsons.find(obj => obj.fullMoFilePath === path.join(path.dirname(moFile), 'B.mo'))
+          as.ok(json !== undefined, `MyLib.B not parsed from the library of ${moFile}`)
+        })
+        // Both libraries in the same call is an error, which does not leave any root registered.
+        as.throws(() => pa.getJsons(moFiles, { directory: path.join(tmpDir, 'out') }), /already been loaded from/)
+        as.deepEqual(ut.getMoFiles('MyLib.B'), [], 'MyLib must not be registered after the call')
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true })
       }
     })
     mo.it('Checking that an error is thrown if the within clause cannot be read without parsing', function () {
@@ -575,7 +607,6 @@ mo.describe('parser.js', function () {
       } finally {
         ut.createTempDir = createTempDir
         fs.rmSync(tmpDir, { recursive: true, force: true })
-        ut.resetLibraryRoots()
       }
     })
   })

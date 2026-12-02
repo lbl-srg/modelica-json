@@ -13,8 +13,9 @@ const logger = require('winston')
 mo.describe('cxfExtractor.js', function () {
   // The ModelicaMode package lives under test/. Its classes are referenced by
   // fully-qualified name (e.g. ModelicaMode.VAVBox); getMoFiles resolves them via
-  // the test directory, which is registered as a library root by getJsons below,
-  // based on the 'within' clause of the parsed files.
+  // the test directory, which is registered as a library root below, based on the
+  // 'within' clause of the parsed files. getJsons only registers it during its call,
+  // so it is registered for all tests of this file, and removed after them.
   // The objects JSON used by the validation helpers is generated below in
   // the same way as for the export of controls instances.
   const templatesDir = path.join(__dirname, 'ModelicaMode')
@@ -29,10 +30,12 @@ mo.describe('cxfExtractor.js', function () {
       path.join(templatesDir, 'VAVBoxCoolingOnlyInvalid.mo'),
       path.join(templatesDir, 'BadController.mo')
     ]
+    files.forEach(moFile => ut.addLibraryRoot(moFile))
     pa.getJsons(files, { outputFormat: 'objects', prettyPrint: true, isFollowed: pa.isFollowedForControlsExport })
   })
 
   mo.after(function () {
+    ut.resetLibraryRoots()
     for (const d of ['objects', 'json', 'cxf']) {
       const p = path.join(process.cwd(), d)
       if (fs.existsSync(p)) {

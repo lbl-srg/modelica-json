@@ -13,8 +13,8 @@ mo.describe('util', function () {
   // These tests mutate process.env.MODELICAPATH; restore it after each test.
   // Scoped to this describe (not a root hook) so it does not reset the
   // environment for other test files in the suite.
-  // The library roots registered by the files parsed in other test files are
-  // also removed, so that getMODELICAPATH() only depends on MODELICAPATH.
+  // The library roots registered by the tests are also removed, so that
+  // the lookups only depend on MODELICAPATH.
   mo.beforeEach(() => {
     ut.resetLibraryRoots()
   })
@@ -266,6 +266,38 @@ mo.describe('util', function () {
       as.throws(() => ut.addLibraryRoot(path.join(dirB, 'Lib', 'C.mo')), /already been loaded from/)
       ut.resetLibraryRoots()
       as.deepEqual(ut.getMoFiles('Lib.C'), [path.join(dirB, 'Lib', 'C.mo')])
+    })
+    mo.it('testing that withLibraryRoots() only registers the library roots during its call', function () {
+      writeFiles({
+        'A/Lib/C.mo': 'within Lib;\nblock C\nend C;\n',
+        'A/Lib2/D.mo': 'within Lib2;\nblock D\nend D;\n',
+        'B/Lib/C.mo': 'within Lib;\nblock C\nend C;\n'
+      })
+      const libC = path.join(tmpDir, 'A', 'Lib', 'C.mo')
+      const lib2D = path.join(tmpDir, 'A', 'Lib2', 'D.mo')
+      const otherLibC = path.join(tmpDir, 'B', 'Lib', 'C.mo')
+      process.env.MODELICAPATH = path.join(tmpDir, 'B')
+      // The value returned by the function is returned
+      as.strictEqual(ut.withLibraryRoots([libC], () => {
+        as.deepEqual(ut.getMoFiles('Lib.C'), [libC])
+        // Nested calls keep the roots registered before them, and restore them after them
+        ut.withLibraryRoots([lib2D], () => {
+          as.deepEqual(ut.getMoFiles('Lib.C'), [libC])
+          as.deepEqual(ut.getMoFiles('Lib2.D'), [lib2D])
+        })
+        as.deepEqual(ut.getMoFiles('Lib2.D'), [])
+        // A conflict with a registered root throws, and the roots are restored
+        as.throws(() => ut.withLibraryRoots([lib2D, otherLibC], () => {}), /already been loaded from/)
+        as.deepEqual(ut.getMoFiles('Lib2.D'), [])
+        as.deepEqual(ut.getMoFiles('Lib.C'), [libC])
+        return 'result'
+      }), 'result')
+      as.deepEqual(ut.getMoFiles('Lib.C'), [otherLibC])
+      // The roots are restored if the function throws
+      as.throws(() => ut.withLibraryRoots([libC], () => { throw new Error('In function') }), /In function/)
+      as.deepEqual(ut.getMoFiles('Lib.C'), [otherLibC])
+      // A root that conflicts with a previous call can be registered
+      ut.withLibraryRoots([otherLibC], () => as.deepEqual(ut.getMoFiles('Lib.C'), [otherLibC]))
     })
     mo.it('testing that getRelativePath() derives the path of Modelica files from their within clause', function () {
       const enable = path.join(__dirname, 'FromModelica', 'Enable.mo')
