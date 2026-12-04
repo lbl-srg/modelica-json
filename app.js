@@ -283,15 +283,14 @@ function getArguments () {
  */
 function run (args, workDir, outDir) {
   const { outputs, prettyPrint } = args
-  const parse = (moFiles, options) => pa.getJsons(moFiles, { directory: workDir, cacheDirectories: [outDir], prettyPrint, ...options })
+  // The classes of the libraries of all input files are looked up in the same way for all outputs, see 'ut.createLookup'.
+  const lookup = ut.createLookup(args.files)
+  const parse = (moFiles, options) => pa.getJsons(moFiles, { directory: workDir, cacheDirectories: [outDir], prettyPrint, lookup, ...options })
   // Classes given by -i/--input, except those excluded
   const inputs = args.files.filter(moFile => !args.isExcluded(ut.getClassName(moFile)))
   if (inputs.length === 0) {
     logger.warn(`All the classes of ${args.input} are excluded.`)
   }
-  // Register the library roots of all input files, see 'ut.addLibraryRoot'.
-  args.files.forEach(moFile => ut.addLibraryRoot(moFile))
-
   const errors = []
   const allJsons = [] // Simplified JSON representations of all parsed classes
   const validated = new Set() // Classes to validate with --validate
@@ -316,7 +315,7 @@ function run (args, workDir, outDir) {
   }
 
   if (outputs.includes('semantic')) {
-    inputs.forEach(moFile => se.getSemanticInformation(ut.getClassName(moFile), workDir, path.join(workDir, 'semantic')))
+    inputs.forEach(moFile => se.getSemanticInformation(ut.getClassName(moFile), workDir, path.join(workDir, 'semantic'), lookup))
   }
 
   if (outputs.includes('doc') || outputs.includes('doc+')) {
@@ -327,18 +326,18 @@ function run (args, workDir, outDir) {
         return
       }
       const htmlFile = path.join(workDir, 'doc', ut.getClassPath(moFile).replace(/\.mo$/, '.html'))
-      dc.buildDoc(json, jsons, unitData, path.dirname(htmlFile), outputs.includes('doc+'), undefined, path.basename(htmlFile))
+      dc.buildDoc(json, jsons, unitData, path.dirname(htmlFile), outputs.includes('doc+'), undefined, path.basename(htmlFile), lookup)
     })
   }
 
   if (outputs.includes('cxf')) {
     // The input classes that are CDL-compliant are exported, with their used classes.
-    const compliance = cc.checkCdlComplianceOfEachFile(inputs, jsons, { schema: CDL_SCHEMA })
+    const compliance = cc.checkCdlComplianceOfEachFile(inputs, jsons, { schema: CDL_SCHEMA, lookup })
     const compliant = inputs.filter(moFile => compliance.get(moFile).length === 0)
     // Otherwise, the instances annotated with __cdl(isControls=true) are exported.
     const controlFiles = []
     inputs.filter(moFile => compliance.get(moFile).length > 0).forEach((moFile) => {
-      const controlFile = ce.getCxfFromModelica(moFile, workDir, prettyPrint)
+      const controlFile = ce.getCxfFromModelica(moFile, workDir, prettyPrint, lookup)
       if (controlFile === null) {
         errors.push(...compliance.get(moFile), {
           className: ut.getClassName(moFile),
@@ -353,7 +352,7 @@ function run (args, workDir, outDir) {
       const cxfJsons = parse(exported, { outputFormat: 'cxf', elementary: args.elementary })
       allJsons.push(...cxfJsons)
       // The classes of the controls instances must also be CDL-compliant.
-      errors.push(...cc.checkCdlCompliance(controlFiles, cxfJsons, { schema: CDL_SCHEMA }))
+      errors.push(...cc.checkCdlCompliance(controlFiles, cxfJsons, { schema: CDL_SCHEMA, lookup }))
     }
     exported.forEach(moFile => validated.add(moFile))
   }
@@ -364,7 +363,7 @@ function run (args, workDir, outDir) {
     // The CXF of the input classes is generated in another directory, as it includes
     // the elementary blocks, which are not written with the output cxf without --elementary.
     const coreDir = path.join(workDir, '.cxf-core')
-    allJsons.push(...pa.getJsons(coreInputs, { outputFormat: 'cxf', directory: coreDir, cacheDirectories: [workDir, outDir], prettyPrint }))
+    allJsons.push(...pa.getJsons(coreInputs, { outputFormat: 'cxf', directory: coreDir, cacheDirectories: [workDir, outDir], prettyPrint, lookup }))
     const cxfFiles = coreInputs.map(moFile => ut.getOutputFile(moFile, 'cxf', coreDir)).filter(obj => fs.existsSync(obj))
     ce.getCxfCore(cxfFiles, path.join(workDir, 'cxf-core', 'CXF-Core.jsonld'), prettyPrint)
     coreInputs.forEach(moFile => validated.add(moFile))
@@ -373,13 +372,13 @@ function run (args, workDir, outDir) {
   if (args.schema !== null && validated.size > 0) {
     const moFiles = [...validated]
     if (['cdl', 'cdl-mbl'].includes(args.validate)) {
-      errors.push(...cc.checkCdlCompliance(moFiles, allJsons, { schema: args.schema }))
+      errors.push(...cc.checkCdlCompliance(moFiles, allJsons, { schema: args.schema, lookup }))
     } else {
       // The project rules only apply to the Modelica Buildings Library.
       const isValidated = (args.validate === 'modelica-mbl')
         ? className => className === 'Buildings' || className.startsWith('Buildings.')
         : () => true
-      errors.push(...cc.checkSchema(moFiles, allJsons, { schema: args.schema, isValidated }))
+      errors.push(...cc.checkSchema(moFiles, allJsons, { schema: args.schema, isValidated, lookup }))
     }
   }
 

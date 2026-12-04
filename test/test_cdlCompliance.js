@@ -145,6 +145,44 @@ mo.describe('cdlCompliance.js', function () {
       as.equal(jsons.length, 1)
       as.equal(cc.isCdlCompliant([moFile], jsons), false)
     })
+    mo.it('looks up the used classes in the library of the given files, as when parsing', function () {
+      // Two copies of a library: the one that is checked, in which the class used is not compliant,
+      // and another one on MODELICAPATH, in which it is compliant.
+      const tmpDir = makeTempDir()
+      const [moFile, otherFile] = [['checked', '  Real x;\nequation\n  x = time;\n'], ['other', '']].map(([dir, content]) => {
+        const libDir = path.join(tmpDir, dir, 'MyLib')
+        fs.mkdirSync(path.join(libDir, 'Sub'), { recursive: true })
+        fs.writeFileSync(path.join(libDir, 'package.mo'), 'within ;\npackage MyLib\nend MyLib;\n')
+        fs.writeFileSync(path.join(libDir, 'Sub', 'package.mo'), 'within MyLib;\npackage Sub\nend Sub;\n')
+        fs.writeFileSync(path.join(libDir, 'A.mo'), 'within MyLib;\nblock A\n  MyLib.Sub.B b;\nend A;\n')
+        fs.writeFileSync(path.join(libDir, 'Sub', 'B.mo'), `within MyLib.Sub;\nblock B\n${content}end B;\n`)
+        return path.join(libDir, 'A.mo')
+      })
+      const modelicaPath = process.env.MODELICAPATH
+      process.env.MODELICAPATH = path.join(tmpDir, 'other')
+      try {
+        // By default, each function looks up the classes used with the lookup of its files.
+        const jsons = getJsons(moFile)
+        as.deepEqual(cc.checkCdlCompliance([moFile], jsons).map(error => error.className), ['MyLib.Sub.B'])
+        as.equal(cc.isCdlCompliant([moFile], jsons), false)
+        as.deepEqual(cc.checkSchema([moFile], jsons, { schema: schemaCdl }).map(error => error.className), ['MyLib.Sub.B'])
+        // The other copy is checked on its own.
+        as.equal(cc.isCdlCompliant([otherFile], getJsons(otherFile)), true)
+        // The lookup that is given is used: without the root of the library, the class used
+        // is the one of the copy on MODELICAPATH.
+        const jsonsOfFile = jsons.filter(json => json.fullMoFilePath === moFile)
+        as.equal(cc.isCdlCompliant([moFile], jsonsOfFile, { lookup: ut.createLookup([moFile]) }), false)
+        as.equal(cc.isCdlCompliant([moFile], jsonsOfFile, { lookup: ut.createLookup() }), true)
+        as.deepEqual(cc.checkSchema([moFile], jsonsOfFile, { schema: schemaCdl, lookup: ut.createLookup() }), [])
+      } finally {
+        if (modelicaPath === undefined) {
+          delete process.env.MODELICAPATH
+        } else {
+          process.env.MODELICAPATH = modelicaPath
+        }
+        fs.rmSync(tmpDir, { recursive: true, force: true })
+      }
+    })
     mo.it('throws if the JSON representation of a given file is missing', function () {
       as.throws(() => cc.checkCdlCompliance([fixture('Baseline')], []), /JSON representation of .*Baseline\.mo is missing/)
     })
@@ -424,20 +462,21 @@ mo.describe('cdlCompliance.js', function () {
       const jsons = getJsons(moFile).filter(json => json.fullMoFilePath === moFile)
       const lookups = []
       const parses = []
-      const { searchPath } = ut
       const { toJSON } = mj
-      ut.searchPath = (names, within, file) => {
-        lookups.push(`${names}|${within}|${file}`)
-        return searchPath(names, within, file)
+      const lookup = ut.createLookup([moFile])
+      const countingLookup = {
+        searchPath: (names, within, file) => {
+          lookups.push(`${names}|${within}|${file}`)
+          return lookup.searchPath(names, within, file)
+        }
       }
       mj.toJSON = (file, ...args) => {
         parses.push(path.resolve(file))
         return toJSON(file, ...args)
       }
       try {
-        cc.checkCdlCompliance([moFile], jsons)
+        cc.checkCdlCompliance([moFile], jsons, { lookup: countingLookup })
       } finally {
-        ut.searchPath = searchPath
         mj.toJSON = toJSON
       }
       const duplicates = list => [...new Set(list.filter((item, i) => list.indexOf(item) !== i))]

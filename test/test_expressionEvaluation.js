@@ -6,6 +6,7 @@ const jsonQuery = require('../lib/jsonquery')
 const mocha = require('mocha')
 const path = require('path')
 const rewire = require('rewire')
+const utilM2j = require('../lib/util.js')
 
 // We use rewire to access private functions and test them
 const expressionEvaluation = rewire('../lib/expressionEvaluation.js')
@@ -170,19 +171,20 @@ mocha.describe('expressionEvaluation', function () {
   mocha.describe('#lookupClassName()', function () {
     const lookupClassName = expressionEvaluation.__get__('lookupClassName')
     const myController = path.join(process.cwd(), 'test', 'FromModelica', 'MyController.mo')
+    const lookup = utilM2j.createLookup([myController])
     mocha.it('should return the class name based on the within clause, not on the file path', function () {
       assert.strictEqual(
-        lookupClassName('SubController', 'FromModelica', myController),
+        lookupClassName('SubController', 'FromModelica', myController, lookup),
         'FromModelica.SubController')
     })
     mocha.it('should return the full class name for a class stored in its own file', function () {
       assert.strictEqual(
-        lookupClassName('Buildings.Controls.OBC.CDL.Reals.Add', 'FromModelica', myController),
+        lookupClassName('Buildings.Controls.OBC.CDL.Reals.Add', 'FromModelica', myController, lookup),
         'Buildings.Controls.OBC.CDL.Reals.Add')
     })
     mocha.it('should return the full class name for a package stored in a package.mo file', function () {
       assert.strictEqual(
-        lookupClassName('Buildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages', 'FromModelica', myController),
+        lookupClassName('Buildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages', 'FromModelica', myController, lookup),
         'Buildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages')
     })
   })

@@ -7,8 +7,10 @@ const fs = require('bluebird').promisifyAll(require('fs'))
 const logger = require('winston')
 const math = require('mathjs')
 const mocha = require('mocha')
+const os = require('os')
 const path = require('path')
 const rewire = require('rewire')
+const utilM2j = require('../lib/util.js')
 
 // We use rewire to access private functions and test them
 const cdlDoc = rewire('../lib/cdlDoc.js')
@@ -80,7 +82,7 @@ mocha.describe('cdlDoc', function () {
       const libPath = path.join(process.cwd(), 'test', 'cdlDoc')
       process.env.MODELICAPATH = process.env.MODELICAPATH + `:${libPath}`
       assert.deepStrictEqual(
-        processImg($),
+        processImg($, utilM2j.createLookup()),
         { 'Library_Resources_Image.png': imgPath }
       )
       assert.strictEqual(
@@ -88,6 +90,40 @@ mocha.describe('cdlDoc', function () {
         '<html><head></head><body><p align="center">' +
         '<img src="img/Library_Resources_Image.png" border="1" alt="Test image"></p></body></html>'
       )
+    })
+  })
+
+  mocha.describe('#processImg() with several lookups', function () {
+    const processImg = cdlDoc.__get__('processImg')
+    mocha.it('should not use the library path found with another lookup', function () {
+      // A library with the same name in two locations: on MODELICAPATH,
+      // and as the library of the Modelica file of another lookup.
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdlDoc-'))
+      const modelicaPath = process.env.MODELICAPATH
+      try {
+        const moFile = path.join(tmpDir, 'Library', 'Block.mo')
+        fs.mkdirSync(path.dirname(moFile))
+        fs.writeFileSync(moFile, 'within Library;\nblock Block\nend Block;\n')
+        const otherDir = path.join(process.cwd(), 'test', 'cdlDoc')
+        process.env.MODELICAPATH = otherDir
+        // The library paths found are stored in the lookup, so each lookup gives its own path,
+        // also when it is used again for another document.
+        const lookups = [[utilM2j.createLookup(), otherDir], [utilM2j.createLookup([moFile]), tmpDir]]
+        ;[...lookups, ...lookups].forEach(([lookup, dir]) => {
+          const $ = cheerio.load('<img src="modelica://Library/Resources/Image.png"/>')
+          assert.deepStrictEqual(
+            processImg($, lookup),
+            { 'Library_Resources_Image.png': path.join(dir, 'Library', 'Resources', 'Image.png') }
+          )
+        })
+      } finally {
+        if (modelicaPath === undefined) {
+          delete process.env.MODELICAPATH
+        } else {
+          process.env.MODELICAPATH = modelicaPath
+        }
+        fs.rmSync(tmpDir, { recursive: true, force: true })
+      }
     })
   })
 
