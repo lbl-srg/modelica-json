@@ -212,11 +212,10 @@ mo.describe('util', function () {
         within: 'Buildings.Templates.Components.Types'
       })
     })
-    mo.it('resolves when MODELICAPATH points at the library directory itself', function () {
-      // Both conventions are in use: MODELICAPATH may hold the directory
-      // containing the library, or the library directory itself. searchPath
-      // only finds the class under the first, so resolution must not depend
-      // on it alone.
+    mo.it('resolves through the directories of the declaring file when MODELICAPATH does not find the library', function () {
+      // MODELICAPATH holds the library directory itself, not the directory that
+      // contains it, so the class is not found below a MODELICAPATH entry, but
+      // in the directories of the declaring file, which belongs to the library.
       const marker = path.sep + 'Buildings' + path.sep
       const buildingsDir = sourceFile.slice(0, sourceFile.indexOf(marker)) + path.sep + 'Buildings'
       const previous = process.env.MODELICAPATH
