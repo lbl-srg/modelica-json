@@ -542,12 +542,65 @@ mo.describe('parser.js', function () {
         // The outputs of the input file and of the class it uses are stored relative to the library root.
         as.ok(fs.existsSync(path.join(outDir, 'json', 'MyLib', 'A.json')), 'Output of MyLib.A not found')
         as.ok(fs.existsSync(path.join(outDir, 'json', 'MyLib', 'B.json')), 'Output of MyLib.B not found')
-        // Classes of the library can now be looked up by name.
-        as.deepEqual(ut.getMoFiles('MyLib.B'), [path.join(libDir, 'B.mo')])
+        // The call does not change how the classes are looked up outside of it.
+        as.deepEqual(ut.getMoFiles('MyLib.B'), [], 'MyLib must not be looked up outside of its lookup')
+        // The classes of the library are looked up by name with the lookup of the input file.
+        as.deepEqual(ut.createLookup([path.join(libDir, 'A.mo')]).getMoFiles('MyLib.B'), [path.join(libDir, 'B.mo')])
       } finally {
         fs.rmSync(tmpDir, { recursive: true, force: true })
-        // Do not keep the deleted library registered.
-        ut.resetLibraryRoots()
+      }
+    })
+    mo.it('Checking that a call does not depend on the previous calls', function () {
+      // The same library in two locations, neither of which is on MODELICAPATH. The class 'B' used by
+      // 'MyLib.A' is a top-level class next to the first library, and a class of the second library.
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
+      try {
+        const cases = [['first', '', 'B'], ['second', 'MyLib', 'MyLib.B']].map(([dir, within, typeName]) => {
+          const libDir = path.join(tmpDir, dir, 'MyLib')
+          fs.mkdirSync(libDir, { recursive: true })
+          fs.writeFileSync(path.join(libDir, 'package.mo'), 'within ;\npackage MyLib\nend MyLib;\n')
+          fs.writeFileSync(path.join(libDir, 'A.mo'), 'within MyLib;\nblock A\n  B b;\nend A;\n')
+          fs.writeFileSync(path.join(tmpDir, dir, within, 'B.mo'), `within ${within};\nblock B\nend B;\n`)
+          return { moFile: path.join(libDir, 'A.mo'), usedFile: path.join(tmpDir, dir, within, 'B.mo'), typeName }
+        })
+        cases.forEach(({ moFile, usedFile, typeName }, i) => {
+          const outDir = path.join(tmpDir, `out${i}`)
+          // The class used is parsed from the location of the input file...
+          const jsons = pa.getJsons([moFile], { outputFormat: 'objects', directory: outDir })
+          as.deepEqual(jsons.map(json => json.fullMoFilePath).sort(), [moFile, usedFile].sort())
+          // ... and its name is the one that is resolved in this location.
+          const objects = JSON.parse(fs.readFileSync(path.join(outDir, 'objects', 'MyLib', 'A.json'), 'utf8'))
+          as.strictEqual(objects.instances.b.type_specifier, typeName)
+        })
+        // Both locations in the same call is an error.
+        as.throws(() => pa.getJsons(cases.map(({ moFile }) => moFile), { directory: path.join(tmpDir, 'out') }),
+          /can only be loaded from one location/)
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true })
+      }
+    })
+    mo.it('Checking that the classes are looked up with the lookup that is given', function () {
+      // The library of the input file is not on MODELICAPATH: without its root, the class it uses is not found.
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
+      try {
+        const libDir = path.join(tmpDir, 'lib', 'MyLib')
+        fs.mkdirSync(path.join(libDir, 'Sub'), { recursive: true })
+        fs.mkdirSync(path.join(tmpDir, 'other', 'MyLib'), { recursive: true })
+        fs.writeFileSync(path.join(libDir, 'package.mo'), 'within ;\npackage MyLib\nend MyLib;\n')
+        fs.writeFileSync(path.join(libDir, 'A.mo'), 'within MyLib;\nblock A\n  MyLib.B b;\nend A;\n')
+        fs.writeFileSync(path.join(libDir, 'B.mo'), 'within MyLib;\nblock B\nend B;\n')
+        // Another copy of the library, in which the class used is another one.
+        fs.writeFileSync(path.join(tmpDir, 'other', 'MyLib', 'package.mo'), 'within ;\npackage MyLib\nend MyLib;\n')
+        fs.writeFileSync(path.join(tmpDir, 'other', 'MyLib', 'B.mo'), 'within MyLib;\nblock B "Other"\nend B;\n')
+        const moFile = path.join(libDir, 'A.mo')
+        const usedFiles = lookup => pa.getJsons([moFile], { directory: fs.mkdtempSync(path.join(tmpDir, 'out')), lookup })
+          .map(json => json.fullMoFilePath).filter(file => file !== moFile)
+        as.deepEqual(usedFiles(undefined), [path.join(libDir, 'B.mo')])
+        as.deepEqual(usedFiles(ut.createLookup([moFile])), [path.join(libDir, 'B.mo')])
+        as.deepEqual(usedFiles(ut.createLookup([path.join(tmpDir, 'other', 'MyLib', 'package.mo')])),
+          [path.join(tmpDir, 'other', 'MyLib', 'B.mo')])
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true })
       }
     })
     mo.it('Checking that an error is thrown if the within clause cannot be read without parsing', function () {
@@ -575,7 +628,6 @@ mo.describe('parser.js', function () {
       } finally {
         ut.createTempDir = createTempDir
         fs.rmSync(tmpDir, { recursive: true, force: true })
-        ut.resetLibraryRoots()
       }
     })
   })
