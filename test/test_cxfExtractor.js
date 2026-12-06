@@ -3,6 +3,7 @@ const as = require('assert')
 const mo = require('mocha')
 const path = require('path')
 const fs = require('fs')
+const os = require('os')
 const pa = require('../lib/parser')
 const ut = require('../lib/util')
 const rewire = require('rewire')
@@ -568,6 +569,92 @@ mo.describe('cxfExtractor.js', function () {
       as.equal(warnings.length, 1)
       as.throws(() => ce.getCxfGraph(instances, { connections: { 'con..y': ['z'] } }, 'IndexedArrayConnections', false, false),
         /Invalid component reference 'con\.\.y': a name is empty/)
+    })
+
+    mo.describe('ports of the elements of an array of a class of a library that is not on MODELICAPATH', function () {
+      // The library is written to a temporary directory, so that its classes are only found
+      // with the lookup of the input files.
+      const files = {
+        'package.mo': 'within ;\npackage ArrLib "Library of the tests"\nend ArrLib;\n',
+        'Blk.mo': `within ArrLib;
+block Blk "Block with an input and an output"
+  Buildings.Controls.OBC.CDL.Interfaces.RealInput u "Input";
+  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y "Output";
+equation
+  connect(u, y);
+end Blk;
+`,
+        'Top.mo': `within ArrLib;
+block Top "Array of blocks of the library"
+  ArrLib.Blk blk[2] "Blocks";
+  Buildings.Controls.OBC.CDL.Interfaces.RealInput u[2] "Inputs";
+  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y "Output";
+equation
+  connect(u[1], blk[1].u);
+  connect(u[2], blk[2].u);
+  connect(blk[2].y, y);
+end Top;
+`,
+        'PartialTop.mo': `within ArrLib;
+partial block PartialTop "Interface of the controller"
+  Buildings.Controls.OBC.CDL.Interfaces.RealInput u[2] "Inputs";
+  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y "Output";
+end PartialTop;
+`,
+        'Interface.mo': `within ArrLib;
+partial model Interface "Model with a replaceable controller"
+  replaceable ArrLib.Top ctl constrainedby ArrLib.PartialTop "Controller";
+end Interface;
+`,
+        'Plant.mo': `within ArrLib;
+model Plant "Model with a controller annotated as controls"
+  extends ArrLib.Interface(
+    redeclare replaceable ArrLib.Top ctl "Controller" annotation (__cdl(isControls=true)));
+end Plant;
+`
+      }
+      let tempDir
+      let libraryDir
+
+      mo.before(function () {
+        tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cxfArrayPorts-'))
+        libraryDir = path.join(tempDir, 'ArrLib')
+        fs.mkdirSync(libraryDir)
+        Object.entries(files).forEach(([name, content]) => fs.writeFileSync(path.join(libraryDir, name), content))
+      })
+
+      mo.after(function () {
+        ut.removeDir(tempDir)
+      })
+
+      function assertPortTypes (cxfFile) {
+        const graph = JSON.parse(fs.readFileSync(cxfFile, 'utf8'))
+        const base = 'http://example.org#ArrLib.Top.'
+        as.deepEqual(types(graph, base + 'blk[1].u'), ['S231:RealInput'])
+        as.deepEqual(types(graph, base + 'blk[2].u'), ['S231:RealInput'])
+        as.deepEqual(types(graph, base + 'blk[2].y'), ['S231:RealOutput'])
+      }
+
+      mo.it('types them when the class is exported', function () {
+        const outDir = path.join(tempDir, 'class')
+        const top = path.join(libraryDir, 'Top.mo')
+        pa.getJsons([top], { outputFormat: 'cxf', directory: outDir })
+        assertPortTypes(ut.getOutputFile(top, 'cxf', outDir))
+      })
+
+      mo.it('types them when the instance annotated with isControls is exported', function () {
+        const outDir = path.join(tempDir, 'controls')
+        const plant = path.join(libraryDir, 'Plant.mo')
+        const lookup = ut.createLookup([plant])
+        pa.getJsons([plant], { outputFormat: 'objects', directory: outDir, lookup, isFollowed: pa.isFollowedForControlsExport })
+        ce.getCxfFromModelica(plant, outDir, false, lookup)
+        assertPortTypes(ut.getOutputFile(path.join(libraryDir, 'Top.mo'), 'cxf', outDir))
+      })
+
+      mo.it('needs the lookup of the classes to read their objects', function () {
+        as.throws(() => ce.getCxfGraph({}, {}, 'Top', false, false, tempDir),
+          /getCxfGraph needs the lookup of the classes to read the objects in/)
+      })
     })
   })
 })
