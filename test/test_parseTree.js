@@ -29,7 +29,7 @@ function getJsons (moFile, options) {
 mo.describe('JSON of a class and of the classes it uses', function () {
   // Without the Buildings library, the classes used by the fixtures are not parsed, and the test checks little.
   mo.before(function () {
-    as.equal(ut.searchPath(['Buildings.Controls.OBC.CDL.Reals.Abs']).length, 1, 'Buildings is not on MODELICAPATH')
+    as.equal(ut.createLookup().searchPath(['Buildings.Controls.OBC.CDL.Reals.Abs']).length, 1, 'Buildings is not on MODELICAPATH')
   })
 
   FIXTURE_DIRECTORIES.forEach(directory => {
