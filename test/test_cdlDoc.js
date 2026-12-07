@@ -104,6 +104,7 @@ mocha.describe('cdlDoc', function () {
         const moFile = path.join(tmpDir, 'Library', 'Block.mo')
         fs.mkdirSync(path.dirname(moFile))
         fs.writeFileSync(moFile, 'within Library;\nblock Block\nend Block;\n')
+        fs.writeFileSync(path.join(tmpDir, 'Library', 'package.mo'), 'within ;\npackage Library\nend Library;\n')
         const otherDir = path.join(process.cwd(), 'test', 'cdlDoc')
         process.env.MODELICAPATH = otherDir
         // The library paths found are stored in the lookup, so each lookup gives its own path,
@@ -171,8 +172,6 @@ mocha.describe('cdlDoc', function () {
           headingNum: '5'
         }
       ]
-      const libPath = path.join(process.cwd(), 'test', 'cdlDoc')
-      process.env.MODELICAPATH = process.env.MODELICAPATH + `:${libPath}`
       const $ = cheerio.load(htmlStr)
       processHref($, documentation)
       assert.strictEqual(

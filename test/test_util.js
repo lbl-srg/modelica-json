@@ -251,6 +251,20 @@ mo.describe('util', function () {
       as.strictEqual(ut.getStringValue('"a" + "b"'), undefined)
       as.strictEqual(ut.getStringValue(undefined), undefined)
     })
+    mo.it('testing getLibraryPath()', function () {
+      writeFiles({
+        'a/MyLib 1.0/package.mo': '',
+        'a/Lib/C.mo': '',
+        'a/Lib\t1.0/package.mo': '',
+        'a/Lib 2.1 Beta 1/package.mo': '',
+        'b/Lib 1.0.mo': ''
+      })
+      process.env.MODELICAPATH = [path.join(tmpDir, 'a'), path.join(tmpDir, 'b')].join(path.delimiter)
+      // Only a directory with package.mo or a .mo file, named after the library and its version after one space
+      as.deepStrictEqual(ut.createLookup().getLibraryPath('Lib'), { nameOnDisk: 'Lib 2.1 Beta 1', path: path.join(tmpDir, 'a') })
+      process.env.MODELICAPATH = path.join(tmpDir, 'b')
+      as.deepStrictEqual(ut.createLookup().getLibraryPath('Lib'), { nameOnDisk: 'Lib 1.0', path: path.join(tmpDir, 'b') })
+    })
     mo.it('testing that the library of a file given to createLookup() takes precedence over MODELICAPATH', function () {
       // Two copies of the library Lib: A (input file) and B (on MODELICAPATH)
       writeFiles({
