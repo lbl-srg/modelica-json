@@ -229,6 +229,28 @@ mo.describe('util', function () {
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'C.mo')), null)
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'DoesNotExist.mo')), null)
     })
+    mo.it('testing getTopLevelClassFile()', function () {
+      writeFiles({
+        'Lib 1.2.3/package.mo': 'within ;\npackage Lib\nend Lib;\n',
+        'Lib 1.2.3/Sub/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
+        'Lib 1.2.3/Other/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
+        'Top.mo': 'block Top\nend Top;\n'
+      })
+      // The directory of the top-level class may be named after the class and its version
+      const topLevel = path.join(tmpDir, 'Lib 1.2.3', 'package.mo')
+      as.strictEqual(ut.getTopLevelClassFile(topLevel), topLevel)
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Sub', 'C.mo')), topLevel)
+      // A file without within clause contains a top-level class
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Top.mo')), path.join(tmpDir, 'Top.mo'))
+      // The within clause does not match the directories
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Other', 'C.mo')), null)
+    })
+    mo.it('testing getStringValue()', function () {
+      as.strictEqual(ut.getStringValue('"a\\"b\\\\c\\td"'), 'a"b\\c\td')
+      // Not a string literal
+      as.strictEqual(ut.getStringValue('"a" + "b"'), undefined)
+      as.strictEqual(ut.getStringValue(undefined), undefined)
+    })
     mo.it('testing that the library of a file given to createLookup() takes precedence over MODELICAPATH', function () {
       // Two copies of the library Lib: A (input file) and B (on MODELICAPATH)
       writeFiles({
