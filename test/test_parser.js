@@ -632,24 +632,23 @@ mo.describe('parser.js', function () {
     })
   })
   mo.describe('Testing isModelicaStandardLibraryFile', function () {
-    mo.it('only finds the classes of the versioned top-level package Modelica', function () {
-      const top = (name, annotation) => `within ;\npackage ${name}\n  annotation (${annotation});\nend ${name};\n`
+    mo.it('only finds the classes of the top-level package Modelica', function () {
+      const top = name => `within ;\npackage ${name}\nend ${name};\n`
       const block = within => `within ${within};\nblock C\nend C;\n`
       // Paths relative to a temporary directory, with the file contents and the expected results
       const cases = {
         // Directory, directory with version, and single file
-        'a/Modelica/package.mo': [top('Modelica', 'uses(Complex(version="1")), version="4.1.0"'), true],
+        'a/Modelica/package.mo': [top('Modelica'), true],
         'a/Modelica/Any/C.mo': [block('Modelica.Any'), true],
         'b/Modelica 4.1.0/C.mo': [block('Modelica'), true],
-        'b/Modelica 4.1.0/package.mo': [top('Modelica', 'version="4.1.0"'), true],
-        'c/Modelica.mo': [top('Modelica', 'version="4.1.0"'), true],
-        // No version, or stored under another version
-        'd/Modelica/package.mo': [top('Modelica', 'uses(Complex(version="4.1.0"))'), false],
-        'd/Modelica/C.mo': [block('Modelica'), false],
-        'e/Modelica 3.2.3/package.mo': [top('Modelica', 'version="4.1.0"'), false],
+        'b/Modelica 4.1.0/package.mo': [top('Modelica'), true],
+        'c/Modelica.mo': [top('Modelica'), true],
+        // Not the package Modelica, or not stored as 'Modelica' or 'Modelica <version>'
+        'd/Modelica/package.mo': ['within ;\nmodel Modelica\nend Modelica;\n', false],
+        'e/Modelica_Other/package.mo': [top('Modelica'), false],
         // Other library, in directories named as the ones of the library
-        'Modelica/Blocks/Lib/package.mo': [top('Lib', 'version="4.1.0"'), false],
-        'Modelica/Blocks/Lib/Modelica/package.mo': ['within Lib;\npackage Modelica\n  annotation (version="4.1.0");\nend Modelica;\n', false],
+        'Modelica/Blocks/Lib/package.mo': [top('Lib'), false],
+        'Modelica/Blocks/Lib/Modelica/package.mo': ['within Lib;\npackage Modelica\nend Modelica;\n', false],
         'Modelica/Blocks/Lib/Modelica/C.mo': [block('Lib.Modelica'), false]
       }
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'standardLibrary-'))

@@ -245,12 +245,6 @@ mo.describe('util', function () {
       // The within clause does not match the directories
       as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Other', 'C.mo')), null)
     })
-    mo.it('testing getStringValue()', function () {
-      as.strictEqual(ut.getStringValue('"a\\"b\\\\c\\td"'), 'a"b\\c\td')
-      // Not a string literal
-      as.strictEqual(ut.getStringValue('"a" + "b"'), undefined)
-      as.strictEqual(ut.getStringValue(undefined), undefined)
-    })
     mo.it('testing getLibraryPath()', function () {
       writeFiles({
         'a/MyLib 1.0/package.mo': '',
