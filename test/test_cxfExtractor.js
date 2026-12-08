@@ -385,5 +385,37 @@ mo.describe('cxfExtractor.js', function () {
       }
       as.deepStrictEqual(undefinedTerms, [], `Undefined S231 term(s) generated:\n  ${undefinedTerms.join('\n  ')}`)
     })
+
+    mo.it('only refers to S231 classes and properties that s231ClassesProperties.ttl declares', function () {
+      // The test above checks the terms of the CXF against the subjects of the ttl. This test checks
+      // the ttl itself: a misspelled term, such as S231:Datatype for S231:DataType, is a new IRI that
+      // nothing declares, so the classes, shapes and properties that refer to it are silently wrong.
+      const ttlBody = fs.readFileSync(path.join(__dirname, '..', 'lib', 's231ClassesProperties.ttl'), 'utf8')
+      const schemaGraph = rdflib.graph()
+      rdflib.parse(ttlBody, schemaGraph, 'https://data.ashrae.org/s231.ttl', 'text/turtle')
+      const s231Base = 'http://data.ashrae.org/S231#'
+      const rdfType = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type'
+      const isS231 = term => term.termType === 'NamedNode' && term.value.startsWith(s231Base)
+      const shorten = iri => `S231:${iri.slice(s231Base.length)}`
+
+      // A term is declared if the ttl gives it a type, e.g. rdfs:Class, rdf:Property or S231:DataType.
+      const declaredTerms = new Set(
+        schemaGraph.statements
+          .filter(st => isS231(st.subject) && st.predicate.value === rdfType)
+          .map(st => st.subject.value)
+      )
+
+      const undeclaredReferences = new Set()
+      for (const st of schemaGraph.statements) {
+        for (const term of [st.predicate, st.object]) {
+          if (isS231(term) && !declaredTerms.has(term.value)) {
+            const subject = isS231(st.subject) ? shorten(st.subject.value) : 'a blank node'
+            undeclaredReferences.add(`${shorten(term.value)}, in a statement about ${subject}`)
+          }
+        }
+      }
+      as.deepStrictEqual([...undeclaredReferences].sort(), [],
+        `s231ClassesProperties.ttl refers to undeclared S231 term(s):\n  ${[...undeclaredReferences].sort().join('\n  ')}`)
+    })
   })
 })

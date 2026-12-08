@@ -458,7 +458,7 @@ S231:Constant
     rdfs:comment "A value associated with the constant" ;
   ] ;
   sh:property [
-    sh:path S231:default ;
+    sh:path S231:defaultValue ;
     rdfs:comment "A default value associated with the constant" ;
   ] ;
   sh:property [
@@ -540,7 +540,7 @@ S231:DataType
 S231:Boolean a S231:BooleanDataType,
   S231:DataType 
 .
-S231:Real a S231:Datatype,
+S231:Real a S231:DataType,
   S231:RealDatatype 
 .
 S231:Integer a S231:DataType,
@@ -549,7 +549,7 @@ S231:Integer a S231:DataType,
 S231:Analog a S231:AnalogDataType,
   S231:DataType 
 .
-S231:String a S231:Datatype,
+S231:String a S231:DataType,
   S231:StringDatatype ;
   rdfs:comment "A data type to represent text";
 .
@@ -557,7 +557,7 @@ S231:BooleanDataType a rdfs:Class ;
   rdfs:subClassOf S231:DataType 
 .
 S231:RealDatatype a rdfs:Class ;
-  rdfs:subClassOf S231:Datatype 
+  rdfs:subClassOf S231:DataType 
 .
 S231:IntegerDataType a rdfs:Class ;
   rdfs:subClassOf S231:DataType 
@@ -566,13 +566,13 @@ S231:AnalogDataType a rdfs:Class ;
   rdfs:subClassOf S231:DataType 
 .
 S231:StringDatatype a rdfs:Class ;
-  rdfs:subClassOf S231:Datatype 
+  rdfs:subClassOf S231:DataType 
 .
-S231:EnumerationType a S231:Datatype,
+S231:EnumerationType a S231:DataType,
   S231:EnumerationDatatype 
 .
 S231:EnumerationDatatype a rdfs:Class ;
-  rdfs:subClassOf S231:Datatype 
+  rdfs:subClassOf S231:DataType 
 .
 S231:AnalogInput a rdfs:Class ;
   rdfs:comment "An input connector for real data type";
@@ -645,7 +645,7 @@ S231:IntegerOutput a rdfs:Class ;
   sh:targetClass S231:IntegerOutput ;
   sh:property [ 
     a sh:PropertyShape ;
-    sh:class S231:IntegerDatatype ;
+    sh:class S231:IntegerDataType ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:path S231:isOfDataType 
