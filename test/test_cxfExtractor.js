@@ -652,7 +652,7 @@ end Plant;
       })
 
       mo.it('needs the lookup of the classes to read their objects', function () {
-        as.throws(() => ce.getCxfGraph({}, {}, 'Top', false, false, tempDir),
+        as.throws(() => ce.getCxfGraph({}, {}, 'Top', false, false, new Set(), tempDir),
           /getCxfGraph needs the lookup of the classes to read the objects in/)
       })
     })
