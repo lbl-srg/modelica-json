@@ -122,6 +122,22 @@ mo.describe('cxfExtractor.js', function () {
     })
   })
 
+  mo.describe('findControlInstance() — class of an enumeration (issue 355)', function () {
+    const findControlInstance = ce.__get__('findControlInstance')
+    const enumerationClass = { type: 'enumeration_class', type_specifier: null, within: 'Example.Types' }
+
+    mo.it('skips the class of an enumeration, whose type_specifier is null', function () {
+      const objects = { instances: { ChillersAndStages: enumerationClass } }
+      as.equal(findControlInstance(objects, directory), null)
+    })
+
+    mo.it('finds an instance annotated isControls after the class of an enumeration', function () {
+      const ctl = { type: 'element', type_specifier: 'Example.Controller', cdl_annotations: { isControls: 'True' } }
+      const objects = { instances: { ChillersAndStages: enumerationClass, ctl } }
+      as.deepEqual(findControlInstance(objects, directory), ['ctl', ctl])
+    })
+  })
+
   mo.describe('QUDT unit and quantity kind mapping (issue 340)', function () {
     const s231Ns = rdflib.Namespace('http://data.ashrae.org/S231#')
     const qudtNs = rdflib.Namespace('http://qudt.org/schema/qudt/')
