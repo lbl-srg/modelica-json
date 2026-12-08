@@ -492,6 +492,47 @@ mo.describe('parser.js', function () {
       )
     })
   })
+  mo.describe('Testing the arguments of getJsons', function () {
+    const moFile = path.join(__dirname, 'FromModelica', 'Enable.mo')
+    const fails = (call, message) => as.throws(call, error => error instanceof TypeError && message.test(error.message))
+
+    mo.it('rejects the former positional signature', function () {
+      // getJsons(moFiles, outputFormat, directory, prettyPrint) used to write the default output, JSON,
+      // to the current directory, whatever the output format.
+      fails(() => pa.getJsons([moFile], 'cxf', 'current', true), /takes the options as an object.*not the string 'cxf'/)
+      fails(() => pa.getJsons([moFile], 'cxf'), /not the string 'cxf'/)
+      fails(() => pa.getJsons([moFile], { outputFormat: 'cxf' }, 'current'), /no more arguments, not 1 more/)
+    })
+
+    mo.it('rejects options that are not an object', function () {
+      fails(() => pa.getJsons([moFile], null), /not null/)
+      fails(() => pa.getJsons([moFile], ['cxf']), /not an array/)
+      fails(() => pa.getJsons([moFile], true), /not a value of type boolean/)
+    })
+
+    mo.it('rejects unknown and misspelled options', function () {
+      fails(() => pa.getJsons([moFile], { outputformat: 'cxf' }), /Unknown option\(s\) outputformat of getJsons/)
+      fails(() => pa.getJsons([moFile], { mode: 'cdl', generateElementary: true }), /Unknown option\(s\) mode, generateElementary/)
+    })
+
+    mo.it('rejects Modelica files that are not an array', function () {
+      fails(() => pa.getJsons(moFile, { outputFormat: 'cxf' }), /Modelica files as an array, not the string/)
+    })
+
+    mo.it('accepts no options, undefined options and an empty object', function () {
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
+      const cwd = process.cwd()
+      try {
+        process.chdir(directory)
+        for (const options of [[], [undefined], [{}]]) {
+          as.ok(pa.getJsons([moFile], ...options).some(json => json.fullMoFilePath === moFile))
+        }
+      } finally {
+        process.chdir(cwd)
+        fs.rmSync(directory, { recursive: true, force: true })
+      }
+    })
+  })
   mo.describe('Testing call to getJsons', function () {
     const moFile = path.join(path.join(__dirname, 'FromModelica', 'Enable.mo'))
     const jsons = pa.getJsons([moFile])
