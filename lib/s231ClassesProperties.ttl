@@ -117,7 +117,7 @@ S231:InputConnector
     sh:datatype xsd:boolean ;
   ] ;
   sh:property [
-    sh:path S231:quantity ;
+    sh:path S231:hasQuantityKind ;
     rdfs:comment "The quantity of the input connector as written in CDL, used when quantity could not be mapped to QUDT" ;
     sh:datatype xsd:string ;
   ] ;
@@ -147,7 +147,7 @@ S231:InputConnector
     sh:class qudt:Unit ;
   ] ;
   sh:property [
-    sh:path S231:unit ;
+    sh:path S231:hasUnit ;
     rdfs:comment "The unit of the input connector used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT" ;
     sh:datatype xsd:string ;
   ] ;
@@ -236,7 +236,7 @@ S231:OutputConnector
     sh:datatype xsd:boolean ;
   ] ;
   sh:property [
-    sh:path S231:quantity ;
+    sh:path S231:hasQuantityKind ;
     rdfs:comment "The quantity of the output connector as written in CDL, used when quantity could not be mapped to QUDT" ;
     sh:datatype xsd:string ;
   ] ;
@@ -266,7 +266,7 @@ S231:OutputConnector
     sh:class qudt:Unit ;
   ] ;
   sh:property [
-    sh:path S231:unit ;
+    sh:path S231:hasUnit ;
     rdfs:comment "The unit of the output connector used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT" ;
     sh:datatype xsd:string ;
   ] ;
@@ -360,7 +360,7 @@ S231:Parameter
     sh:datatype xsd:boolean ;
   ] ;
   sh:property [
-    sh:path S231:quantity ;
+    sh:path S231:hasQuantityKind ;
     rdfs:comment "The quantity of the parameter as written in CDL, used when quantity could not be mapped to QUDT" ;
     sh:datatype xsd:string ;
   ] ;
@@ -390,7 +390,7 @@ S231:Parameter
     sh:class qudt:Unit ;
   ] ;
   sh:property [
-    sh:path S231:unit ;
+    sh:path S231:hasUnit ;
     rdfs:comment "The unit of the parameter used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT" ;
     sh:datatype xsd:string ;
   ] ;
@@ -482,7 +482,7 @@ S231:Constant
     sh:datatype xsd:boolean ;
   ] ;
   sh:property [
-    sh:path S231:quantity ;
+    sh:path S231:hasQuantityKind ;
     rdfs:comment "The quantity of the constant as written in CDL, used when quantity could not be mapped to QUDT" ;
     sh:datatype xsd:string ;
   ] ;
@@ -512,7 +512,7 @@ S231:Constant
     sh:class qudt:Unit ;
   ] ;
   sh:property [
-    sh:path S231:unit ;
+    sh:path S231:hasUnit ;
     rdfs:comment "The unit of the constant used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT" ;
     sh:datatype xsd:string ;
   ] ;
@@ -803,12 +803,12 @@ S231:value a rdf:Property .
 S231:defaultValue a rdf:Property .
 S231:start a rdf:Property .
 S231:nominal a rdf:Property .
-S231:quantity a rdf:Property .
+S231:hasQuantityKind a rdf:Property .
 S231:fixed a rdf:Property .
 S231:instantiate a rdf:Property .
 S231:min a rdf:Property .
 S231:max a rdf:Property .
-S231:unit a rdf:Property .
+S231:hasUnit a rdf:Property .
 S231:displayUnit a rdf:Property .
 S231:cdlLineNumStart a rdf:Property .
 S231:cdlLineNumEnd a rdf:Property .

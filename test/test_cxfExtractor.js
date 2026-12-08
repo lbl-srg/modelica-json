@@ -187,7 +187,7 @@ mo.describe('cxfExtractor.js', function () {
       as.equal(graph.any(node, qudtNs('hasQuantityKind')).value, qudtQkNs('SpecificHeatCapacity').value)
     })
 
-    mo.it('falls back to S231:unit, S231:displayUnit, and S231:quantity literals and warns on unmapped values', function () {
+    mo.it('falls back to S231:hasUnit, S231:displayUnit, and S231:hasQuantityKind literals and warns on unmapped values', function () {
       const warnings = []
       const origWarn = logger.warn
       logger.warn = function (msg) { warnings.push(msg) }
@@ -207,12 +207,12 @@ mo.describe('cxfExtractor.js', function () {
         as.equal(graph.any(node, s231Ns('hasDisplayUnit')), undefined)
         as.equal(graph.any(node, qudtNs('hasQuantityKind')), undefined)
 
-        as.equal(graph.any(node, s231Ns('unit')).value, 'kpa')
+        as.equal(graph.any(node, s231Ns('hasUnit')).value, 'kpa')
         as.equal(graph.any(node, s231Ns('displayUnit')).value, 'customDisplayUnit')
-        as.equal(graph.any(node, s231Ns('quantity')).value, 'PresureDifference')
+        as.equal(graph.any(node, s231Ns('hasQuantityKind')).value, 'PresureDifference')
         as.equal(warnings.length, 2)
-        as.equal(warnings[0], 'Unit kpa could not be mapped to QUDT. Using S231:unit with literal value kpa.')
-        as.equal(warnings[1], 'Quantity kind PresureDifference could not be mapped to QUDT. Using S231:quantity with literal value PresureDifference.')
+        as.equal(warnings[0], 'Unit kpa could not be mapped to QUDT. Using S231:hasUnit with literal value kpa.')
+        as.equal(warnings[1], 'Quantity kind PresureDifference could not be mapped to QUDT. Using S231:hasQuantityKind with literal value PresureDifference.')
       } finally {
         logger.warn = origWarn
       }
@@ -240,8 +240,8 @@ mo.describe('cxfExtractor.js', function () {
         const kCooCoi = findByLabel(graph, 'kCooCoi')
         as.deepEqual(kCooCoi['qudt:hasUnit'], { '@id': 'unit:PER-K' })
         as.deepEqual(kCooCoi['qudt:hasQuantityKind'], { '@id': 'q:LinearThermalExpansion' })
-        as.equal(kCooCoi['S231:unit'], undefined)
-        as.equal(kCooCoi['S231:quantity'], undefined)
+        as.equal(kCooCoi['S231:hasUnit'], undefined)
+        as.equal(kCooCoi['S231:hasQuantityKind'], undefined)
 
         const slewRate = findByLabel(graph, 'slewRate')
         as.deepEqual(slewRate['qudt:hasUnit'], { '@id': 'unit:PER-SEC' })
@@ -282,23 +282,23 @@ mo.describe('cxfExtractor.js', function () {
         const dpDes = findByLabel(graph, 'dpDes')
         as.deepEqual(dpDes['qudt:hasUnit'], { '@id': 'unit:PA' })
         as.equal(dpDes['qudt:hasQuantityKind'], undefined)
-        as.equal(dpDes['S231:quantity'], 'PresureDifference')
+        as.equal(dpDes['S231:hasQuantityKind'], 'PresureDifference')
 
         const customPar = findByLabel(graph, 'customPar')
         as.equal(customPar['qudt:hasUnit'], undefined)
         as.equal(customPar['S231:hasDisplayUnit'], undefined)
         as.equal(customPar['qudt:hasQuantityKind'], undefined)
-        as.equal(customPar['S231:unit'], 'customUnit')
+        as.equal(customPar['S231:hasUnit'], 'customUnit')
         as.equal(customPar['S231:displayUnit'], 'customDisplayUnit')
-        as.equal(customPar['S231:quantity'], 'CustomQuantity')
+        as.equal(customPar['S231:hasQuantityKind'], 'CustomQuantity')
 
         const unmappedUnitValidQuantity = findByLabel(graph, 'unmappedUnitValidQuantity')
         as.equal(unmappedUnitValidQuantity['qudt:hasUnit'], undefined)
-        as.equal(unmappedUnitValidQuantity['S231:unit'], 'invalidUnit')
+        as.equal(unmappedUnitValidQuantity['S231:hasUnit'], 'invalidUnit')
         as.deepEqual(unmappedUnitValidQuantity['qudt:hasQuantityKind'], { '@id': 'q:Time' })
 
         as.equal(warnings.length, 4)
-        as.ok(warnings.includes('Quantity kind PresureDifference could not be mapped to QUDT. Using S231:quantity with literal value PresureDifference.'))
+        as.ok(warnings.includes('Quantity kind PresureDifference could not be mapped to QUDT. Using S231:hasQuantityKind with literal value PresureDifference.'))
       } finally {
         logger.warn = origWarn
       }

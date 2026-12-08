@@ -270,7 +270,7 @@ mo.describe('qudt.js', function () {
     })
 
     mo.it('falls back to S231 literals', function () {
-      const node = { 'S231:unit': 'W/s', 'S231:quantity': { '@value': 'Custom' }, 'S231:displayUnit': ['kW/s'] }
+      const node = { 'S231:hasUnit': 'W/s', 'S231:hasQuantityKind': { '@value': 'Custom' }, 'S231:displayUnit': ['kW/s'] }
       as.deepStrictEqual(fromCxf(node), { unit: 'W/s', quantity: 'Custom', displayUnit: 'kW/s' })
     })
 
