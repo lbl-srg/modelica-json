@@ -324,7 +324,7 @@ mo.describe('cxfExtractor.js', function () {
       const origWarn = logger.warn
       logger.warn = function (msg) { warnings.push(msg) }
       try {
-        pa.getJsons(moFiles, 'cxf', 'current', true)
+        pa.getJsons(moFiles, { outputFormat: 'cxf', prettyPrint: true })
       } finally {
         logger.warn = origWarn
       }
