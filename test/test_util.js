@@ -229,6 +229,36 @@ mo.describe('util', function () {
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'C.mo')), null)
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'DoesNotExist.mo')), null)
     })
+    mo.it('testing getTopLevelClassFile()', function () {
+      writeFiles({
+        'Lib 1.2.3/package.mo': 'within ;\npackage Lib\nend Lib;\n',
+        'Lib 1.2.3/Sub/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
+        'Lib 1.2.3/Other/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
+        'Top.mo': 'block Top\nend Top;\n'
+      })
+      // The directory of the top-level class may be named after the class and its version
+      const topLevel = path.join(tmpDir, 'Lib 1.2.3', 'package.mo')
+      as.strictEqual(ut.getTopLevelClassFile(topLevel), topLevel)
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Sub', 'C.mo')), topLevel)
+      // A file without within clause contains a top-level class
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Top.mo')), path.join(tmpDir, 'Top.mo'))
+      // The within clause does not match the directories
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Other', 'C.mo')), null)
+    })
+    mo.it('testing getLibraryPath()', function () {
+      writeFiles({
+        'a/MyLib 1.0/package.mo': '',
+        'a/Lib/C.mo': '',
+        'a/Lib\t1.0/package.mo': '',
+        'a/Lib 2.1 Beta 1/package.mo': '',
+        'b/Lib 1.0.mo': ''
+      })
+      process.env.MODELICAPATH = [path.join(tmpDir, 'a'), path.join(tmpDir, 'b')].join(path.delimiter)
+      // Only a directory with package.mo or a .mo file, named after the library and its version after one space
+      as.deepStrictEqual(ut.createLookup().getLibraryPath('Lib'), { nameOnDisk: 'Lib 2.1 Beta 1', path: path.join(tmpDir, 'a') })
+      process.env.MODELICAPATH = path.join(tmpDir, 'b')
+      as.deepStrictEqual(ut.createLookup().getLibraryPath('Lib'), { nameOnDisk: 'Lib 1.0', path: path.join(tmpDir, 'b') })
+    })
     mo.it('testing that the library of a file given to createLookup() takes precedence over MODELICAPATH', function () {
       // Two copies of the library Lib: A (input file) and B (on MODELICAPATH)
       writeFiles({

@@ -631,4 +631,40 @@ mo.describe('parser.js', function () {
       }
     })
   })
+  mo.describe('Testing isModelicaStandardLibraryFile', function () {
+    mo.it('only finds the classes of the top-level package Modelica', function () {
+      const top = name => `within ;\npackage ${name}\nend ${name};\n`
+      const block = within => `within ${within};\nblock C\nend C;\n`
+      // Paths relative to a temporary directory, with the file contents and the expected results
+      const cases = {
+        // Directory, directory with version, and single file
+        'a/Modelica/package.mo': [top('Modelica'), true],
+        'a/Modelica/Any/C.mo': [block('Modelica.Any'), true],
+        'b/Modelica 4.1.0/C.mo': [block('Modelica'), true],
+        'b/Modelica 4.1.0/package.mo': [top('Modelica'), true],
+        'c/Modelica.mo': [top('Modelica'), true],
+        // Not the package Modelica, or not stored as 'Modelica' or 'Modelica <version>'
+        'd/Modelica/package.mo': ['within ;\nmodel Modelica\nend Modelica;\n', false],
+        'e/Modelica_Other/package.mo': [top('Modelica'), false],
+        // Other library, in directories named as the ones of the library
+        'Modelica/Blocks/Lib/package.mo': [top('Lib'), false],
+        'Modelica/Blocks/Lib/Modelica/package.mo': ['within Lib;\npackage Modelica\nend Modelica;\n', false],
+        'Modelica/Blocks/Lib/Modelica/C.mo': [block('Lib.Modelica'), false]
+      }
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'standardLibrary-'))
+      try {
+        for (const [relPath, [content]] of Object.entries(cases)) {
+          fs.mkdirSync(path.dirname(path.join(tmpDir, relPath)), { recursive: true })
+          fs.writeFileSync(path.join(tmpDir, relPath), content)
+        }
+        const topLevelClasses = new Map()
+        for (const [relPath, [, expected]] of Object.entries(cases)) {
+          as.strictEqual(pa.isModelicaStandardLibraryFile(path.join(tmpDir, relPath), topLevelClasses), expected,
+            `Wrong result for ${relPath}`)
+        }
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true })
+      }
+    })
+  })
 })
