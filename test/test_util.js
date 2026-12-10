@@ -404,4 +404,62 @@ mo.describe('util', function () {
       as.deepEqual(actuatOutput, expectedOutput)
     })
   })
+
+  mo.describe('testing writeFile(), copyFolderSync() and readJsonIfCurrent()', function () {
+    let tmpDir
+    mo.beforeEach(() => { tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'util-')) })
+    mo.afterEach(() => fs.rmSync(tmpDir, { recursive: true, force: true }))
+
+    const writers = {
+      writeFile: (target) => ut.writeFile(target, 'new'),
+      copyFolderSync: (target) => {
+        const from = path.join(tmpDir, 'from')
+        fs.mkdirSync(from)
+        fs.writeFileSync(path.join(from, path.basename(target)), 'new')
+        ut.copyFolderSync(from, path.dirname(target))
+      }
+    }
+    Object.entries(writers).forEach(([name, write]) => {
+      mo.it(`testing that ${name}() replaces a file atomically`, function () {
+        const target = path.join(tmpDir, 'out', 'a.json')
+        fs.mkdirSync(path.dirname(target))
+        fs.writeFileSync(target, 'old')
+        // A reader that has opened the file before it is written again.
+        const fd = fs.openSync(target, 'r')
+        try {
+          write(target)
+          // The file is replaced and not modified in place: the reader still gets the complete previous content.
+          as.strictEqual(fs.readFileSync(fd, 'utf8'), 'old')
+        } finally {
+          fs.closeSync(fd)
+        }
+        as.strictEqual(fs.readFileSync(target, 'utf8'), 'new')
+        as.deepStrictEqual(fs.readdirSync(path.dirname(target)), ['a.json'], 'No temporary file must be left')
+      })
+    })
+
+    mo.it('testing that writeFile() accepts a directory that another process creates at the same time', function () {
+      const mkdirSync = fs.mkdirSync
+      // The directory is created by another process right before this process creates it.
+      fs.mkdirSync = (dir, options) => {
+        mkdirSync(dir, { recursive: true })
+        return mkdirSync(dir, options)
+      }
+      try {
+        ut.writeFile(path.join(tmpDir, 'a', 'b', 'c.json'), 'new')
+      } finally {
+        fs.mkdirSync = mkdirSync
+      }
+      as.strictEqual(fs.readFileSync(path.join(tmpDir, 'a', 'b', 'c.json'), 'utf8'), 'new')
+    })
+
+    mo.it('testing that readJsonIfCurrent() rejects another checksum and throws on invalid JSON', function () {
+      const file = path.join(tmpDir, 'a.json')
+      fs.writeFileSync(file, '{"checksum": "abc"}')
+      as.strictEqual(ut.readJsonIfCurrent(file, 'other', 'a.mo'), undefined)
+      // A file that is not valid is an error, and not a reason to parse the Modelica file again.
+      fs.writeFileSync(file, '{"checksum": "abc", ')
+      as.throws(() => ut.readJsonIfCurrent(file, 'abc', 'a.mo'), SyntaxError)
+    })
+  })
 })

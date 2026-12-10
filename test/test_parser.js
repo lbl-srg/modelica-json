@@ -579,6 +579,30 @@ mo.describe('parser.js', function () {
         fs.rmSync(tmpDir, { recursive: true, force: true })
       }
     })
+    mo.it('Checking that a JSON file of the cache directories is read once', function () {
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
+      const readFileSync = fs.readFileSync
+      try {
+        const moFile = path.join(tmpDir, 'A.mo')
+        fs.writeFileSync(moFile, 'within ;\nblock A\nend A;\n')
+        const cacheDir = path.join(tmpDir, 'cache')
+        const [parsed] = pa.getJsons([moFile], { directory: cacheDir })
+        // The content whose checksum is checked must be the content that is used: the file may be
+        // written by another process between two reads.
+        const cacheFile = path.join(cacheDir, 'json', 'A.json')
+        let reads = 0
+        fs.readFileSync = (file, ...args) => {
+          reads += file === cacheFile ? 1 : 0
+          return readFileSync(file, ...args)
+        }
+        const [cached] = pa.getJsons([moFile], { directory: path.join(tmpDir, 'out'), cacheDirectories: [cacheDir] })
+        as.strictEqual(reads, 1)
+        as.strictEqual(JSON.stringify(cached), JSON.stringify(parsed))
+      } finally {
+        fs.readFileSync = readFileSync
+        fs.rmSync(tmpDir, { recursive: true, force: true })
+      }
+    })
     mo.it('Checking that the classes are looked up with the lookup that is given', function () {
       // The library of the input file is not on MODELICAPATH: without its root, the class it uses is not found.
       const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
