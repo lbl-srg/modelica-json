@@ -185,6 +185,33 @@ mo.describe('cdlCompliance.js', function () {
         fs.rmSync(tmpDir, { recursive: true, force: true })
       }
     })
+    mo.it('checks the composite blocks aliased by short class definitions', function () {
+      const libDir = path.join(makeTempDir(), 'MyLib')
+      const extensionBlock = 'annotation (__cdl(extensionBlock=true));'
+      const classes = {
+        package: 'package MyLib end MyLib',
+        NonCompliant: 'block NonCompliant Real x; equation x = time; end NonCompliant',
+        Extension: `block Extension replaceable block B = MyLib.NonCompliant; ${extensionBlock} end Extension`,
+        Model: 'model Model end Model',
+        Enumeration: 'type Enumeration = enumeration(a, b)',
+        // Classes to check
+        Alias: 'block Alias = MyLib.NonCompliant',
+        AliasOfExtension: 'block AliasOfExtension = MyLib.Extension',
+        AliasOfType: 'type AliasOfType = MyLib.Enumeration',
+        RedeclaredBlock: 'block RedeclaredBlock MyLib.Extension e(redeclare block B = MyLib.NonCompliant); end RedeclaredBlock',
+        RedeclaredModel: 'block RedeclaredModel MyLib.Extension e(redeclare model B = MyLib.Model); end RedeclaredModel'
+      }
+      fs.mkdirSync(libDir)
+      Object.entries(classes).forEach(([name, definition]) => {
+        fs.writeFileSync(path.join(libDir, `${name}.mo`), `within ${name === 'package' ? '' : 'MyLib'};\n${definition};\n`)
+      })
+      const getFailingClasses = name => check(path.join(libDir, `${name}.mo`)).map(error => error.className)
+      as.deepEqual(getFailingClasses('Alias'), ['MyLib.NonCompliant'])
+      as.deepEqual(getFailingClasses('AliasOfExtension'), ['MyLib.AliasOfExtension'])
+      as.deepEqual(getFailingClasses('AliasOfType'), [])
+      as.deepEqual(getFailingClasses('RedeclaredBlock'), ['MyLib.NonCompliant'])
+      as.deepEqual(getFailingClasses('RedeclaredModel'), [])
+    })
     mo.it('throws if the JSON representation of a given file is missing', function () {
       as.throws(() => cc.checkCdlCompliance([fixture('Baseline')], []), /JSON representation of .*Baseline\.mo is missing/)
     })
