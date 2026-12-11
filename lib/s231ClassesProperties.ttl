@@ -107,9 +107,19 @@ S231:InputConnector
     sh:datatype xsd:decimal ;
   ] ;
   sh:property [
-    sh:path S231:quantity ;
+    sh:path qudt:hasQuantityKind ;
     rdfs:comment "The QuantityKind associated with the input connector" ;
     sh:class qudt:QuantityKind ;
+  ] ;
+  sh:property [
+    sh:path qudt:isDeltaQuantity ;
+    rdfs:comment "True if the input connector is a difference that its QuantityKind does not record, such as a CDL PressureDifference" ;
+    sh:datatype xsd:boolean ;
+  ] ;
+  sh:property [
+    sh:path S231:hasQuantityKind ;
+    rdfs:comment "The quantity of the input connector as written in CDL, used when quantity could not be mapped to QUDT" ;
+    sh:datatype xsd:string ;
   ] ;
   sh:property [
     sh:path S231:fixed ;
@@ -132,14 +142,19 @@ S231:InputConnector
     sh:datatype xsd:decimal ;
   ] ;
   sh:property [
-    sh:path S231:hasUnit ;
+    sh:path qudt:hasUnit ;
     rdfs:comment "The unit of the input connector used for controls and calculations" ;
     sh:class qudt:Unit ;
   ] ;
   sh:property [
-    sh:path S231:hasDisplayUnit ;
-    rdfs:comment "The unit of the input connector used for display and graphics" ;
-    sh:class qudt:Unit ;
+    sh:path S231:hasUnit ;
+    rdfs:comment "The unit of the input connector used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT" ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path S231:displayUnit ;
+    rdfs:comment "The unit of the input connector used for display and graphics as written in CDL" ;
+    sh:datatype xsd:string ;
   ] ;
   sh:property [
     sh:path S231:cdlLineNumStart ;
@@ -211,9 +226,19 @@ S231:OutputConnector
     sh:datatype xsd:decimal ;
   ] ;
   sh:property [
-    sh:path S231:quantity ;
+    sh:path qudt:hasQuantityKind ;
     rdfs:comment "The QuantityKind associated with the output connector" ;
     sh:class qudt:QuantityKind ;
+  ] ;
+  sh:property [
+    sh:path qudt:isDeltaQuantity ;
+    rdfs:comment "True if the output connector is a difference that its QuantityKind does not record, such as a CDL PressureDifference" ;
+    sh:datatype xsd:boolean ;
+  ] ;
+  sh:property [
+    sh:path S231:hasQuantityKind ;
+    rdfs:comment "The quantity of the output connector as written in CDL, used when quantity could not be mapped to QUDT" ;
+    sh:datatype xsd:string ;
   ] ;
   sh:property [
     sh:path S231:fixed ;
@@ -236,14 +261,19 @@ S231:OutputConnector
     sh:datatype xsd:decimal ;
   ] ;
   sh:property [
-    sh:path S231:hasUnit ;
+    sh:path qudt:hasUnit ;
     rdfs:comment "The unit of the output connector used for controls and calculations" ;
     sh:class qudt:Unit ;
   ] ;
   sh:property [
-    sh:path S231:hasDisplayUnit ;
-    rdfs:comment "The unit of the output connector used for display and graphics" ;
-    sh:class qudt:Unit ;
+    sh:path S231:hasUnit ;
+    rdfs:comment "The unit of the output connector used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT" ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path S231:displayUnit ;
+    rdfs:comment "The unit of the output connector used for display and graphics as written in CDL" ;
+    sh:datatype xsd:string ;
   ] ;
   sh:property [
     sh:path S231:cdlLineNumStart ;
@@ -320,9 +350,19 @@ S231:Parameter
     sh:datatype xsd:decimal ;
   ] ;
   sh:property [
-    sh:path S231:quantity ;
+    sh:path qudt:hasQuantityKind ;
     rdfs:comment "The QuantityKind associated with the parameter" ;
     sh:class qudt:QuantityKind ;
+  ] ;
+  sh:property [
+    sh:path qudt:isDeltaQuantity ;
+    rdfs:comment "True if the parameter is a difference that its QuantityKind does not record, such as a CDL PressureDifference" ;
+    sh:datatype xsd:boolean ;
+  ] ;
+  sh:property [
+    sh:path S231:hasQuantityKind ;
+    rdfs:comment "The quantity of the parameter as written in CDL, used when quantity could not be mapped to QUDT" ;
+    sh:datatype xsd:string ;
   ] ;
   sh:property [
     sh:path S231:fixed ;
@@ -345,14 +385,19 @@ S231:Parameter
     sh:datatype xsd:decimal ;
   ] ;
   sh:property [
-    sh:path S231:hasUnit ;
+    sh:path qudt:hasUnit ;
     rdfs:comment "The unit of the parameter used for controls and calculations" ;
     sh:class qudt:Unit ;
   ] ;
   sh:property [
-    sh:path S231:hasDisplayUnit ;
-    rdfs:comment "The unit of the parameter used for display and graphics" ;
-    sh:class qudt:Unit ;
+    sh:path S231:hasUnit ;
+    rdfs:comment "The unit of the parameter used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT" ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path S231:displayUnit ;
+    rdfs:comment "The unit of the parameter used for display and graphics as written in CDL" ;
+    sh:datatype xsd:string ;
   ] ;
   sh:property [
     sh:path S231:cdlLineNumStart ;
@@ -413,7 +458,7 @@ S231:Constant
     rdfs:comment "A value associated with the constant" ;
   ] ;
   sh:property [
-    sh:path S231:default ;
+    sh:path S231:defaultValue ;
     rdfs:comment "A default value associated with the constant" ;
   ] ;
   sh:property [
@@ -427,9 +472,19 @@ S231:Constant
     sh:datatype xsd:decimal ;
   ] ;
   sh:property [
-    sh:path S231:quantity ;
+    sh:path qudt:hasQuantityKind ;
     rdfs:comment "The QuantityKind associated with the constant" ;
     sh:class qudt:QuantityKind ;
+  ] ;
+  sh:property [
+    sh:path qudt:isDeltaQuantity ;
+    rdfs:comment "True if the constant is a difference that its QuantityKind does not record, such as a CDL PressureDifference" ;
+    sh:datatype xsd:boolean ;
+  ] ;
+  sh:property [
+    sh:path S231:hasQuantityKind ;
+    rdfs:comment "The quantity of the constant as written in CDL, used when quantity could not be mapped to QUDT" ;
+    sh:datatype xsd:string ;
   ] ;
   sh:property [
     sh:path S231:fixed ;
@@ -452,14 +507,19 @@ S231:Constant
     sh:datatype xsd:decimal ;
   ] ;
   sh:property [
-    sh:path S231:unit ;
+    sh:path qudt:hasUnit ;
     rdfs:comment "The unit of the constant used for controls and calculations" ;
     sh:class qudt:Unit ;
   ] ;
   sh:property [
+    sh:path S231:hasUnit ;
+    rdfs:comment "The unit of the constant used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT" ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
     sh:path S231:displayUnit ;
-    rdfs:comment "The unit of the constant used for display and graphics" ;
-    sh:class qudt:Unit ;
+    rdfs:comment "The unit of the constant used for display and graphics as written in CDL" ;
+    sh:datatype xsd:string ;
   ] ;
   sh:property [
     sh:path S231:cdlLineNumStart ;
@@ -480,7 +540,7 @@ S231:DataType
 S231:Boolean a S231:BooleanDataType,
   S231:DataType 
 .
-S231:Real a S231:Datatype,
+S231:Real a S231:DataType,
   S231:RealDatatype 
 .
 S231:Integer a S231:DataType,
@@ -489,7 +549,7 @@ S231:Integer a S231:DataType,
 S231:Analog a S231:AnalogDataType,
   S231:DataType 
 .
-S231:String a S231:Datatype,
+S231:String a S231:DataType,
   S231:StringDatatype ;
   rdfs:comment "A data type to represent text";
 .
@@ -497,7 +557,7 @@ S231:BooleanDataType a rdfs:Class ;
   rdfs:subClassOf S231:DataType 
 .
 S231:RealDatatype a rdfs:Class ;
-  rdfs:subClassOf S231:Datatype 
+  rdfs:subClassOf S231:DataType 
 .
 S231:IntegerDataType a rdfs:Class ;
   rdfs:subClassOf S231:DataType 
@@ -506,13 +566,13 @@ S231:AnalogDataType a rdfs:Class ;
   rdfs:subClassOf S231:DataType 
 .
 S231:StringDatatype a rdfs:Class ;
-  rdfs:subClassOf S231:Datatype 
+  rdfs:subClassOf S231:DataType 
 .
-S231:EnumerationType a S231:Datatype,
+S231:EnumerationType a S231:DataType,
   S231:EnumerationDatatype 
 .
 S231:EnumerationDatatype a rdfs:Class ;
-  rdfs:subClassOf S231:Datatype 
+  rdfs:subClassOf S231:DataType 
 .
 S231:AnalogInput a rdfs:Class ;
   rdfs:comment "An input connector for real data type";
@@ -539,6 +599,32 @@ S231:AnalogOutput a rdfs:Class ;
     sh:path S231:isOfDataType 
   ] ;
 .
+S231:BooleanInput a rdfs:Class ;
+  rdfs:comment "An input connector for boolean data type";
+  rdfs:subClassOf S231:InputConnector ;
+  a sh:NodeShape ;
+  sh:targetClass S231:BooleanInput ;
+  sh:property [ 
+    a sh:PropertyShape ;
+    sh:class S231:BooleanDataType ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:path S231:isOfDataType 
+  ] ;
+.
+S231:BooleanOutput a rdfs:Class ;
+  rdfs:comment "An output connector for boolean data type";
+  rdfs:subClassOf S231:OutputConnector ;
+  a sh:NodeShape ;
+  sh:targetClass S231:BooleanOutput ;
+  sh:property [ 
+    a sh:PropertyShape ;
+    sh:class S231:BooleanDataType ;
+    sh:maxCount 1 ;
+    sh:minCount 1 ;
+    sh:path S231:isOfDataType 
+  ] ;
+.
 S231:IntegerInput a rdfs:Class ;
   rdfs:comment "An input connector for integer data type";
   rdfs:subClassOf S231:InputConnector ;
@@ -559,7 +645,7 @@ S231:IntegerOutput a rdfs:Class ;
   sh:targetClass S231:IntegerOutput ;
   sh:property [ 
     a sh:PropertyShape ;
-    sh:class S231:IntegerDatatype ;
+    sh:class S231:IntegerDataType ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:path S231:isOfDataType 
@@ -703,8 +789,10 @@ S231:icon a rdf:Property .
 S231:generatePointlist a rdf:Property .
 S231:controlledDevice a rdf:Property .
 S231:isReplaceable a rdf:Property .
-S231:constrainedby a rdf:Property .
+S231:constrainedBy a rdf:Property .
 S231:redeclare a rdf:Property .
+S231:extends a rdf:Property .
+S231:hasFmuPath a rdf:Property .
 S231:isFinal a rdf:Property .
 S231:diagram a rdf:Property .
 S231:accessSpecifier a rdf:Property . 
@@ -715,12 +803,12 @@ S231:value a rdf:Property .
 S231:defaultValue a rdf:Property .
 S231:start a rdf:Property .
 S231:nominal a rdf:Property .
-S231:quantity a rdf:Property .
+S231:hasQuantityKind a rdf:Property .
 S231:fixed a rdf:Property .
 S231:instantiate a rdf:Property .
 S231:min a rdf:Property .
 S231:max a rdf:Property .
-S231:unit a rdf:Property .
+S231:hasUnit a rdf:Property .
 S231:displayUnit a rdf:Property .
 S231:cdlLineNumStart a rdf:Property .
 S231:cdlLineNumEnd a rdf:Property .
