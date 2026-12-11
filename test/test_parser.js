@@ -655,6 +655,36 @@ mo.describe('parser.js', function () {
       }
     })
   })
+  mo.describe('Testing the classes aliased by short class definitions', function () {
+    mo.it('converts the aliased classes wherever the grammar allows a short class definition', function () {
+      // Class definitions, with the classes converted in addition to the class itself
+      const cases = {
+        'record C = MyLib.R1(redeclare MyLib.R2 r)': ['R1', 'R2'],
+        'type C = enumeration(a, b)': [],
+        'record C record R = MyLib.R1; end C': ['R1'],
+        'record C MyLib.R1 r(redeclare record R = MyLib.R2); end C': ['R1', 'R2'],
+        'record C MyLib.R1 r(redeclare replaceable record R = MyLib.R2 constrainedby MyLib.R3); end C': ['R1', 'R2', 'R3'],
+        'record C MyLib.R1 r(s(redeclare record R = MyLib.R2)); end C': ['R1', 'R2'],
+        'record C MyLib.R1 r(redeclare MyLib.R2 s(redeclare record R = MyLib.R3)); end C': ['R1', 'R2', 'R3']
+      }
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
+      try {
+        const libDir = path.join(tmpDir, 'MyLib')
+        fs.mkdirSync(libDir)
+        fs.writeFileSync(path.join(libDir, 'package.mo'), 'within ;\npackage MyLib\nend MyLib;\n')
+        ;['R1', 'R2', 'R3'].forEach(name =>
+          fs.writeFileSync(path.join(libDir, `${name}.mo`), `within MyLib;\nrecord ${name}\nend ${name};\n`))
+        const moFile = path.join(libDir, 'C.mo')
+        Object.entries(cases).forEach(([definition, expected], i) => {
+          fs.writeFileSync(moFile, `within MyLib;\n${definition};\n`)
+          const files = pa.getJsons([moFile], { directory: path.join(tmpDir, `out${i}`) }).map(json => json.fullMoFilePath)
+          as.deepEqual(files.filter(file => file !== moFile).map(file => path.basename(file, '.mo')).sort(), expected, definition)
+        })
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true })
+      }
+    })
+  })
   mo.describe('Testing isModelicaStandardLibraryFile', function () {
     mo.it('only finds the classes of the top-level package Modelica', function () {
       const top = name => `within ;\npackage ${name}\nend ${name};\n`
