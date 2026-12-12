@@ -107,6 +107,8 @@ const CASES = {
   InputToInputConnection: /input connectors gai\.u and abs1\.u of instances are connected together/,
   UnitType: /constant eps is an instance of Modelica\.Units\.SI\.Time, which is not a native data type \(7\.4\.3\)/,
   ExtendsIcon: /Modelica\.Blocks\.Icons\.Block is a composite block that is not stored in its own file/,
+  ExtendsCompositeBlock: null,
+  ExtendsDerivedBlock: null,
   // Patterns found in the Buildings library, which are compliant.
   UsesExtensionBlock: null,
   ExtensionBlockWithNonCdlClass: null,
@@ -182,6 +184,33 @@ mo.describe('cdlCompliance.js', function () {
         }
         fs.rmSync(tmpDir, { recursive: true, force: true })
       }
+    })
+    mo.it('checks the composite blocks aliased by short class definitions', function () {
+      const libDir = path.join(makeTempDir(), 'MyLib')
+      const extensionBlock = 'annotation (__cdl(extensionBlock=true));'
+      const classes = {
+        package: 'package MyLib end MyLib',
+        NonCompliant: 'block NonCompliant Real x; equation x = time; end NonCompliant',
+        Extension: `block Extension replaceable block B = MyLib.NonCompliant; ${extensionBlock} end Extension`,
+        Model: 'model Model end Model',
+        Enumeration: 'type Enumeration = enumeration(a, b)',
+        // Classes to check
+        Alias: 'block Alias = MyLib.NonCompliant',
+        AliasOfExtension: 'block AliasOfExtension = MyLib.Extension',
+        AliasOfType: 'type AliasOfType = MyLib.Enumeration',
+        RedeclaredBlock: 'block RedeclaredBlock MyLib.Extension e(redeclare block B = MyLib.NonCompliant); end RedeclaredBlock',
+        RedeclaredModel: 'block RedeclaredModel MyLib.Extension e(redeclare model B = MyLib.Model); end RedeclaredModel'
+      }
+      fs.mkdirSync(libDir)
+      Object.entries(classes).forEach(([name, definition]) => {
+        fs.writeFileSync(path.join(libDir, `${name}.mo`), `within ${name === 'package' ? '' : 'MyLib'};\n${definition};\n`)
+      })
+      const getFailingClasses = name => check(path.join(libDir, `${name}.mo`)).map(error => error.className)
+      as.deepEqual(getFailingClasses('Alias'), ['MyLib.NonCompliant'])
+      as.deepEqual(getFailingClasses('AliasOfExtension'), ['MyLib.AliasOfExtension'])
+      as.deepEqual(getFailingClasses('AliasOfType'), [])
+      as.deepEqual(getFailingClasses('RedeclaredBlock'), ['MyLib.NonCompliant'])
+      as.deepEqual(getFailingClasses('RedeclaredModel'), [])
     })
     mo.it('throws if the JSON representation of a given file is missing', function () {
       as.throws(() => cc.checkCdlCompliance([fixture('Baseline')], []), /JSON representation of .*Baseline\.mo is missing/)
@@ -295,6 +324,37 @@ mo.describe('cdlCompliance.js', function () {
         as.equal(result.status, 0, result.stdout + result.stderr)
         as.equal(fs.existsSync(path.join(dir, 'cxf', 'CdlCompliance', `${name}.jsonld`)), true)
       })
+    })
+
+    mo.it('writes the CXF of a block that extends a composite block, and connects inherited elements (issue 359)', function () {
+      const dir = makeTempDir()
+      const result = runApp(['-i', fixture('ExtendsCompositeBlock'), '-o', 'cxf', '-d', dir])
+      as.equal(result.status, 0, result.stdout + result.stderr)
+      as.equal(fs.existsSync(path.join(dir, 'cxf', 'CdlCompliance', 'Baseline.jsonld')), true)
+      const cxf = JSON.parse(fs.readFileSync(path.join(dir, 'cxf', 'CdlCompliance', 'ExtendsCompositeBlock.jsonld'), 'utf8'))
+      const id = name => `ex:CdlCompliance.ExtendsCompositeBlock.${name}`
+      const node = name => cxf['@graph'].find(node => node['@id'] === id(name))
+      as.deepEqual(node('u')['S231:isConnectedTo'], { '@id': id('abs.u') })
+      as.deepEqual(node('gai')['S231:hasInstance'], { '@id': id('gai.y') })
+      as.deepEqual(node('gai.y')['S231:isConnectedTo'], { '@id': id('yGai') })
+    })
+
+    mo.it('writes the CXF of a block that connects an element inherited over two levels', function () {
+      const dir = makeTempDir()
+      const result = runApp(['-i', fixture('ExtendsDerivedBlock'), '-o', 'cxf', '-d', dir])
+      as.equal(result.status, 0, result.stdout + result.stderr)
+      const cxf = JSON.parse(fs.readFileSync(path.join(dir, 'cxf', 'CdlCompliance', 'ExtendsDerivedBlock.jsonld'), 'utf8'))
+      const id = name => `ex:CdlCompliance.ExtendsDerivedBlock.${name}`
+      const node = name => cxf['@graph'].find(node => node['@id'] === id(name))
+      as.deepEqual(node('gai.y')['S231:isConnectedTo'], { '@id': id('abs2.u') })
+    })
+
+    mo.it('checks the JSON as parsed, after the objects are extracted from it (issue 359)', function () {
+      const moFile = fixture('ExtendsCompositeBlock')
+      const ofClass = jsons => jsons.find(json => json.fullMoFilePath === moFile)
+      const jsons = pa.getJsons([moFile], { outputFormat: 'objects', directory: makeTempDir() })
+      as.deepStrictEqual(ofClass(jsons), ofClass(getJsons(moFile)))
+      as.deepEqual(cc.checkCdlCompliance([moFile], jsons), [])
     })
   })
 

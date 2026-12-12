@@ -308,6 +308,36 @@ mo.describe('util', function () {
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'C.mo')), null)
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'DoesNotExist.mo')), null)
     })
+    mo.it('testing getTopLevelClassFile()', function () {
+      writeFiles({
+        'Lib 1.2.3/package.mo': 'within ;\npackage Lib\nend Lib;\n',
+        'Lib 1.2.3/Sub/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
+        'Lib 1.2.3/Other/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
+        'Top.mo': 'block Top\nend Top;\n'
+      })
+      // The directory of the top-level class may be named after the class and its version
+      const topLevel = path.join(tmpDir, 'Lib 1.2.3', 'package.mo')
+      as.strictEqual(ut.getTopLevelClassFile(topLevel), topLevel)
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Sub', 'C.mo')), topLevel)
+      // A file without within clause contains a top-level class
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Top.mo')), path.join(tmpDir, 'Top.mo'))
+      // The within clause does not match the directories
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Other', 'C.mo')), null)
+    })
+    mo.it('testing getLibraryPath()', function () {
+      writeFiles({
+        'a/MyLib 1.0/package.mo': '',
+        'a/Lib/C.mo': '',
+        'a/Lib\t1.0/package.mo': '',
+        'a/Lib 2.1 Beta 1/package.mo': '',
+        'b/Lib 1.0.mo': ''
+      })
+      process.env.MODELICAPATH = [path.join(tmpDir, 'a'), path.join(tmpDir, 'b')].join(path.delimiter)
+      // Only a directory with package.mo or a .mo file, named after the library and its version after one space
+      as.deepStrictEqual(ut.createLookup().getLibraryPath('Lib'), { nameOnDisk: 'Lib 2.1 Beta 1', path: path.join(tmpDir, 'a') })
+      process.env.MODELICAPATH = path.join(tmpDir, 'b')
+      as.deepStrictEqual(ut.createLookup().getLibraryPath('Lib'), { nameOnDisk: 'Lib 1.0', path: path.join(tmpDir, 'b') })
+    })
     mo.it('testing that the library of a file given to createLookup() takes precedence over MODELICAPATH', function () {
       // Two copies of the library Lib: A (input file) and B (on MODELICAPATH)
       writeFiles({
@@ -451,6 +481,64 @@ mo.describe('util', function () {
       const actuatOutput = ut.joinWithinPath(moPath, within)
       const expectedOutput = [__dirname]
       as.deepEqual(actuatOutput, expectedOutput)
+    })
+  })
+
+  mo.describe('testing writeFile(), copyFolderSync() and readJsonIfCurrent()', function () {
+    let tmpDir
+    mo.beforeEach(() => { tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'util-')) })
+    mo.afterEach(() => fs.rmSync(tmpDir, { recursive: true, force: true }))
+
+    const writers = {
+      writeFile: (target) => ut.writeFile(target, 'new'),
+      copyFolderSync: (target) => {
+        const from = path.join(tmpDir, 'from')
+        fs.mkdirSync(from)
+        fs.writeFileSync(path.join(from, path.basename(target)), 'new')
+        ut.copyFolderSync(from, path.dirname(target))
+      }
+    }
+    Object.entries(writers).forEach(([name, write]) => {
+      mo.it(`testing that ${name}() replaces a file atomically`, function () {
+        const target = path.join(tmpDir, 'out', 'a.json')
+        fs.mkdirSync(path.dirname(target))
+        fs.writeFileSync(target, 'old')
+        // A reader that has opened the file before it is written again.
+        const fd = fs.openSync(target, 'r')
+        try {
+          write(target)
+          // The file is replaced and not modified in place: the reader still gets the complete previous content.
+          as.strictEqual(fs.readFileSync(fd, 'utf8'), 'old')
+        } finally {
+          fs.closeSync(fd)
+        }
+        as.strictEqual(fs.readFileSync(target, 'utf8'), 'new')
+        as.deepStrictEqual(fs.readdirSync(path.dirname(target)), ['a.json'], 'No temporary file must be left')
+      })
+    })
+
+    mo.it('testing that writeFile() accepts a directory that another process creates at the same time', function () {
+      const mkdirSync = fs.mkdirSync
+      // The directory is created by another process right before this process creates it.
+      fs.mkdirSync = (dir, options) => {
+        mkdirSync(dir, { recursive: true })
+        return mkdirSync(dir, options)
+      }
+      try {
+        ut.writeFile(path.join(tmpDir, 'a', 'b', 'c.json'), 'new')
+      } finally {
+        fs.mkdirSync = mkdirSync
+      }
+      as.strictEqual(fs.readFileSync(path.join(tmpDir, 'a', 'b', 'c.json'), 'utf8'), 'new')
+    })
+
+    mo.it('testing that readJsonIfCurrent() rejects another checksum and throws on invalid JSON', function () {
+      const file = path.join(tmpDir, 'a.json')
+      fs.writeFileSync(file, '{"checksum": "abc"}')
+      as.strictEqual(ut.readJsonIfCurrent(file, 'other', 'a.mo'), undefined)
+      // A file that is not valid is an error, and not a reason to parse the Modelica file again.
+      fs.writeFileSync(file, '{"checksum": "abc", ')
+      as.throws(() => ut.readJsonIfCurrent(file, 'abc', 'a.mo'), SyntaxError)
     })
   })
 })
