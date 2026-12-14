@@ -73,6 +73,7 @@ mo.describe('util', function () {
         'Parameter3.mo',
         'ParameterWithAttributes.mo',
         'ParameterWithDefaultName.mo',
+        'ParameterWithEnumeration.mo',
         'ParameterWithInfo.mo',
         'ParameterWithInvalidUnits.mo',
         'ParameterWithValidUnits.mo',
@@ -173,6 +174,84 @@ mo.describe('util', function () {
       as.deepEqual(actualOutput, expectedOutput)
     })
   })
+  mo.describe('testing resolveEnumerationType()', function () {
+    // A declaration writes its type as the source does, so the same enumeration
+    // reaches this function fully qualified, partially qualified or relative to
+    // an enclosing package. All three must resolve to the same qualified name.
+    const sourceFile = ut.getMoFiles('Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Controller.mo')[0]
+    const within = 'Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF'
+    const lookup = ut.createLookup()
+
+    mo.it('resolves a fully qualified enumeration', function () {
+      const actualOutput = lookup.resolveEnumerationType('Buildings.Controls.OBC.ASHRAE.G36.Types.VentilationStandard', within, sourceFile)
+      as.deepEqual(actualOutput, {
+        name: 'Buildings.Controls.OBC.ASHRAE.G36.Types.VentilationStandard',
+        within: 'Buildings.Controls.OBC.ASHRAE.G36.Types'
+      })
+    })
+    mo.it('resolves a partially qualified enumeration', function () {
+      const actualOutput = lookup.resolveEnumerationType('CDL.Types.SimpleController', within, sourceFile)
+      as.deepEqual(actualOutput, {
+        name: 'Buildings.Controls.OBC.CDL.Types.SimpleController',
+        within: 'Buildings.Controls.OBC.CDL.Types'
+      })
+    })
+    mo.it('resolves an enumeration named relative to the enclosing package', function () {
+      const actualOutput = lookup.resolveEnumerationType('Types.VentilationStandard', within, sourceFile)
+      as.deepEqual(actualOutput, {
+        name: 'Buildings.Controls.OBC.ASHRAE.G36.Types.VentilationStandard',
+        within: 'Buildings.Controls.OBC.ASHRAE.G36.Types'
+      })
+    })
+    mo.it('resolves an enumeration declared alongside others in one file', function () {
+      // Buildings/Templates/Components/Types.mo declares `package Types`
+      // containing several enumerations, so the file name is not the name of
+      // the enumeration.
+      const actualOutput = lookup.resolveEnumerationType('Buildings.Templates.Components.Types.Damper', within, sourceFile)
+      as.deepEqual(actualOutput, {
+        name: 'Buildings.Templates.Components.Types.Damper',
+        within: 'Buildings.Templates.Components.Types'
+      })
+    })
+    mo.it('resolves through the directories of the declaring file when MODELICAPATH does not find the library', function () {
+      // MODELICAPATH holds the library directory itself, not the directory that
+      // contains it, so the class is not found below a MODELICAPATH entry, but
+      // in the directories of the declaring file, which belongs to the library.
+      const marker = path.sep + 'Buildings' + path.sep
+      const buildingsDir = sourceFile.slice(0, sourceFile.indexOf(marker)) + path.sep + 'Buildings'
+      const previous = process.env.MODELICAPATH
+      process.env.MODELICAPATH = buildingsDir
+      try {
+        const actualOutput = ut.createLookup().resolveEnumerationType(
+          'Buildings.Controls.OBC.ASHRAE.G36.Types.VentilationStandard', within, sourceFile)
+        as.deepEqual(actualOutput, {
+          name: 'Buildings.Controls.OBC.ASHRAE.G36.Types.VentilationStandard',
+          within: 'Buildings.Controls.OBC.ASHRAE.G36.Types'
+        })
+      } finally {
+        if (previous === undefined) delete process.env.MODELICAPATH
+        else process.env.MODELICAPATH = previous
+      }
+    })
+    mo.it('returns null for a built-in type', function () {
+      as.equal(lookup.resolveEnumerationType('Boolean', within, sourceFile), null)
+    })
+    mo.it('returns null for an enumeration named only in documentation', function () {
+      // ModelicaReference/package.mo documents enumeration syntax inside an
+      // info string; a match there must not be mistaken for a declaration.
+      as.equal(lookup.resolveEnumerationType('ModelicaReference.E', within, sourceFile), null)
+    })
+    mo.it('returns null rather than a wrong name for a deeply nested declaration', function () {
+      // searchPath resolves this to the monolithic Modelica/Media/package.mo,
+      // where the enumeration sits two packages below the class the file
+      // declares, so the qualified name cannot be reconstructed from the file
+      // alone.
+      as.equal(lookup.resolveEnumerationType('Modelica.Media.Interfaces.Choices.ReferenceEnthalpy', within, sourceFile), null)
+    })
+    mo.it('returns null for a type that is not an enumeration', function () {
+      as.equal(lookup.resolveEnumerationType('Buildings.Controls.OBC.CDL.Reals.PID', within, sourceFile), null)
+    })
+  })
   mo.describe('testing readWithin(), getLibrary(), createLookup() and getRelativePath()', function () {
     let tmpDir
     // Write files in tmpDir, 'files' maps the paths relative to tmpDir to the file contents
@@ -229,6 +308,36 @@ mo.describe('util', function () {
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'Lib', 'Other', 'C.mo')), null)
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'C.mo')), null)
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'DoesNotExist.mo')), null)
+    })
+    mo.it('testing getTopLevelClassFile()', function () {
+      writeFiles({
+        'Lib 1.2.3/package.mo': 'within ;\npackage Lib\nend Lib;\n',
+        'Lib 1.2.3/Sub/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
+        'Lib 1.2.3/Other/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
+        'Top.mo': 'block Top\nend Top;\n'
+      })
+      // The directory of the top-level class may be named after the class and its version
+      const topLevel = path.join(tmpDir, 'Lib 1.2.3', 'package.mo')
+      as.strictEqual(ut.getTopLevelClassFile(topLevel), topLevel)
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Sub', 'C.mo')), topLevel)
+      // A file without within clause contains a top-level class
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Top.mo')), path.join(tmpDir, 'Top.mo'))
+      // The within clause does not match the directories
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Other', 'C.mo')), null)
+    })
+    mo.it('testing getLibraryPath()', function () {
+      writeFiles({
+        'a/MyLib 1.0/package.mo': '',
+        'a/Lib/C.mo': '',
+        'a/Lib\t1.0/package.mo': '',
+        'a/Lib 2.1 Beta 1/package.mo': '',
+        'b/Lib 1.0.mo': ''
+      })
+      process.env.MODELICAPATH = [path.join(tmpDir, 'a'), path.join(tmpDir, 'b')].join(path.delimiter)
+      // Only a directory with package.mo or a .mo file, named after the library and its version after one space
+      as.deepStrictEqual(ut.createLookup().getLibraryPath('Lib'), { nameOnDisk: 'Lib 2.1 Beta 1', path: path.join(tmpDir, 'a') })
+      process.env.MODELICAPATH = path.join(tmpDir, 'b')
+      as.deepStrictEqual(ut.createLookup().getLibraryPath('Lib'), { nameOnDisk: 'Lib 1.0', path: path.join(tmpDir, 'b') })
     })
     mo.it('testing that the library of a file given to createLookup() takes precedence over MODELICAPATH', function () {
       // Two copies of the library Lib: A (input file) and B (on MODELICAPATH)
@@ -373,6 +482,64 @@ mo.describe('util', function () {
       const actuatOutput = ut.joinWithinPath(moPath, within)
       const expectedOutput = [__dirname]
       as.deepEqual(actuatOutput, expectedOutput)
+    })
+  })
+
+  mo.describe('testing writeFile(), copyFolderSync() and readJsonIfCurrent()', function () {
+    let tmpDir
+    mo.beforeEach(() => { tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'util-')) })
+    mo.afterEach(() => fs.rmSync(tmpDir, { recursive: true, force: true }))
+
+    const writers = {
+      writeFile: (target) => ut.writeFile(target, 'new'),
+      copyFolderSync: (target) => {
+        const from = path.join(tmpDir, 'from')
+        fs.mkdirSync(from)
+        fs.writeFileSync(path.join(from, path.basename(target)), 'new')
+        ut.copyFolderSync(from, path.dirname(target))
+      }
+    }
+    Object.entries(writers).forEach(([name, write]) => {
+      mo.it(`testing that ${name}() replaces a file atomically`, function () {
+        const target = path.join(tmpDir, 'out', 'a.json')
+        fs.mkdirSync(path.dirname(target))
+        fs.writeFileSync(target, 'old')
+        // A reader that has opened the file before it is written again.
+        const fd = fs.openSync(target, 'r')
+        try {
+          write(target)
+          // The file is replaced and not modified in place: the reader still gets the complete previous content.
+          as.strictEqual(fs.readFileSync(fd, 'utf8'), 'old')
+        } finally {
+          fs.closeSync(fd)
+        }
+        as.strictEqual(fs.readFileSync(target, 'utf8'), 'new')
+        as.deepStrictEqual(fs.readdirSync(path.dirname(target)), ['a.json'], 'No temporary file must be left')
+      })
+    })
+
+    mo.it('testing that writeFile() accepts a directory that another process creates at the same time', function () {
+      const mkdirSync = fs.mkdirSync
+      // The directory is created by another process right before this process creates it.
+      fs.mkdirSync = (dir, options) => {
+        mkdirSync(dir, { recursive: true })
+        return mkdirSync(dir, options)
+      }
+      try {
+        ut.writeFile(path.join(tmpDir, 'a', 'b', 'c.json'), 'new')
+      } finally {
+        fs.mkdirSync = mkdirSync
+      }
+      as.strictEqual(fs.readFileSync(path.join(tmpDir, 'a', 'b', 'c.json'), 'utf8'), 'new')
+    })
+
+    mo.it('testing that readJsonIfCurrent() rejects another checksum and throws on invalid JSON', function () {
+      const file = path.join(tmpDir, 'a.json')
+      fs.writeFileSync(file, '{"checksum": "abc"}')
+      as.strictEqual(ut.readJsonIfCurrent(file, 'other', 'a.mo'), undefined)
+      // A file that is not valid is an error, and not a reason to parse the Modelica file again.
+      fs.writeFileSync(file, '{"checksum": "abc", ')
+      as.throws(() => ut.readJsonIfCurrent(file, 'abc', 'a.mo'), SyntaxError)
     })
   })
 })

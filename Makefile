@@ -7,7 +7,7 @@ export
 .PHONY: install-node-packages install test run generate-reference-output clean-node-packages clean-installation
 
 install:
-	npm install --save
+	npm ci
 
 test:
 	npm test
