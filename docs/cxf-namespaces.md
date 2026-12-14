@@ -21,11 +21,8 @@ Properties that capture CDL semantics missing from `S231:` and are candidates fo
 
 | Property | Range / Datatype | Used On | Meaning |
 |---|---|---|---|
-| `S231_SSPC:description` | `xsd:string` | `S231:Block` | Class-level description string when absent from `S231:description` |
-| `S231_SSPC:isFinal` | `xsd:boolean` | `S231:Parameter`, `S231:Constant` | `final` prefix on a top-level parameter or constant declaration |
 | `S231_SSPC:finalAttribute` | `xsd:string` | `S231:Parameter`, `S231:Constant`, `S231:Connector`, sub-instance nodes | Name of a modified attribute carrying `final` (e.g., `unit`, `min`) |
-| `S231_SSPC:isOfDataType` | `xsd:string` | `S231:Parameter`, `S231:Constant` | Qualified Modelica type name for non-builtin types (e.g., valueless enumeration parameters) |
-| `S231_SSPC:extensionBlock` | `xsd:boolean` | `S231:Block` | Value of `__cdl(extensionBlock=...)` on a class |
+| `S231_SSPC:isOfDataType` | `xsd:string` | `S231:Parameter`, `S231:Constant` | Qualified Modelica SI type name (`Modelica.SIunits.*` / `Modelica.Units.SI.*`) preserved alongside `S231:isOfDataType S231:Real` and QUDT unit/quantity (CDL enumerations use standard `S231:isOfDataType` directly) |
 | `S231_SSPC:valueInReference` | `xsd:boolean` | `S231:Block`, `S231:Parameter`, `S231:Constant`, `S231:Connector` | Value of `__cdl(ValueInReference=...)` |
 | `S231_SSPC:instanceInReference` | `xsd:boolean` | `S231:Block`, `S231:Parameter`, `S231:Connector` | Value of `__cdl(InstanceInReference=...)` |
 
@@ -39,14 +36,11 @@ Properties that preserve Modelica/CDL syntax, annotations, and graphics needed f
 |---|---|---|---|
 | `LBL:annotation` | `xsd:string` | `S231:Block`, `S231:Connector`, `S231:Parameter`, `S231:Constant`, sub-block instances | Serialized Modelica `annotation (...)` clause (`Placement`, `Icon`, `Diagram`, `Dialog`, `Documentation`, `Evaluate`, `defaultComponentName`, `uses`, `__cdl(...)`, `__Buildings(...)`) |
 | `LBL:connectionDetail` | `xsd:string` | `S231:Block` | JSON-serialized `{ from, to, description, annotation }` for `connect(...)` descriptions and `Line(...)` annotations |
-| `LBL:constrainedDescription` | `xsd:string` | Replaceable component nodes | Description string following `replaceable ... constrainedby ...` |
-| `LBL:constrainedAnnotation` | `xsd:string` | Replaceable component nodes | Serialized `annotation (...)` following `replaceable ... constrainedby ...` |
-| `LBL:siType` | `xsd:string` | `S231:Parameter`, `S231:Constant`, `S231:Connector` | Original `Modelica.SIunits.*` or `Modelica.Units.SI.*` type specifier |
-| `LBL:quantity` | `xsd:string` | `S231:Parameter`, `S231:Constant`, `S231:Connector` | Exact Modelica `quantity="..."` string preserved alongside `qudt:hasQuantityKind` |
-| `LBL:rawValue` | `xsd:string` | `S231:Parameter`, `S231:Constant`, sub-instance modification nodes | Original quoted Modelica string literal before CXF quote stripping |
 
 ---
 
-## `qudt:isDeltaQuantity`
+## QUDT Quantities & `qudt:isDeltaQuantity`
+
+Modelica/CDL `quantity="..."` attributes are translated to standardized QUDT `qudt:hasQuantityKind` IRIs (with unmapped custom strings falling back to `S231:quantity`). Because quantities are canonicalized through QUDT, round-tripping back to CDL may replace non-canonical alias spellings (for example, `"AbsolutePressure"` → `"Pressure"`, `"Duration"` → `"Time"`) with the standardized QUDT quantity name.
 
 When a variable or connector has `quantity="PressureDifference"`, `lib/qudt.js` and `lib/cxfExtractor.js` emit `qudt:isDeltaQuantity true` alongside `qudt:hasQuantityKind q:Pressure`. This preserves the distinction between `PressureDifference` and `AbsolutePressure`, which is required by CDL §7.7.4 (removed `RealInput` defaults: `0 Pa` vs. `101325 Pa`) and §7.17.1.

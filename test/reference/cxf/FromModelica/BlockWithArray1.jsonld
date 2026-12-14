@@ -1,13 +1,13 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#"
+    "ex": "http://example.org#"
   },
   "@graph": [
     {
       "@id": "ex:FromModelica.BlockWithArray1",
       "@type": "S231:Block",
+      "S231:description": "A block with integer arrays",
       "S231:hasParameter": [
         {
           "@id": "ex:FromModelica.BlockWithArray1.a"
@@ -34,8 +34,7 @@
           "@id": "ex:FromModelica.BlockWithArray1.k5"
         }
       ],
-      "S231:label": "BlockWithArray1",
-      "S231_SSPC:description": "A block with integer arrays"
+      "S231:label": "BlockWithArray1"
     },
     {
       "@id": "ex:FromModelica.BlockWithArray1.a",

@@ -2,7 +2,6 @@
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
     "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
   },
   "@graph": [
@@ -17,6 +16,7 @@
           "@id": "ex:FromModelica.CustomPWithLimiterExtensionBlock.minValue"
         }
       ],
+      "S231:description": "Custom implementation of a P controller with variable output limiter",
       "S231:documentation": "info=<html>\n<p>\nBlock that outputs <code>y = min(yMax, k*e)</code>,\nwhere\n<code>yMax</code> and <code>e</code> are real-valued input signals and\n<code>k</code> is a parameter.\n</p>\n</html>",
       "S231:hasInput": [
         {
@@ -33,7 +33,6 @@
         "@id": "ex:FromModelica.CustomPWithLimiterExtensionBlock.k"
       },
       "S231:label": "CustomPWithLimiterExtensionBlock",
-      "S231_SSPC:description": "Custom implementation of a P controller with variable output limiter",
       "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs <code>y = min(yMax, k*e)</code>,\nwhere\n<code>yMax</code> and <code>e</code> are real-valued input signals and\n<code>k</code> is a parameter.\n</p>\n</html>\"))",
       "LBL:connectionDetail": [
         "{\"from\":\"e\",\"to\":\"gain.u\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-92,-40},{-62,-40}}))\"}",

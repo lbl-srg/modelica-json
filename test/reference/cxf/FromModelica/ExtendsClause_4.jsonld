@@ -1,6 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "unit": "http://qudt.org/vocab/unit/",
+    "q": "http://qudt.org/vocab/quantitykind/",
     "ex": "http://example.org#",
     "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
@@ -12,12 +15,12 @@
       "S231:containsBlock": {
         "@id": "ex:FromModelica.ExtendsClause_4.gain"
       },
+      "S231:description": "model with extends clause",
       "S231:extends": "Buildings.Controls.OBC.CDL.Reals.PID(k=2, Ti=2)",
       "S231:hasParameter": {
         "@id": "ex:FromModelica.ExtendsClause_4.length"
       },
-      "S231:label": "ExtendsClause_4",
-      "S231_SSPC:description": "model with extends clause"
+      "S231:label": "ExtendsClause_4"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_4.gain",
@@ -41,8 +44,17 @@
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Length of the pipe",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
       "S231:label": "length",
-      "LBL:siType": "Modelica.SIunits.Length"
+      "qudt:hasQuantityKind": {
+        "@id": "q:Length"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:M"
+      },
+      "S231_SSPC:isOfDataType": "Modelica.SIunits.Length"
     }
   ]
 }

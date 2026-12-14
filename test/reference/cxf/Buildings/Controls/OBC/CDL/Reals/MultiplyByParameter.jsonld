@@ -1,26 +1,29 @@
 {
   "@context": {
-    "S231": "http://data.ashrae.org/S231#"
+    "S231": "http://data.ashrae.org/S231#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
       "@type": "S231:ElementaryBlock",
-      "S231:documentation": "info=<html>\n<p>\nBlock that outputs <code>y = k * u</code>,\nwhere\n<code>k</code> is a parameter and\n<code>u</code> is an input.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nJanuary 27, 2022, by Jianjun Hu:<br/>\nRenamed the block name from Gain to MultiplyByParameter.<br/>\nThis is for <a href=\\https://github.com/lbl-srg/modelica-buildings/issues/2865\\>Buildings, issue 2865</a>.\n</li>\n<li>\nMarch 2, 2020, by Michael Wetter:<br/>\nChanged icon to display dynamically the output value.\n</li>\n<li>\nJanuary 3, 2017, by Michael Wetter:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>",
+      "S231:description": "Output the product of a gain value with the input signal",
+      "S231:documentation": "info=<html>\n<p>\nBlock that outputs <code>y = k * u</code>,\nwhere\n<code>k</code> is a parameter and\n<code>u</code> is an input.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nJanuary 27, 2022, by Jianjun Hu:<br/>\nRenamed the block name from Gain to MultiplyByParameter.<br/>\nThis is for <a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2865\\\">Buildings, issue 2865</a>.\n</li>\n<li>\nMarch 2, 2020, by Michael Wetter:<br/>\nChanged icon to display dynamically the output value.\n</li>\n<li>\nJanuary 3, 2017, by Michael Wetter:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>",
       "S231:hasInput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.u"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.u"
       },
       "S231:hasOutput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.y"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.y"
       },
       "S231:hasParameter": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.k"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.k"
       },
       "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),graphics={Polygon(points={{-100,-100},{-100,100},{100,0},{-100,-100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"k=%k\",textColor={0,0,0},extent={{-150,-140},{150,-100}}),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,144},{150,104}}),Text(textString=DynamicSelect(\"\",String(y,leftJustified=false,significantDigits=3)),textColor={0,0,0},extent={{226,60},{106,10}})}",
-      "S231:label": "MultiplyByParameter"
+      "S231:label": "MultiplyByParameter",
+      "LBL:annotation": "(defaultComponentName=\"gai\", Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs <code>y = k * u</code>,\nwhere\n<code>k</code> is a parameter and\n<code>u</code> is an input.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nJanuary 27, 2022, by Jianjun Hu:<br/>\nRenamed the block name from Gain to MultiplyByParameter.<br/>\nThis is for <a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2865\\\">Buildings, issue 2865</a>.\n</li>\n<li>\nMarch 2, 2020, by Michael Wetter:<br/>\nChanged icon to display dynamically the output value.\n</li>\n<li>\nJanuary 3, 2017, by Michael Wetter:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>\"), Icon(\n\tcoordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),\n\tgraphics={Polygon(points={{-100,-100},{-100,100},{100,0},{-100,-100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"k=%k\",textColor={0,0,0},extent={{-150,-140},{150,-100}}),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,144},{150,104}}),Text(textString=DynamicSelect(\"\",String(y,leftJustified=false,significantDigits=3)),textColor={0,0,0},extent={{226,60},{106,10}})}))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.k",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.k",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Factor to be multiplied with input signal",
@@ -30,20 +33,22 @@
       "S231:label": "k"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.u",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.u",
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input to be multiplied with gain",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}))",
-      "S231:label": "u"
+      "S231:label": "u",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}})))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.y",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter.y",
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Product of the parameter times the input",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}))",
-      "S231:label": "y"
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}})))"
     }
   ]
 }

@@ -2,21 +2,20 @@
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
     "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
   },
   "@graph": [
     {
       "@id": "ex:FromModelica.BlockInputOutput",
       "@type": "S231:Block",
+      "S231:description": "A block with an input and an output signal",
       "S231:hasInput": {
         "@id": "ex:FromModelica.BlockInputOutput.u"
       },
       "S231:hasOutput": {
         "@id": "ex:FromModelica.BlockInputOutput.y"
       },
-      "S231:label": "BlockInputOutput",
-      "S231_SSPC:description": "A block with an input and an output signal"
+      "S231:label": "BlockInputOutput"
     },
     {
       "@id": "ex:FromModelica.BlockInputOutput.u",

@@ -2,7 +2,6 @@
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
     "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
   },
   "@graph": [
@@ -10,6 +9,7 @@
       "@id": "ex:FromModelica.SubController",
       "@type": "S231:Block",
       "S231:controlledDevice": "Sub Device",
+      "S231:description": "Subsequence",
       "S231:diagram": "coordinateSystem(preserveAspectRatio=false)",
       "S231:generatePointlist": true,
       "S231:hasInput": {
@@ -20,7 +20,6 @@
       },
       "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}",
       "S231:label": "SubController",
-      "S231_SSPC:description": "Subsequence",
       "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true,\n\tcontrolledDevice=\"Sub Device\"), defaultComponentName=\"subCon\", Icon(\n\tcoordinateSystem(preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))"
     },
     {

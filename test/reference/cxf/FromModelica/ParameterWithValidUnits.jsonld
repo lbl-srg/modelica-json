@@ -5,13 +5,13 @@
     "unit": "http://qudt.org/vocab/unit/",
     "q": "http://qudt.org/vocab/quantitykind/",
     "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
   },
   "@graph": [
     {
       "@id": "ex:FromModelica.ParameterWithValidUnits",
       "@type": "S231:Block",
+      "S231:description": "Block with valid CDL and QUDT units and quantity kinds",
       "S231:documentation": "info=<html>\n<p>\nThis is the info section.\n</p>\n</html>",
       "S231:hasParameter": [
         {
@@ -31,7 +31,6 @@
         }
       ],
       "S231:label": "ParameterWithValidUnits",
-      "S231_SSPC:description": "Block with valid CDL and QUDT units and quantity kinds",
       "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nThis is the info section.\n</p>\n</html>\"))"
     },
     {
@@ -49,8 +48,7 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:J-PER-KiloGM-K"
-      },
-      "LBL:quantity": "SpecificHeatCapacity"
+      }
     },
     {
       "@id": "ex:FromModelica.ParameterWithValidUnits.kCooCoi",
@@ -67,8 +65,7 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:PER-K"
-      },
-      "LBL:quantity": "LinearTemperatureCoefficient"
+      }
     },
     {
       "@id": "ex:FromModelica.ParameterWithValidUnits.slewRate",
@@ -85,8 +82,7 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:PER-SEC"
-      },
-      "LBL:quantity": "TemperatureSlope"
+      }
     },
     {
       "@id": "ex:FromModelica.ParameterWithValidUnits.TSet",
@@ -104,8 +100,7 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      },
-      "LBL:quantity": "ThermodynamicTemperature"
+      }
     },
     {
       "@id": "ex:FromModelica.ParameterWithValidUnits.VFlow",
@@ -123,8 +118,7 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:M3-PER-SEC"
-      },
-      "LBL:quantity": "VolumeFlowRate"
+      }
     }
   ]
 }

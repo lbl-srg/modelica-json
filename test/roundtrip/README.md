@@ -73,6 +73,7 @@ what a controller computes:
 | `cdlEntries` | the `__cdl` entries that have no CXF property (`RECORDED_CDL_ENTRIES` lists those that do) | `__cdl(connection(hardwired=true), trend(...))` in MyController |
 | `connectionComments` | the description and annotation of a `connect` clause, such as its `Line`: CXF records only the two connectors (`S231:isConnectedTo`) | `connect(add2.y, y) annotation (Line(points={{12,0},{120,0}}, ...))` in MyController |
 | `propagatedPointlists` | whether `S231:generatePointlist` of an instance is its own or comes from `propagate()` of the class, and the other entries of `propagate()`. The flags of an instance are compared as a set. | `propagate(instance="subCon1", generatePointlist=false)` next to subCon1's own `true` in MyControllerWithExportAnnotation1 |
+| `arrayConnections` | whether a connection of several array elements is one `connect` clause or one per element: the export of `lbl-srg/modelica-json#357` records one `S231:isConnectedTo` per pair of elements. Both sources are expanded with `lib/connectReference.js`, the module the export uses. | `connect(con[1, :].y, y)` in `#357`'s IndexedArrayConnections |
 
 A rule ignores exactly one kind of loss, wherever it occurs. Exempting whole
 fixtures in the ledger would also hide any other difference in them. To see

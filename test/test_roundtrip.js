@@ -160,6 +160,20 @@ mo.describe('lib/cdlEquivalence.js', function () {
     })
   })
 
+  // Connections of array elements, as in IndexedArrayConnections.mo of
+  // lbl-srg/modelica-json#357, which the export writes one per element.
+  const arrays = block(
+    '  parameter Integer n = 2;\n' +
+    '  Buildings.Controls.OBC.CDL.Reals.Sources.Constant con[2, 3](each k=1);\n' +
+    '  Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter gai[n](each k=2);\n' +
+    '  Buildings.Controls.OBC.CDL.Interfaces.RealInput u[n];\n' +
+    '  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y[3];\n' +
+    '  Buildings.Controls.OBC.CDL.Interfaces.RealOutput yGai[n];\n' +
+    'equation\n' +
+    '  connect(con[1, :].y, y);\n' +
+    '  connect(u, gai.u);\n' +
+    '  connect(gai.y, yGai);')
+
   mo.describe('ignores what CXF does not record, unless the profile says otherwise', function () {
     const noLosses = { ...eq.PROFILES.graphics, cxfLosses: [] }
     const cases = {
@@ -207,6 +221,11 @@ mo.describe('lib/cdlEquivalence.js', function () {
       connectionComments: [
         read('FromModelica/MyController.mo'),
         (t) => mutate(t, /connect\(add2\.y, y\)\s*annotation \(Line\(points=\{\{12,0\},\{120,0\}\}, color=\{0,0,127\}\)\)/, 'connect(add2.y, y)'),
+        /equations/],
+      arrayConnections: [
+        arrays,
+        (t) => mutate(t, /connect\(con\[1, :\]\.y, y\);/,
+          'connect(con[1,1].y, y[1]);\n  connect(con[1,2].y, y[2]);\n  connect(con[1,3].y, y[3]);'),
         /equations/]
     }
     as.deepStrictEqual(Object.keys(cases).sort(), Object.keys(eq.CXF_LOSSES).sort(), 'every CXF loss has a test')
@@ -217,6 +236,20 @@ mo.describe('lib/cdlEquivalence.js', function () {
         assertDifferent(text, change(text), pattern, noLosses)
       })
     }
+    mo.it('arrayConnections expands the connections as the export does', function () {
+      const elements = (t) => mutate(t, /connect\(con\[1, :\]\.y, y\);/,
+        'connect(con[1,1].y, y[1]);\n  connect(con[1,2].y, y[2]);\n  connect(con[1,3].y, y[3]);')
+      // Elements paired differently are a different class.
+      assertDifferent(arrays, mutate(elements(arrays), /con\[1,2\]\.y, y\[2\]/, 'con[1,2].y, y[3]'), /equations/, eq.PROFILES.behavior)
+      assertDifferent(arrays, mutate(elements(arrays), /\n {2}connect\(con\[1,3\]\.y, y\[3\]\);/, ''), /equations/, eq.PROFILES.behavior)
+      // The size n is a parameter that is not final, so the export keeps
+      // connect(u, gai.u) as written, and so does the comparison.
+      const uElements = mutate(arrays, /connect\(u, gai\.u\);/, 'connect(u[1], gai[1].u);\n  connect(u[2], gai[2].u);')
+      assertDifferent(arrays, uElements, /equations/, eq.PROFILES.behavior)
+      // With n final, the export writes one connection per element.
+      const final = (t) => mutate(t, /parameter Integer n = 2;/, 'final parameter Integer n = 2;')
+      assertEquivalent(final(arrays), final(uElements), eq.PROFILES.behavior)
+    })
     mo.it('only the losses that exist', function () {
       as.throws(() => eq.compareModelica(block(''), block(''), { cxfLosses: ['siType'] }), /Unknown CXF loss siType/)
     })
@@ -350,6 +383,90 @@ mo.describe('lib/cxfToModelica.js', function () {
     }
     assertEquivalent(original, translator.cxfToModelica(enumCxf, { library }), eq.PROFILES.fidelity)
     as.ok(translator.cxfToModelica(enumCxf).includes('parameter Real venStd'), 'without the library, the type is unknown')
+  })
+
+  // A connection of one element of an array, as exported by
+  // lbl-srg/modelica-json#357, refers to the element by a full IRI with
+  // percent escapes, as JSON-LD serializers do not compact it.
+  mo.it('reads the ids of array elements that are full IRIs with percent escapes', function () {
+    const mul = 'Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter'
+    const original = 'within P;\nblock B\n  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y[2];\n' +
+      `  ${mul} mul[2](k={2, 3});\nequation\n  connect(mul[1].y, y[1]);\nend B;\n`
+    const ex = 'http://example.org#'
+    const arrayCxf = {
+      '@context': { S231: 'http://data.ashrae.org/S231#', ex },
+      '@graph': [
+        { '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:hasOutput': { '@id': 'ex:P.B.y' }, 'S231:containsBlock': { '@id': 'ex:P.B.mul' } },
+        {
+          '@id': 'ex:P.B.y',
+          '@type': 'S231:RealOutput',
+          'S231:label': 'y[2]',
+          'S231:isArray': true,
+          'S231:numberDimensions': 1,
+          'S231:sizeOfDimensions': '(2)',
+          'S231:hasInstance': { '@id': `${ex}P.B.y%5B1%5D` }
+        },
+        { '@id': `${ex}P.B.y%5B1%5D`, '@type': 'S231:RealOutput', 'S231:label': 'y[1]' },
+        {
+          '@id': 'ex:P.B.mul',
+          '@type': `ex:${mul}`,
+          'S231:label': 'mul[2]',
+          'S231:isArray': true,
+          'S231:numberDimensions': 1,
+          'S231:sizeOfDimensions': '(2)',
+          'S231:hasInstance': [{ '@id': 'ex:P.B.mul.k' }, { '@id': `${ex}P.B.mul%5B1%5D` }]
+        },
+        { '@id': 'ex:P.B.mul.k', 'S231:value': '{2,3}' },
+        { '@id': `${ex}P.B.mul%5B1%5D`, '@type': `ex:${mul}`, 'S231:label': 'mul[1]', 'S231:hasInstance': { '@id': `${ex}P.B.mul%5B1%5D.y` } },
+        { '@id': `${ex}P.B.mul%5B1%5D.y`, '@type': 'S231:RealOutput', 'S231:isConnectedTo': { '@id': `${ex}P.B.y%5B1%5D` } }
+      ]
+    }
+    assertEquivalent(original, translator.cxfToModelica(arrayCxf), eq.PROFILES.fidelity)
+  })
+
+  // CXF doesn't record `each`, which a scalar modification of an array of
+  // components needs.
+  mo.it('writes each in a scalar modification of an array of components', function () {
+    const mul = 'Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter'
+    const original = 'within P;\nblock B\n  parameter Real k = 2;\n  parameter Real ks[2] = {2, 3};\n' +
+      `  ${mul} gai[2](each k=k);\n  ${mul} gaiLit[2](each final k=1.5);\n  ${mul} gaiVec[2](k={2, 3});\n  ${mul} gaiArr[2](k=ks);\nend B;\n`
+    const component = (name, value, isFinal) => [
+      {
+        '@id': `ex:P.B.${name}`,
+        '@type': `ex:${mul}`,
+        'S231:label': `${name}[2]`,
+        'S231:isArray': true,
+        'S231:numberDimensions': 1,
+        'S231:sizeOfDimensions': '(2)',
+        'S231:hasInstance': { '@id': `ex:P.B.${name}.k` }
+      },
+      { '@id': `ex:P.B.${name}.k`, 'S231:value': value, ...(isFinal ? { 'S231:isFinal': true } : {}) }
+    ]
+    const eachCxf = {
+      '@graph': [
+        {
+          '@id': 'ex:P.B',
+          '@type': 'S231:Block',
+          'S231:label': 'B',
+          'S231:hasParameter': [{ '@id': 'ex:P.B.k' }, { '@id': 'ex:P.B.ks' }],
+          'S231:containsBlock': ['gai', 'gaiLit', 'gaiVec', 'gaiArr'].map((name) => ({ '@id': `ex:P.B.${name}` }))
+        },
+        { '@id': 'ex:P.B.k', '@type': 'S231:Parameter', 'S231:label': 'k', 'S231:isOfDataType': { '@id': 'S231:Real' }, 'S231:value': 2 },
+        {
+          '@id': 'ex:P.B.ks',
+          '@type': 'S231:Parameter',
+          'S231:label': 'ks[2]',
+          'S231:isArray': true,
+          'S231:isOfDataType': { '@id': 'S231:Real' },
+          'S231:value': '{2, 3}'
+        },
+        ...component('gai', 'k'),
+        ...component('gaiLit', 1.5, true),
+        ...component('gaiVec', '{2, 3}'),
+        ...component('gaiArr', 'ks')
+      ]
+    }
+    assertEquivalent(original, translator.cxfToModelica(eachCxf), eq.PROFILES.fidelity)
   })
 
   mo.describe('S231 schema validation', function () {

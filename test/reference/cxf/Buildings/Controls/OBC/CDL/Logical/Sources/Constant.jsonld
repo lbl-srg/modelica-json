@@ -1,23 +1,26 @@
 {
   "@context": {
-    "S231": "http://data.ashrae.org/S231#"
+    "S231": "http://data.ashrae.org/S231#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
       "@type": "S231:ElementaryBlock",
-      "S231:documentation": "info=<html>\n<p>\nBlock that outputs a constant signal <code>y = k</code>,\nwhere <code>k</code> is a Boolean-valued parameter.\n</p>\n\n<p align=\\center\\>\n<img src=\\modelica://Buildings/Resources/Images/Controls/OBC/CDL/Logical/Constant.png\\\n     alt=\\Constant.png\\ />\n</p>\n</html>",
+      "S231:description": "Output constant signal of type Boolean",
+      "S231:documentation": "info=<html>\n<p>\nBlock that outputs a constant signal <code>y = k</code>,\nwhere <code>k</code> is a Boolean-valued parameter.\n</p>\n\n<p align=\\\"center\\\">\n<img src=\\\"modelica://Buildings/Resources/Images/Controls/OBC/CDL/Logical/Constant.png\\\"\n     alt=\\\"Constant.png\\\" />\n</p>\n</html>",
       "S231:hasOutput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.Sources.Constant.y"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Logical.Sources.Constant.y"
       },
       "S231:hasParameter": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.Sources.Constant.k"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Logical.Sources.Constant.k"
       },
       "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),graphics={Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,fillColor={210,210,210},fillPattern=FillPattern.Solid),Ellipse(extent={{71,7},{85,-7}},lineColor={235,235,235},fillColor={235,235,235},fillPattern=FillPattern.Solid),Line(color={255,0,255},points={{-90,-70},{72,-70}}),Polygon(points={{90,-70},{68,-62},{68,-78},{90,-70}},lineColor={255,0,255},fillColor={255,0,255},fillPattern=FillPattern.Solid),Polygon(points={{-80,88},{-88,66},{-72,66},{-80,88}},lineColor={255,0,255},fillColor={255,0,255},fillPattern=FillPattern.Solid),Line(color={255,0,255},points={{-80,66},{-80,-82}}),Line(points={{-80,0},{64,0}}),Text(textString=\"%k\",textColor={0,0,0},extent={{-150,-140},{150,-110}})}",
-      "S231:label": "Constant"
+      "S231:label": "Constant",
+      "LBL:annotation": "(defaultComponentName=\"con\", Icon(\n\tcoordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),\n\tgraphics={Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,fillColor={210,210,210},fillPattern=FillPattern.Solid),Ellipse(extent={{71,7},{85,-7}},lineColor={235,235,235},fillColor={235,235,235},fillPattern=FillPattern.Solid),Line(color={255,0,255},points={{-90,-70},{72,-70}}),Polygon(points={{90,-70},{68,-62},{68,-78},{90,-70}},lineColor={255,0,255},fillColor={255,0,255},fillPattern=FillPattern.Solid),Polygon(points={{-80,88},{-88,66},{-72,66},{-80,88}},lineColor={255,0,255},fillColor={255,0,255},fillPattern=FillPattern.Solid),Line(color={255,0,255},points={{-80,66},{-80,-82}}),Line(points={{-80,0},{64,0}}),Text(textString=\"%k\",textColor={0,0,0},extent={{-150,-140},{150,-110}})}), Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs a constant signal <code>y = k</code>,\nwhere <code>k</code> is a Boolean-valued parameter.\n</p>\n\n<p align=\\\"center\\\">\n<img src=\\\"modelica://Buildings/Resources/Images/Controls/OBC/CDL/Logical/Constant.png\\\"\n     alt=\\\"Constant.png\\\" />\n</p>\n</html>\"))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.Sources.Constant.k",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Logical.Sources.Constant.k",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Constant output value",
@@ -27,12 +30,13 @@
       "S231:label": "k"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.Sources.Constant.y",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Logical.Sources.Constant.y",
       "@type": "S231:BooleanOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output with constant value",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}))",
-      "S231:label": "y"
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}})))"
     }
   ]
 }

@@ -2,7 +2,6 @@
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
     "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
   },
   "@graph": [
@@ -20,6 +19,7 @@
           "@id": "ex:FromModelica.MyControllerWithExportAnnotation1.subCon2"
         }
       ],
+      "S231:description": "My controller with export annotation in 1 CDL block",
       "S231:diagram": "coordinateSystem(preserveAspectRatio=false)",
       "S231:hasInput": [
         {
@@ -34,7 +34,6 @@
       },
       "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}",
       "S231:label": "MyControllerWithExportAnnotation1",
-      "S231_SSPC:description": "My controller with export annotation in 1 CDL block",
       "LBL:annotation": "(__cdl(\n\tpropagate(\n\tinstance=\"subCon2\",\n\tgeneratePointlist=true,\n\tcontrolledDevice=\"My Device\"),\n\tpropagate(\n\tinstance=\"subCon1\",\n\tgeneratePointlist=false,\n\tcontrolledDevice=\"My Device2\")), defaultComponentName=\"myCon\", Icon(\n\tcoordinateSystem(preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))",
       "LBL:connectionDetail": [
         "{\"from\":\"add2.y\",\"to\":\"y\",\"annotation\":\"(Line(color={0,0,127},points={{12,0},{120,0}}))\"}",

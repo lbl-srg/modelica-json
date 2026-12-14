@@ -1,26 +1,29 @@
 {
   "@context": {
-    "S231": "http://data.ashrae.org/S231#"
+    "S231": "http://data.ashrae.org/S231#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.MultiAnd",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Logical.MultiAnd",
       "@type": "S231:ElementaryBlock",
-      "S231:documentation": "info=<html>\n<p>\nBlock that outputs <code>y = true</code> if and only if\nall elements of the input vector <code>u</code> are <code>true</code>.\nIf no connection to the input connector <code>u</code> is present,\nthe output is <code>y=false</code>.\n</p>\n<p>\nSee\n<a href=\\modelica://Buildings.Controls.OBC.CDL.Logical.Validation.MultiAnd\\>\nBuildings.Controls.OBC.CDL.Logical.Validation.MultiAnd</a>\nfor an example.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nJuly 26, 2021, by Jianjun Hu:<br/>\nRenamed parameter <code>nu</code> to <code>nin</code>. This is for\n<a href=\\https://github.com/lbl-srg/modelica-buildings/issues/2580\\>Buildings, issue 2580</a>.\n</li>\n<li>\nJune 28, 2017, by Jianjun Hu:<br/>\nFirst implementation. This is for\n<a href=\\https://github.com/lbl-srg/modelica-buildings/issues/825\\>Buildings, issue 825</a>.\n</li>\n</ul>\n</html>",
+      "S231:description": "Logical MultiAnd, y = u[1] and u[2] and u[3] and ...",
+      "S231:documentation": "info=<html>\n<p>\nBlock that outputs <code>y = true</code> if and only if\nall elements of the input vector <code>u</code> are <code>true</code>.\nIf no connection to the input connector <code>u</code> is present,\nthe output is <code>y=false</code>.\n</p>\n<p>\nSee\n<a href=\\\"modelica://Buildings.Controls.OBC.CDL.Logical.Validation.MultiAnd\\\">\nBuildings.Controls.OBC.CDL.Logical.Validation.MultiAnd</a>\nfor an example.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nJuly 26, 2021, by Jianjun Hu:<br/>\nRenamed parameter <code>nu</code> to <code>nin</code>. This is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2580\\\">Buildings, issue 2580</a>.\n</li>\n<li>\nJune 28, 2017, by Jianjun Hu:<br/>\nFirst implementation. This is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/825\\\">Buildings, issue 825</a>.\n</li>\n</ul>\n</html>",
       "S231:hasInput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.MultiAnd.u"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Logical.MultiAnd.u"
       },
       "S231:hasOutput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.MultiAnd.y"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Logical.MultiAnd.y"
       },
       "S231:hasParameter": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.MultiAnd.nin"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Logical.MultiAnd.nin"
       },
       "S231:icon": "graphics={Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,lineColor={0,0,0},fillColor={210,210,210},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-144,150},{156,110}}),Text(textString=\"AND\",textColor={0,0,0},extent={{-80,52},{56,-52}}),Ellipse(extent={{71,7},{85,-7}},lineColor={235,235,235},fillColor={235,235,235},fillPattern=FillPattern.Solid)}",
-      "S231:label": "MultiAnd"
+      "S231:label": "MultiAnd",
+      "LBL:annotation": "(defaultComponentName=\"mulAnd\", Icon(\n\tgraphics={Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,lineColor={0,0,0},fillColor={210,210,210},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-144,150},{156,110}}),Text(textString=\"AND\",textColor={0,0,0},extent={{-80,52},{56,-52}}),Ellipse(extent={{71,7},{85,-7}},lineColor={235,235,235},fillColor={235,235,235},fillPattern=FillPattern.Solid)}), Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs <code>y = true</code> if and only if\nall elements of the input vector <code>u</code> are <code>true</code>.\nIf no connection to the input connector <code>u</code> is present,\nthe output is <code>y=false</code>.\n</p>\n<p>\nSee\n<a href=\\\"modelica://Buildings.Controls.OBC.CDL.Logical.Validation.MultiAnd\\\">\nBuildings.Controls.OBC.CDL.Logical.Validation.MultiAnd</a>\nfor an example.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nJuly 26, 2021, by Jianjun Hu:<br/>\nRenamed parameter <code>nu</code> to <code>nin</code>. This is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2580\\\">Buildings, issue 2580</a>.\n</li>\n<li>\nJune 28, 2017, by Jianjun Hu:<br/>\nFirst implementation. This is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/825\\\">Buildings, issue 825</a>.\n</li>\n</ul>\n</html>\"))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.MultiAnd.nin",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Logical.MultiAnd.nin",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Number of input connections",
@@ -29,10 +32,11 @@
       },
       "S231:label": "nin",
       "S231:min": 0,
-      "S231:value": 0
+      "S231:value": 0,
+      "LBL:annotation": "(Dialog(\n\tconnectorSizing=true), HideResult=true)"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.MultiAnd.u",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Logical.MultiAnd.u",
       "@type": "S231:BooleanInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input signals",
@@ -40,15 +44,17 @@
       "S231:isArray": true,
       "S231:label": "u[nin]",
       "S231:numberDimensions": 1,
-      "S231:sizeOfDimensions": "(nin)"
+      "S231:sizeOfDimensions": "(nin)",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,70},{-100,-70}})))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Logical.MultiAnd.y",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Logical.MultiAnd.y",
       "@type": "S231:BooleanOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output with true if all input signals are true",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}))",
-      "S231:label": "y"
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}})))"
     }
   ]
 }

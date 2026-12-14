@@ -1,41 +1,125 @@
 # CXF → CDL round trip: state and next steps
 
-Written 2026-11-19, at the end of the session that wrote the translator. See
-`README.md` in this directory for how the round trip works.
+Last updated 2026-12-08. See `README.md` in this directory for how the round
+trip works, and `CLAUDE.md` at the repository root for the environment.
 
 ## Where the work is
 
-- **Branch:** `worktree-cxf2cdl-translator`, based on `cxf2cdl_roundtrip`.
-  Nothing has been pushed or merged yet. To merge it:
-  `git checkout cxf2cdl_roundtrip && git merge worktree-cxf2cdl-translator`.
-- **Worktree:** `.claude/worktrees/cxf2cdl-translator` in the main checkout.
-  It has an untracked `node_modules` symlink to the main checkout's
-  `node_modules`. Don't commit it.
-- **Environment:** from the worktree, the paths in `CLAUDE.md` are relative to
-  the main checkout. Use absolute paths instead:
-
-  ```bash
-  export PATH="/home/lazlo/Desktop/semantics/.node/bin:$PATH"
-  export MODELICAPATH="/home/lazlo/Desktop/semantics/.tmp:/home/lazlo/Desktop/semantics/.msl"
-  npm test   # 732 passing, 6 pending, and the linter, at the last commit
-  ```
-
-### Commits on the branch
-
-| Commit | What |
-|---|---|
-| `97c61508` | Equivalence check: repeated arguments of the same name (two `propagate(...)`) are no longer merged |
-| `2e1b4ee6` | `lib/cxfToModelica.js`, the translator, and seven new `CXF_LOSSES` rules |
-| `0248ce34` | Note that `MisplacedInfoWithEquation` is not valid CDL (spec §7.9) |
-| `91da5bed` | The translator writes `Placement`; new profile `graphics`; loss rule `connectionComments` |
-| `d385870f` | `json2mo/graphic.js`: one `)` too many after each `transformation(...)`, which broke `-o modelica`; CXF references corrected |
+- **Branch:** `cxf2cdl_roundtrip`, which is the draft PR
+  `lbl-srg/modelica-json#356`. The translator, `lib/cxfToModelica.js`, is
+  merged into it.
+- `npm test`: 815 passing, 8 pending, lint clean.
 
 ### Current result
 
-Every fixture round-trips under the `behavior`, `fidelity` and `graphics`
-profiles, except `MisplacedInfoWithEquation`. That fixture is invalid CDL: its
-equation `y2 = k * u` is not a connect clause, and CXF records only connect
-clauses. It is listed in `known-gaps.json` with that reason.
+Every fixture round-trips under the `behavior`, `fidelity`, `graphics` and
+`lossless` profiles, except `MisplacedInfoWithEquation`. That fixture is
+invalid CDL: its equation `y2 = k * u` is not a connect clause, and CXF
+records only connect clauses. It is listed in `known-gaps.json` with that
+reason.
+
+With the `LBL:` and `S231_SSPC:` properties removed from the CXF references,
+which master's export doesn't write, every fixture still matches under the
+`behavior` and `fidelity` profiles. See "Without the LBL and S231_SSPC
+properties" below for what probes outside the fixtures lose.
+
+## Upstream PRs that this branch depends on
+
+Checked 2026-12-08 by exporting probe classes with each PR and translating
+them with this branch.
+
+| PR | State | What it means here |
+|---|---|---|
+| `#342` QUDT mapping (ours) | Rebased onto master, waiting for review | Renames the literal fallbacks `S231:unit` and `S231:quantity` to `S231:hasUnit` and `S231:hasQuantityKind`. `lib/qudt.js` and the ttl here still use the old names, so take `#342`'s versions when rebasing. |
+| `#349` class description and `final` (merged) | In master | Master writes `S231:description` on a class and `S231:isFinal` on declarations, so `S231_SSPC:description` and `S231_SSPC:isFinal` in `lib/s231ClassesProperties-ext.ttl` are redundant. The translator already reads both. |
+| `#357` indexed and sliced array connections | Open | Works with the translator; see below. |
+| `#320` data type of enumeration parameters | Open | Its export writes `S231:isOfDataType ex:<enumeration>` for a parameter without a value, and the translator reads it, so the type no longer needs to be guessed. Checked with `parameter ...G36.Types.VentilationStandard venStd;`. |
+| `fix/placement-parentheses` (ours, to open) | Branch pushed | The `json2mo/graphic.js` fix (one `)` too many after each `transformation(...)`) and the bracket test, split out of this PR. Master's CXF can't be translated and parsed without it. |
+| `fix/getjsons-options` (ours, to open) | Branch pushed | `getJsons` throws on the former positional arguments. Any `getJsons(moFiles, 'cxf', ...)` left here must become `getJsons(moFiles, { outputFormat: 'cxf', ... })`. |
+
+### Array connections (`#357`)
+
+`#357` writes one `S231:isConnectedTo` per pair of array elements, using
+`lib/connectReference.js`. For example, `connect(con[1, :].y, y)` becomes
+`con[1,1].y` to `y[1]`, `con[1,2].y` to `y[2]`, and so on. Three changes line
+this branch up with it:
+
+1. **Ids of array elements.** The export names an element `mul[1].y`, which
+   the JSON-LD serializer leaves as a full IRI, `http://example.org#P.B.mul%5B1%5D.y`.
+   The translator now shortens every id with the prefixes of the `@context`
+   and decodes the percent escapes (`normalizeIds()`). Before, it threw
+   `The connector ... is not in the class`.
+2. **Slices come back one connection per element.** The new loss
+   `CXF_LOSSES.arrayConnections` in `lib/cdlEquivalence.js` expands the
+   connect clauses of both sources with `getConnectionPairs()` of
+   `lib/connectReference.js`, the module the export uses. A connection that
+   the export keeps as written is kept as written, such as a whole array
+   whose size is a parameter that isn't final (`connect(u, gai.u)` with
+   `parameter Integer n`). `lib/connectReference.js` is a byte-for-byte copy
+   of `#357`'s file, so when the branch is rebased onto a master that
+   includes `#357`, git merges the two identical copies without a conflict.
+   If `#357` changes the file before it merges, copy it again.
+3. **`each`.** CXF doesn't record `each`, so `con[2,3](each k=1)` came back
+   as `con[2,3](k=1)`, which is invalid Modelica. The translator now writes
+   `each` when a component is an array and the value is a scalar: a literal,
+   or an expression of the class's scalar parameters, enumeration literals
+   and functions other than `fill`, `cat` and the like. `k={2, 3}` and
+   `k=ks`, with `ks` an array parameter, get no `each`. G36 has no `each`
+   modification, so the simulation could not find this.
+
+`#357`'s fixture `IndexedArrayConnections.mo` matches under the `behavior`,
+`fidelity` and `graphics` profiles when its CXF reference from `#357` is
+translated. When `#357` is merged, it becomes a round-trip fixture here
+without further changes.
+
+**Naming: this branch uses `#357`'s names for array elements** (decided
+2026-12-08). An element is named as in Modelica, `blk[1]` and `con[1,2].y`,
+with a percent-escaped IRI, and the declaration keeps its dimensions in
+`S231:label` (`blk[n]`), `S231:isArray`, `S231:numberDimensions` and
+`S231:sizeOfDimensions`. `#328`'s flattened names (`blk_1`) are not
+supported: `blk_1` can't be told apart from a component that is really
+named `blk_1`, and it doesn't write back to `blk[1]`.
+
+Still open for `#357`:
+
+- The ids of array elements (`%5B1%5D`) are an open question on the PR, for
+  JoelBender. If they change, `normalizeIds()` may need to change too.
+
+### Without the LBL and S231_SSPC properties
+
+This branch's export adds `LBL:` and `S231_SSPC:` properties
+(`lib/s231ClassesProperties-ext.ttl`), which make the `lossless` profile
+pass. Master's export doesn't write them. A probe exported by master and
+translated by this branch loses:
+
+- **`propagate(instance="a", generatePointlist=false)`.** Master's export
+  drops a propagate with `false` entirely, so the translator has nothing to
+  restore. It changes the point list, not the computation.
+- **Quotes in string values.** The export removes `'` and `"`, so
+  `"Bad 'x' value"` comes back as `"Bad x value"`. A backslash is ambiguous:
+  the translator reads a lone `\` as `\"`, so `"Line\nnext"` comes back as
+  `"Line\"nnext"`.
+- **`final` on an attribute of a component.** `gai(u(final unit="K"))` comes
+  back as `gai(u(unit="K"))`.
+
+If the maintainers don't accept the `LBL` and `S231_SSPC` namespaces, each
+of these needs a `CXF_LOSSES` rule or a change to the export, which needs a
+decision from the user.
+
+### Rebase checklist, once `#342` is merged
+
+- [ ] Rebase onto master. Take `#342`'s `lib/qudt.js`, `lib/qudtVocab.js`
+      and ttl, so that the translator reads `S231:hasUnit` and
+      `S231:hasQuantityKind`.
+- [ ] Use the options object in every `getJsons` call.
+- [x] Remove `S231_SSPC:description` and `S231_SSPC:isFinal` (`#349`).
+- [ ] Regenerate the references that have absolute paths in
+      `fullMoFilePath`: `test/reference/{json,objects}/FromModelica/{CdlConstructs,CoolingCoil,ExtendsClause_5}.json`.
+- [ ] Copy `test/reference/cxf-core/CXF-Core.jsonld` over the root
+      `CXF-Core.jsonld`.
+- [ ] Decide whether `CLAUDE.md` belongs in the upstream PR.
+- [ ] If `#357` is merged first, check that `lib/connectReference.js` is
+      identical, and add `IndexedArrayConnections` to the round trip.
 
 ## Audit against the CDL specification
 
@@ -78,16 +162,13 @@ probe class (see the end of this file) and run through the translator.
 ### Export bugs: valid CDL that breaks
 
 1. **Connecting one element of an array crashes the CXF export.**
-   `connect(mul[1].y, y[1])` fails with
+   `connect(mul[1].y, y[1])` fails on master with
    `Cannot find instance mul[1].y. Please check your code and instance names used in connect statements.`
-   The error is thrown by `getInstanceNode()` in `lib/cxfExtractor.js`, which has
-   `// TODO: handle vector connections`. §7.10 allows connecting elements of
-   vector connectors.
-   - **Upstream PR:** `lbl-srg/modelica-json#354` (closes `#334`) fixes the
-     dotted branch (`mul[1].y`) by looking up `baseInstance` and keeping the
-     `[...]` index on the node IRI. However, it still misses the top-level
-     no-dot branch (`y[1]`), which goes to `else if (element in newInstances)`
-     and would still throw. Fix this in `#354` rather than here.
+   §7.10 allows connecting elements of vector connectors.
+   - **Upstream PR:** `lbl-srg/modelica-json#357` fixes it, for both
+     `mul[1].y` and `y[1]`, and also slices such as `con[1, :].y` (checked
+     2026-12-08). `#354`, which these notes named before, is no longer open.
+     See "Array connections" above.
 2. **An attribute set with `fill` is dropped.**
    `parameter Real VSet_flow[n](final unit=fill("m3/s", n)) = fill(0.1, n)`
    arrives in CXF with no unit. The cause is `addAttributesToNode()` in
@@ -189,17 +270,17 @@ Two smaller mismatches between the specification and the export:
 
 ## Next steps
 
-1. **Add remaining fixture** (no code changes needed):
-   - `CdlConstructs.mo`, `ExtendsClause_5.mo` (`extends Buildings.Controls.OBC.Utilities.PIDWithInputGains(final yMin=0, final yMax=1)`), and `CoolingCoil.mo` (and their references in `test/reference/`) are now added in `test/FromModelica/`.
-   - Still uncovered by a valid-CDL fixture: `redeclare` inside a valid `extends` of a composite block.
-2. **Fix the two export bugs** in upstream PRs rather than here:
-   - Array-element connections: `lbl-srg/modelica-json#354` (add the no-dot `y[1]` case there).
-   - `fill(...)` on attributes: no PR yet (`lbl-srg/modelica-json#232`).
-3. **Coordinate other CXF fixes with existing upstream PRs** instead of duplicating them here:
-   - `lbl-srg/modelica-json#320` (*Fix/enum parameter data type*) — addresses CXF missing data types for enumeration parameters without a value.
-   - `lbl-srg/modelica-json#349` (*fix: emit the class comment and the final keyword onto CXF*).
-   - `lbl-srg/modelica-json#342` (*Update s231ClassesProperties.ttl for QUDT/S231 unit and quantity predicates and add test*) — relevant to `s231ClassesProperties.ttl` changes such as `qudt:isDeltaQuantity`.
-4. **Get the four decisions** from the user.
+1. **Rebase onto master once `#342` is merged**: see the checklist above.
+2. **Open the two split-out PRs** (`fix/placement-parentheses`,
+   `fix/getjsons-options`).
+3. **Fixtures:** `redeclare` inside a valid `extends` of a composite block is
+   still not covered by a valid-CDL fixture.
+4. **Export bug 2** (`fill(...)` on attributes) has no PR yet
+   (`lbl-srg/modelica-json#232`).
+5. **Ask the maintainers** whether the `LBL` and `S231_SSPC` namespaces are
+   acceptable (see "Without the LBL and S231_SSPC properties"), and about the
+   `PressureDifference` change.
+6. **Get decisions 2 to 4** from the user.
 
 Other open items, by priority:
 
@@ -223,9 +304,12 @@ Other open items, by priority:
   - A string in a modification of a sub-component, `blk(name="abc")`, comes
     back as `name=abc` unless the translator is given the CXF of the
     sub-component's class as `library` (see "Simulation" below).
-  - CXF strips `"` from string values, so `\"` arrives as `\`, and the
-    translator turns a lone `\` back into `\"`. An original `\n` would come
-    back wrong.
+  - Modern CXF strips only the enclosing quotes of string literals (preserving
+    escapes such as `\"` and `\n` in `S231:value`); legacy CXF stripped every
+    `"`, which `quoteValue` still repairs when reading older CXF files.
+  - `each` is inferred, not recorded (see "Array connections"). A scalar
+    value of another form, such as a function of the class's own type,
+    gets no `each`.
   - A class that has only constants is written as a `package`.
   - `S231:isFinal` on the node of an attribute of a sub-component would be
     written as `final u(...)`, not `u(final unit=...)`.
@@ -282,11 +366,12 @@ planted bug). Level A covers those for the fixtures.
 
 ## Probe class
 
-The class used to check the constructs that no fixture covers. Its two
-connections of single array elements, `connect(mul[1].y, y[1])` and
-`connect(mul[2].y, y[2])`, crash the export, so they were removed before the
-rest was checked. With them removed, the round trip differs only in the
+The class used to check the constructs that no fixture covers (2026-11-19).
+Its two connections of single array elements, `connect(mul[1].y, y[1])` and
+`connect(mul[2].y, y[2])`, crash master's export, so they were removed before
+the rest was checked. With them removed, the round trip differs only in the
 `fill` unit (export bug 2) and the `__Buildings` annotation (decisions 3 and 4).
+With `#357`'s export, the two connections round-trip.
 
 ```modelica
 block Probe "Constructs of CDL that no round-trip fixture covers"

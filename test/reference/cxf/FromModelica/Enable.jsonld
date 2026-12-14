@@ -78,8 +78,9 @@
         }
       ],
       "S231:controlledDevice": "testController",
+      "S231:description": "Multi zone VAV AHU economizer enable/disable switch",
       "S231:diagram": "coordinateSystem(extent={{-260,-280},{240,280}},preserveAspectRatio=false,initialScale=0.05),graphics={Rectangle(extent={{-240,-2},{220,-250}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Rectangle(extent={{-240,58},{220,6}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Rectangle(extent={{-240,118},{220,66}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Rectangle(extent={{-240,258},{220,130}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Text(textString=\"Outdoor air\nconditions\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,158},{204,138}}),Text(textString=\"Freeze protection -\ndisable if stage1\nand above\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,52},{298,18}}),Text(textString=\"Damper position\nlimit assignments\nwith delays\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,-198},{288,-246}}),Text(textString=\"Supply fan status\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,84},{214,74}})}",
-      "S231:documentation": "info=<html>\n<p>\nThis is a multi zone VAV AHU economizer enable/disable sequence\nbased on the Section 5.16.7 of the ASHRAE Guideline 36, May 2020. Additional\nconditions included in the sequence are: freeze protection (freeze protection\nstage 0-3, see Section 5.16.12), supply fan status (on or off, see Section 5.16.5).\n</p>\n<p>\nThe economizer is disabled whenever the outdoor air conditions\nexceed the economizer high limit setpoint.\nThis sequence allows for all device types listed in\nASHRAE 90.1-2013 and Title 24-2013.\n</p>\n<p>\nIn addition, the economizer gets disabled without a delay whenever any of the\nfollowing is <code>true</code>:\n</p>\n<ul>\n<li>\nThe supply fan is off (<code>u1SupFan = false</code>),\n</li>\n<li>\nthe freeze protection stage\n<a href=\\modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages\\>\nBuildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages</a>\nis not <code>stage0</code>.\n</li>\n</ul>\n<p>\nThe following state machine chart illustrates the transitions between enabling and disabling:\n</p>\n<p align=\\center\\>\n<img alt=\\Image of economizer enable-disable state machine chart\\\nsrc=\\modelica://Buildings/Resources/Images/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Economizers/Subsequences/EconEnableDisableStateMachineChart.png\\/>\n</p>\n<p>\nAfter the disable signal is activated, the following procedure is applied, in order to\nprevent pressure fluctuations in the HVAC system:\n</p>\n<ul>\n<li>\nThe return damper gets fully opened (<code>yRetDam_max = uRetDamPhy_max</code> and\n<code>yRetDam_min = uRetDamPhy_max</code>) for <code>retDamFulOpeTim</code>\ntime period, after which the return damper gets released to its minimum outdoor airflow control position\n(<code>yRetDam_max = uRetDam_max</code> and <code>yRetDam_min = uRetDam_max</code>).\n</li>\n<li>\nThe outdoor air damper is closed to its minimum outoor airflow control limit (<code>yOutDam_max = uOutDam_min</code>)\nafter a <code>disDel</code> time delay.\n</li>\n</ul>\n</html>,revisions=<html>\n<ul>\n<li>\nOctober 13, 2017, by Michael Wetter:<br/>\nAdded freeze protection that tracks mixed air temperature.\n</li>\n<li>\nAugust 3, 2017, by Michael Wetter:<br/>\nRemoved unrequired input into block <code>and2</code> as this input\nwas always <code>true</code> if <code>and2.u2 = true</code>.\n</li>\n<li>\nJune 27, 2017, by Milica Grahovac:<br/>\nFirst implementation.\n</li>\n</ul>\n</html>",
+      "S231:documentation": "info=<html>\n<p>\nThis is a multi zone VAV AHU economizer enable/disable sequence\nbased on the Section 5.16.7 of the ASHRAE Guideline 36, May 2020. Additional\nconditions included in the sequence are: freeze protection (freeze protection\nstage 0-3, see Section 5.16.12), supply fan status (on or off, see Section 5.16.5).\n</p>\n<p>\nThe economizer is disabled whenever the outdoor air conditions\nexceed the economizer high limit setpoint.\nThis sequence allows for all device types listed in\nASHRAE 90.1-2013 and Title 24-2013.\n</p>\n<p>\nIn addition, the economizer gets disabled without a delay whenever any of the\nfollowing is <code>true</code>:\n</p>\n<ul>\n<li>\nThe supply fan is off (<code>u1SupFan = false</code>),\n</li>\n<li>\nthe freeze protection stage\n<a href=\\\"modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages\\\">\nBuildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages</a>\nis not <code>stage0</code>.\n</li>\n</ul>\n<p>\nThe following state machine chart illustrates the transitions between enabling and disabling:\n</p>\n<p align=\\\"center\\\">\n<img alt=\\\"Image of economizer enable-disable state machine chart\\\"\nsrc=\\\"modelica://Buildings/Resources/Images/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Economizers/Subsequences/EconEnableDisableStateMachineChart.png\\\"/>\n</p>\n<p>\nAfter the disable signal is activated, the following procedure is applied, in order to\nprevent pressure fluctuations in the HVAC system:\n</p>\n<ul>\n<li>\nThe return damper gets fully opened (<code>yRetDam_max = uRetDamPhy_max</code> and\n<code>yRetDam_min = uRetDamPhy_max</code>) for <code>retDamFulOpeTim</code>\ntime period, after which the return damper gets released to its minimum outdoor airflow control position\n(<code>yRetDam_max = uRetDam_max</code> and <code>yRetDam_min = uRetDam_max</code>).\n</li>\n<li>\nThe outdoor air damper is closed to its minimum outoor airflow control limit (<code>yOutDam_max = uOutDam_min</code>)\nafter a <code>disDel</code> time delay.\n</li>\n</ul>\n</html>,revisions=<html>\n<ul>\n<li>\nOctober 13, 2017, by Michael Wetter:<br/>\nAdded freeze protection that tracks mixed air temperature.\n</li>\n<li>\nAugust 3, 2017, by Michael Wetter:<br/>\nRemoved unrequired input into block <code>and2</code> as this input\nwas always <code>true</code> if <code>and2.u2 = true</code>.\n</li>\n<li>\nJune 27, 2017, by Milica Grahovac:<br/>\nFirst implementation.\n</li>\n</ul>\n</html>",
       "S231:generatePointlist": true,
       "S231:hasInput": [
         {
@@ -158,7 +159,6 @@
       ],
       "S231:icon": "coordinateSystem(extent={{-100,-140},{100,140}}),graphics={Rectangle(extent={{-100,-140},{100,140}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-100,180},{100,140}}),Line(color={0,0,127},thickness=0.5,points={{0,60},{80,60}}),Line(color={0,0,127},thickness=0.5,points={{-80,-60},{0,-60},{0,60}}),Text(textString=\"u1SupFan\",textColor={255,0,255},extent={{-98,38},{-56,24}},pattern=LinePattern.Dash),Text(textString=\"uFreProSta\",textColor={255,127,0},extent={{-100,18},{-44,4}},pattern=LinePattern.Dash),Text(textString=\"hOutCut\",textColor={0,0,127},extent={{-100,68},{-56,54}},visible=use_enthalpy,pattern=LinePattern.Dash),Text(textString=\"hOut\",textColor={0,0,127},extent={{-100,86},{-70,72}},visible=use_enthalpy,pattern=LinePattern.Dash),Text(textString=\"TOutCut\",textColor={0,0,127},extent={{-100,116},{-56,102}},pattern=LinePattern.Dash),Text(textString=\"TOut\",textColor={0,0,127},extent={{-100,138},{-72,124}},pattern=LinePattern.Dash),Text(textString=\"uRetDam_max\",textColor={0,0,127},extent={{-96,-100},{-32,-118}},pattern=LinePattern.Dash),Text(textString=\"uOutDam_max\",textColor={0,0,127},extent={{-96,-10},{-28,-28}},pattern=LinePattern.Dash),Text(textString=\"uOutDam_min\",textColor={0,0,127},extent={{-96,-30},{-28,-48}},pattern=LinePattern.Dash),Text(textString=\"uRetDamPhy_max\",textColor={0,0,127},extent={{-96,-80},{-12,-98}},pattern=LinePattern.Dash),Text(textString=\"uRetDam_min\",textColor={0,0,127},extent={{-96,-120},{-32,-138}},pattern=LinePattern.Dash),Text(textString=\"yOutDam_max\",textColor={0,0,127},extent={{36,110},{96,92}},pattern=LinePattern.Dash),Text(textString=\"yRetDam_max\",textColor={0,0,127},extent={{36,12},{96,-6}},pattern=LinePattern.Dash),Text(textString=\"yRetDam_min\",textColor={0,0,127},extent={{36,-88},{96,-106}},pattern=LinePattern.Dash)}",
       "S231:label": "Enable",
-      "S231_SSPC:description": "Multi zone VAV AHU economizer enable/disable switch",
       "LBL:annotation": "(defaultComponentName=\"enaDis\", __cdl(\n\tgeneratePointlist=true,\n\tcontrolledDevice=\"testController\"), Icon(\n\tcoordinateSystem(extent={{-100,-140},{100,140}}),\n\tgraphics={Rectangle(extent={{-100,-140},{100,140}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-100,180},{100,140}}),Line(color={0,0,127},thickness=0.5,points={{0,60},{80,60}}),Line(color={0,0,127},thickness=0.5,points={{-80,-60},{0,-60},{0,60}}),Text(textString=\"u1SupFan\",textColor={255,0,255},extent={{-98,38},{-56,24}},pattern=LinePattern.Dash),Text(textString=\"uFreProSta\",textColor={255,127,0},extent={{-100,18},{-44,4}},pattern=LinePattern.Dash),Text(textString=\"hOutCut\",textColor={0,0,127},extent={{-100,68},{-56,54}},visible=use_enthalpy,pattern=LinePattern.Dash),Text(textString=\"hOut\",textColor={0,0,127},extent={{-100,86},{-70,72}},visible=use_enthalpy,pattern=LinePattern.Dash),Text(textString=\"TOutCut\",textColor={0,0,127},extent={{-100,116},{-56,102}},pattern=LinePattern.Dash),Text(textString=\"TOut\",textColor={0,0,127},extent={{-100,138},{-72,124}},pattern=LinePattern.Dash),Text(textString=\"uRetDam_max\",textColor={0,0,127},extent={{-96,-100},{-32,-118}},pattern=LinePattern.Dash),Text(textString=\"uOutDam_max\",textColor={0,0,127},extent={{-96,-10},{-28,-28}},pattern=LinePattern.Dash),Text(textString=\"uOutDam_min\",textColor={0,0,127},extent={{-96,-30},{-28,-48}},pattern=LinePattern.Dash),Text(textString=\"uRetDamPhy_max\",textColor={0,0,127},extent={{-96,-80},{-12,-98}},pattern=LinePattern.Dash),Text(textString=\"uRetDam_min\",textColor={0,0,127},extent={{-96,-120},{-32,-138}},pattern=LinePattern.Dash),Text(textString=\"yOutDam_max\",textColor={0,0,127},extent={{36,110},{96,92}},pattern=LinePattern.Dash),Text(textString=\"yRetDam_max\",textColor={0,0,127},extent={{36,12},{96,-6}},pattern=LinePattern.Dash),Text(textString=\"yRetDam_min\",textColor={0,0,127},extent={{36,-88},{96,-106}},pattern=LinePattern.Dash)}), Diagram(\n\tcoordinateSystem(extent={{-260,-280},{240,280}},preserveAspectRatio=false,initialScale=0.05),\n\tgraphics={Rectangle(extent={{-240,-2},{220,-250}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Rectangle(extent={{-240,58},{220,6}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Rectangle(extent={{-240,118},{220,66}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Rectangle(extent={{-240,258},{220,130}},lineColor={215,215,215},fillColor={215,215,215},fillPattern=FillPattern.Solid),Text(textString=\"Outdoor air\nconditions\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,158},{204,138}}),Text(textString=\"Freeze protection -\ndisable if stage1\nand above\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,52},{298,18}}),Text(textString=\"Damper position\nlimit assignments\nwith delays\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,-198},{288,-246}}),Text(textString=\"Supply fan status\",textColor={0,0,0},horizontalAlignment=TextAlignment.Left,extent={{120,84},{214,74}})}), Documentation(\n\tinfo=\"<html>\n<p>\nThis is a multi zone VAV AHU economizer enable/disable sequence\nbased on the Section 5.16.7 of the ASHRAE Guideline 36, May 2020. Additional\nconditions included in the sequence are: freeze protection (freeze protection\nstage 0-3, see Section 5.16.12), supply fan status (on or off, see Section 5.16.5).\n</p>\n<p>\nThe economizer is disabled whenever the outdoor air conditions\nexceed the economizer high limit setpoint.\nThis sequence allows for all device types listed in\nASHRAE 90.1-2013 and Title 24-2013.\n</p>\n<p>\nIn addition, the economizer gets disabled without a delay whenever any of the\nfollowing is <code>true</code>:\n</p>\n<ul>\n<li>\nThe supply fan is off (<code>u1SupFan = false</code>),\n</li>\n<li>\nthe freeze protection stage\n<a href=\\\"modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages\\\">\nBuildings.Controls.OBC.ASHRAE.G36.Types.FreezeProtectionStages</a>\nis not <code>stage0</code>.\n</li>\n</ul>\n<p>\nThe following state machine chart illustrates the transitions between enabling and disabling:\n</p>\n<p align=\\\"center\\\">\n<img alt=\\\"Image of economizer enable-disable state machine chart\\\"\nsrc=\\\"modelica://Buildings/Resources/Images/Controls/OBC/ASHRAE/G36/AHUs/MultiZone/VAV/Economizers/Subsequences/EconEnableDisableStateMachineChart.png\\\"/>\n</p>\n<p>\nAfter the disable signal is activated, the following procedure is applied, in order to\nprevent pressure fluctuations in the HVAC system:\n</p>\n<ul>\n<li>\nThe return damper gets fully opened (<code>yRetDam_max = uRetDamPhy_max</code> and\n<code>yRetDam_min = uRetDamPhy_max</code>) for <code>retDamFulOpeTim</code>\ntime period, after which the return damper gets released to its minimum outdoor airflow control position\n(<code>yRetDam_max = uRetDam_max</code> and <code>yRetDam_min = uRetDam_max</code>).\n</li>\n<li>\nThe outdoor air damper is closed to its minimum outoor airflow control limit (<code>yOutDam_max = uOutDam_min</code>)\nafter a <code>disDel</code> time delay.\n</li>\n</ul>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nOctober 13, 2017, by Michael Wetter:<br/>\nAdded freeze protection that tracks mixed air temperature.\n</li>\n<li>\nAugust 3, 2017, by Michael Wetter:<br/>\nRemoved unrequired input into block <code>and2</code> as this input\nwas always <code>true</code> if <code>and2.u2 = true</code>.\n</li>\n<li>\nJune 27, 2017, by Milica Grahovac:<br/>\nFirst implementation.\n</li>\n</ul>\n</html>\"))",
       "LBL:connectionDetail": [
         "{\"from\":\"TOut\",\"to\":\"sub1.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-280,252},{-240,252},{-240,236},{-202,236}}))\"}",
@@ -365,8 +365,7 @@
         "quantity",
         "unit"
       ],
-      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Hysteresis\",\n\tenable=use_enthalpy))",
-      "LBL:quantity": "SpecificEnergy"
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Hysteresis\",\n\tenable=use_enthalpy))"
     },
     {
       "@id": "ex:FromModelica.Enable.delOutDamOsc",
@@ -452,8 +451,7 @@
         "quantity",
         "unit"
       ],
-      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Hysteresis\"))",
-      "LBL:quantity": "TemperatureDifference"
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Hysteresis\"))"
     },
     {
       "@id": "ex:FromModelica.Enable.disDel",
@@ -475,8 +473,7 @@
         "quantity",
         "unit"
       ],
-      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Delays at disable\"))",
-      "LBL:quantity": "Time"
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Delays at disable\"))"
     },
     {
       "@id": "ex:FromModelica.Enable.entSubst1",
@@ -530,8 +527,7 @@
         "quantity",
         "unit"
       ],
-      "LBL:annotation": "(Placement(transformation(extent={{-300,152},{-260,192}}),iconTransformation(extent={{-140,60},{-100,100}})))",
-      "LBL:quantity": "SpecificEnergy"
+      "LBL:annotation": "(Placement(transformation(extent={{-300,152},{-260,192}}),iconTransformation(extent={{-140,60},{-100,100}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.hOutCut",
@@ -555,14 +551,14 @@
         "quantity",
         "unit"
       ],
-      "LBL:annotation": "(Placement(transformation(extent={{-300,112},{-260,152}}),iconTransformation(extent={{-140,40},{-100,80}})))",
-      "LBL:quantity": "SpecificEnergy"
+      "LBL:annotation": "(Placement(transformation(extent={{-300,112},{-260,152}}),iconTransformation(extent={{-140,40},{-100,80}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.hOutHigLimCutHig",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "protected",
       "S231:description": "Hysteresis block high limit cutoff",
+      "S231:isFinal": true,
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
@@ -577,21 +573,19 @@
       "S231_SSPC:finalAttribute": [
         "quantity",
         "unit"
-      ],
-      "S231_SSPC:isFinal": true,
-      "LBL:quantity": "SpecificEnergy"
+      ]
     },
     {
       "@id": "ex:FromModelica.Enable.hOutHigLimCutLow",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "protected",
       "S231:description": "Hysteresis block low limit cutoff",
+      "S231:isFinal": true,
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
       "S231:label": "hOutHigLimCutLow",
-      "S231:value": "hOutHigLimCutHig -delEntHis",
-      "S231_SSPC:isFinal": true
+      "S231:value": "hOutHigLimCutHig -delEntHis"
     },
     {
       "@id": "ex:FromModelica.Enable.hysOutEnt",
@@ -892,8 +886,7 @@
         "quantity",
         "unit"
       ],
-      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Delays at disable\"))",
-      "LBL:quantity": "Time"
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Delays at disable\"))"
     },
     {
       "@id": "ex:FromModelica.Enable.retDamSwitch",
@@ -1000,8 +993,7 @@
         "quantity",
         "unit"
       ],
-      "LBL:annotation": "(Placement(transformation(extent={{-300,232},{-260,272}}),iconTransformation(extent={{-140,110},{-100,150}})))",
-      "LBL:quantity": "ThermodynamicTemperature"
+      "LBL:annotation": "(Placement(transformation(extent={{-300,232},{-260,272}}),iconTransformation(extent={{-140,110},{-100,150}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.TOutCut",
@@ -1025,8 +1017,7 @@
         "quantity",
         "unit"
       ],
-      "LBL:annotation": "(Placement(transformation(extent={{-300,192},{-260,232}}),iconTransformation(extent={{-140,90},{-100,130}})))",
-      "LBL:quantity": "ThermodynamicTemperature"
+      "LBL:annotation": "(Placement(transformation(extent={{-300,192},{-260,232}}),iconTransformation(extent={{-140,90},{-100,130}})))"
     },
     {
       "@id": "ex:FromModelica.Enable.TOutHigLimCutHig",
@@ -1034,6 +1025,7 @@
       "S231:accessSpecifier": "protected",
       "S231:description": "Hysteresis high limit cutoff",
       "S231:displayUnit": "K",
+      "S231:isFinal": true,
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
@@ -1049,21 +1041,19 @@
         "displayUnit",
         "quantity",
         "unit"
-      ],
-      "S231_SSPC:isFinal": true,
-      "LBL:quantity": "TemperatureDifference"
+      ]
     },
     {
       "@id": "ex:FromModelica.Enable.TOutHigLimCutLow",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "protected",
       "S231:description": "Hysteresis low limit cutoff",
+      "S231:isFinal": true,
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
       "S231:label": "TOutHigLimCutLow",
-      "S231:value": "TOutHigLimCutHig -delTOutHis",
-      "S231_SSPC:isFinal": true
+      "S231:value": "TOutHigLimCutHig -delTOutHis"
     },
     {
       "@id": "ex:FromModelica.Enable.truFalHol",

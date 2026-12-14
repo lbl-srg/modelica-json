@@ -2,7 +2,6 @@
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
     "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
   },
   "@graph": [
@@ -12,6 +11,7 @@
       "S231:containsBlock": {
         "@id": "ex:FromModelica.ConditionalBlockWithDefaultValue.abs"
       },
+      "S231:description": "A block with a flag for disabling instances, with default input value",
       "S231:hasInput": {
         "@id": "ex:FromModelica.ConditionalBlockWithDefaultValue.u"
       },
@@ -21,8 +21,7 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.ConditionalBlockWithDefaultValue.enaBlo"
       },
-      "S231:label": "ConditionalBlockWithDefaultValue",
-      "S231_SSPC:description": "A block with a flag for disabling instances, with default input value"
+      "S231:label": "ConditionalBlockWithDefaultValue"
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithDefaultValue.abs",

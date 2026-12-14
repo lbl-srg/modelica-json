@@ -2,7 +2,6 @@
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
     "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
   },
   "@graph": [
@@ -21,6 +20,7 @@
         }
       ],
       "S231:controlledDevice": "My Device",
+      "S231:description": "My controller",
       "S231:diagram": "coordinateSystem(preserveAspectRatio=false)",
       "S231:generatePointlist": true,
       "S231:hasInput": [
@@ -36,7 +36,6 @@
       },
       "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}",
       "S231:label": "MyController",
-      "S231_SSPC:description": "My controller",
       "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true,\n\tcontrolledDevice=\"My Device\"), defaultComponentName=\"myCon\", Icon(\n\tcoordinateSystem(preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))",
       "LBL:connectionDetail": [
         "{\"from\":\"add2.y\",\"to\":\"y\",\"annotation\":\"(Line(color={0,0,127},points={{12,0},{120,0}}))\"}",

@@ -1,6 +1,9 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "unit": "http://qudt.org/vocab/unit/",
+    "q": "http://qudt.org/vocab/quantitykind/",
     "ex": "http://example.org#",
     "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
@@ -12,6 +15,7 @@
       "S231:containsBlock": {
         "@id": "ex:FromModelica.ExtendsClause_1.gain"
       },
+      "S231:description": "model with extends clause",
       "S231:documentation": "info=<html>\ntest...test...test...test...test...\n</html>,revisions=<html>\ntest...test...test...\n</html>",
       "S231:extends": "Buildings.Controls.OBC.CDL.Reals.PID(k=2, Ti=2)",
       "S231:hasParameter": [
@@ -23,7 +27,6 @@
         }
       ],
       "S231:label": "ExtendsClause_1",
-      "S231_SSPC:description": "model with extends clause",
       "LBL:annotation": "(defaultComponentName=\"res\", Documentation(\n\tinfo=\"<html>\ntest...test...test...test...test...\n</html>\",\n\trevisions=\"<html>\ntest...test...test...\n</html>\"))"
     },
     {
@@ -31,9 +34,18 @@
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "protected",
       "S231:description": "Cross sectional area (assuming a round cross section area)",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
       "S231:label": "ARound",
       "S231:value": "dh^2*Modelica.Constants.pi/4",
-      "LBL:siType": "Modelica.SIunits.Area"
+      "qudt:hasQuantityKind": {
+        "@id": "q:Area"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:M2"
+      },
+      "S231_SSPC:isOfDataType": "Modelica.SIunits.Area"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_1.gain",
@@ -57,8 +69,17 @@
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Length of the pipe",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
       "S231:label": "length",
-      "LBL:siType": "Modelica.SIunits.Length"
+      "qudt:hasQuantityKind": {
+        "@id": "q:Length"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:M"
+      },
+      "S231_SSPC:isOfDataType": "Modelica.SIunits.Length"
     }
   ]
 }

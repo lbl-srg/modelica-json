@@ -16,18 +16,6 @@ S231_SSPC:BlockExtensionShape
   rdfs:label "Block extension shape" ;
   rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Block" ;
   sh:property [
-    sh:path S231_SSPC:description ;
-    rdfs:comment "Description string on a class declaration" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
-    sh:path S231_SSPC:extensionBlock ;
-    rdfs:comment "Boolean flag from __cdl(extensionBlock=...) on a class" ;
-    sh:datatype xsd:boolean ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
     sh:path S231_SSPC:valueInReference ;
     rdfs:comment "Boolean flag from __cdl(ValueInReference=...) on a class or component" ;
     sh:datatype xsd:boolean ;
@@ -48,18 +36,6 @@ S231_SSPC:BlockExtensionShape
     sh:path LBL:connectionDetail ;
     rdfs:comment "JSON-serialized connect-clause description and Line(...) annotation for lossless round-trip reconstruction" ;
     sh:datatype xsd:string ;
-  ] ;
-  sh:property [
-    sh:path LBL:constrainedDescription ;
-    rdfs:comment "Description string following a replaceable ... constrainedby clause" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
-    sh:path LBL:constrainedAnnotation ;
-    rdfs:comment "Serialized annotation following a replaceable ... constrainedby clause" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
   ] ;
 .
 
@@ -90,18 +66,6 @@ S231_SSPC:ConnectorExtensionShape
     rdfs:comment "Serialized Modelica annotation(...) clause on this connector" ;
     sh:datatype xsd:string ;
   ] ;
-  sh:property [
-    sh:path LBL:siType ;
-    rdfs:comment "Original Modelica.SIunits or Modelica.Units.SI type specifier" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
-    sh:path LBL:quantity ;
-    rdfs:comment "Original Modelica quantity attribute string preserved alongside QUDT QuantityKind" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
-  ] ;
 .
 
 S231_SSPC:ParameterExtensionShape
@@ -110,14 +74,8 @@ S231_SSPC:ParameterExtensionShape
   rdfs:label "Parameter extension shape" ;
   rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Parameter" ;
   sh:property [
-    sh:path S231_SSPC:isFinal ;
-    rdfs:comment "True when the parameter declaration itself carries the final prefix" ;
-    sh:datatype xsd:boolean ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
     sh:path S231_SSPC:isOfDataType ;
-    rdfs:comment "Qualified Modelica type name for non-builtin parameter types such as enumerations" ;
+    rdfs:comment "Qualified Modelica SI type name (Modelica.SIunits.* / Modelica.Units.SI.*) preserved alongside S231:isOfDataType S231:Real" ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
   ] ;
@@ -143,24 +101,6 @@ S231_SSPC:ParameterExtensionShape
     rdfs:comment "Serialized Modelica annotation(...) clause on this parameter" ;
     sh:datatype xsd:string ;
   ] ;
-  sh:property [
-    sh:path LBL:siType ;
-    rdfs:comment "Original Modelica.SIunits or Modelica.Units.SI type specifier" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
-    sh:path LBL:quantity ;
-    rdfs:comment "Original Modelica quantity attribute string preserved alongside QUDT QuantityKind" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
-    sh:path LBL:rawValue ;
-    rdfs:comment "Original quoted Modelica string literal before CXF quote stripping" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
-  ] ;
 .
 
 S231_SSPC:ConstantExtensionShape
@@ -169,14 +109,8 @@ S231_SSPC:ConstantExtensionShape
   rdfs:label "Constant extension shape" ;
   rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Constant" ;
   sh:property [
-    sh:path S231_SSPC:isFinal ;
-    rdfs:comment "True when the constant declaration itself carries the final prefix" ;
-    sh:datatype xsd:boolean ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
     sh:path S231_SSPC:isOfDataType ;
-    rdfs:comment "Qualified Modelica type name for non-builtin constant types such as enumerations" ;
+    rdfs:comment "Qualified Modelica SI type name (Modelica.SIunits.* / Modelica.Units.SI.*) preserved alongside S231:isOfDataType S231:Real" ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
   ] ;
@@ -196,44 +130,11 @@ S231_SSPC:ConstantExtensionShape
     rdfs:comment "Serialized Modelica annotation(...) clause on this constant" ;
     sh:datatype xsd:string ;
   ] ;
-  sh:property [
-    sh:path LBL:siType ;
-    rdfs:comment "Original Modelica.SIunits or Modelica.Units.SI type specifier" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
-    sh:path LBL:quantity ;
-    rdfs:comment "Original Modelica quantity attribute string preserved alongside QUDT QuantityKind" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
-  ] ;
-  sh:property [
-    sh:path LBL:rawValue ;
-    rdfs:comment "Original quoted Modelica string literal before CXF quote stripping" ;
-    sh:datatype xsd:string ;
-    sh:maxCount 1 ;
-  ] ;
 .
 
 # ---------------------------------------------------------------------------
 # S231_SSPC RDF property declarations (proposed S231 standard extensions)
 # ---------------------------------------------------------------------------
-
-S231_SSPC:description
-  a rdf:Property ;
-  rdfs:label "class description" ;
-  rdfs:comment "Description string on a class declaration (proposed addition to S231:Block)" ;
-  rdfs:domain S231:Block ;
-  rdfs:range xsd:string ;
-.
-
-S231_SSPC:isFinal
-  a rdf:Property ;
-  rdfs:label "is final declaration" ;
-  rdfs:comment "Boolean property indicating that a top-level parameter or constant declaration has the final prefix" ;
-  rdfs:range xsd:boolean ;
-.
 
 S231_SSPC:finalAttribute
   a rdf:Property ;
@@ -245,16 +146,8 @@ S231_SSPC:finalAttribute
 S231_SSPC:isOfDataType
   a rdf:Property ;
   rdfs:label "is of data type" ;
-  rdfs:comment "Qualified Modelica type name for non-builtin parameter or constant types, such as enumeration types without a default value" ;
+  rdfs:comment "Qualified Modelica SI type name (Modelica.SIunits.* / Modelica.Units.SI.*) preserved alongside S231:isOfDataType S231:Real" ;
   rdfs:range xsd:string ;
-.
-
-S231_SSPC:extensionBlock
-  a rdf:Property ;
-  rdfs:label "extension block" ;
-  rdfs:comment "Boolean flag from __cdl(extensionBlock=...) on a class declaration" ;
-  rdfs:domain S231:Block ;
-  rdfs:range xsd:boolean ;
 .
 
 S231_SSPC:valueInReference
@@ -287,40 +180,5 @@ LBL:connectionDetail
   rdfs:label "connection detail" ;
   rdfs:comment "JSON-serialized description and Line(...) annotation for a connect clause, keyed by endpoint names, for lossless round-trip translation" ;
   rdfs:domain S231:Block ;
-  rdfs:range xsd:string ;
-.
-
-LBL:constrainedDescription
-  a rdf:Property ;
-  rdfs:label "constrainedby description" ;
-  rdfs:comment "Description string following a replaceable ... constrainedby clause for lossless round-trip translation" ;
-  rdfs:range xsd:string ;
-.
-
-LBL:constrainedAnnotation
-  a rdf:Property ;
-  rdfs:label "constrainedby annotation" ;
-  rdfs:comment "Serialized Modelica annotation following a replaceable ... constrainedby clause for lossless round-trip translation" ;
-  rdfs:range xsd:string ;
-.
-
-LBL:siType
-  a rdf:Property ;
-  rdfs:label "Modelica SI type" ;
-  rdfs:comment "Original Modelica.SIunits or Modelica.Units.SI type specifier preserved for lossless round-trip translation" ;
-  rdfs:range xsd:string ;
-.
-
-LBL:quantity
-  a rdf:Property ;
-  rdfs:label "Modelica quantity" ;
-  rdfs:comment "Original Modelica quantity attribute string preserved alongside QUDT QuantityKind for lossless round-trip translation" ;
-  rdfs:range xsd:string ;
-.
-
-LBL:rawValue
-  a rdf:Property ;
-  rdfs:label "raw Modelica value" ;
-  rdfs:comment "Original quoted Modelica string literal preserved before CXF quote stripping for lossless round-trip translation" ;
   rdfs:range xsd:string ;
 .

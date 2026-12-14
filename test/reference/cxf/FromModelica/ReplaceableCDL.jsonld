@@ -2,7 +2,6 @@
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
     "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
   },
   "@graph": [
@@ -17,11 +16,11 @@
           "@id": "ex:FromModelica.ReplaceableCDL.conPID2"
         }
       ],
+      "S231:description": "A composite block in a library",
       "S231:hasParameter": {
         "@id": "ex:FromModelica.ReplaceableCDL.k"
       },
       "S231:label": "ReplaceableCDL",
-      "S231_SSPC:description": "A composite block in a library",
       "LBL:annotation": "(uses(\n\tBuildings(\n\tversion=\"12.0.0\")))"
     },
     {
@@ -29,20 +28,22 @@
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.PID",
       "S231:accessSpecifier": "public",
       "S231:constrainedBy": "Buildings.Controls.OBC.CDL.Reals.PID(k=k)",
+      "S231:description": "PID controller",
+      "S231:graphics": "Placement(transformation(extent={{-10,-10},{10,10}}))",
       "S231:isReplaceable": true,
       "S231:label": "conPID",
-      "LBL:constrainedAnnotation": "(Placement(transformation(extent={{-10,-10},{10,10}})))",
-      "LBL:constrainedDescription": "PID controller"
+      "LBL:annotation": "(Placement(transformation(extent={{-10,-10},{10,10}})))"
     },
     {
       "@id": "ex:FromModelica.ReplaceableCDL.conPID2",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.PID",
       "S231:accessSpecifier": "public",
       "S231:constrainedBy": "Buildings.Controls.OBC.CDL.Reals.PID",
+      "S231:description": "PID controller",
+      "S231:graphics": "Placement(transformation(extent={{-15,-15},{15,15}}))",
       "S231:isReplaceable": true,
       "S231:label": "conPID2",
-      "LBL:constrainedAnnotation": "(Placement(transformation(extent={{-15,-15},{15,15}})))",
-      "LBL:constrainedDescription": "PID controller"
+      "LBL:annotation": "(Placement(transformation(extent={{-15,-15},{15,15}})))"
     },
     {
       "@id": "ex:FromModelica.ReplaceableCDL.k",

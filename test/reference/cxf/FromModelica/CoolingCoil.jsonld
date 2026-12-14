@@ -32,8 +32,9 @@
           "@id": "ex:FromModelica.CoolingCoil.switch"
         }
       ],
+      "S231:description": "Controller for cooling coil valve",
       "S231:diagram": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:documentation": "info=<html>\n<p>\nThis block outputs the cooling coil control signal if the fan is on and the zone is\nin cooling status (see\n<a href=\\modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates\\>\nBuildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates</a>).\nOtherwise, the control signal for the coil is set to <code>0</code>.\nThe implementation is according to the Section 5.18.5.3 of ASHRAE Guideline 36, May 2020.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nAugust 1, 2020, by Jianjun Hu:<br/>\nFirst implementation based on G36 official version.\n</li>\n</ul>\n</html>",
+      "S231:documentation": "info=<html>\n<p>\nThis block outputs the cooling coil control signal if the fan is on and the zone is\nin cooling status (see\n<a href=\\\"modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates\\\">\nBuildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates</a>).\nOtherwise, the control signal for the coil is set to <code>0</code>.\nThe implementation is according to the Section 5.18.5.3 of ASHRAE Guideline 36, May 2020.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nAugust 1, 2020, by Jianjun Hu:<br/>\nFirst implementation based on G36 official version.\n</li>\n</ul>\n</html>",
       "S231:hasInput": [
         {
           "@id": "ex:FromModelica.CoolingCoil.TAirSup"
@@ -67,7 +68,6 @@
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}})}",
       "S231:label": "CoolingCoil",
-      "S231_SSPC:description": "Controller for cooling coil valve",
       "LBL:annotation": "(defaultComponentName=\"cooCoi\", Icon(\n\tcoordinateSystem(preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}})}), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)), Documentation(\n\tinfo=\"<html>\n<p>\nThis block outputs the cooling coil control signal if the fan is on and the zone is\nin cooling status (see\n<a href=\\\"modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates\\\">\nBuildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates</a>).\nOtherwise, the control signal for the coil is set to <code>0</code>.\nThe implementation is according to the Section 5.18.5.3 of ASHRAE Guideline 36, May 2020.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nAugust 1, 2020, by Jianjun Hu:<br/>\nFirst implementation based on G36 official version.\n</li>\n</ul>\n</html>\"))",
       "LBL:connectionDetail": [
         "{\"from\":\"and2.u2\",\"to\":\"u1SupFan\",\"annotation\":\"(Line(color={255,0,255},points={{-2,-8},{-6,-8},{-6,-80},{-120,-80}}))\"}",
@@ -262,9 +262,11 @@
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Type of controller",
+      "S231:isOfDataType": {
+        "@id": "ex:Buildings.Controls.OBC.CDL.Types.SimpleController"
+      },
       "S231:label": "controllerTypeCooCoi",
       "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI",
-      "S231_SSPC:isOfDataType": "Buildings.Controls.OBC.CDL.Types.SimpleController",
       "S231_SSPC:valueInReference": false,
       "LBL:annotation": "(__cdl(\n\tValueInReference=false), Dialog(\n\tgroup=\"Cooling coil loop signal\"))"
     },
@@ -362,8 +364,7 @@
         "quantity",
         "unit"
       ],
-      "LBL:annotation": "(Placement(transformation(extent={{-140,20},{-100,60}})))",
-      "LBL:quantity": "ThermodynamicTemperature"
+      "LBL:annotation": "(Placement(transformation(extent={{-140,20},{-100,60}})))"
     },
     {
       "@id": "ex:FromModelica.CoolingCoil.TdCooCoi",
@@ -421,8 +422,7 @@
         "quantity",
         "unit"
       ],
-      "LBL:annotation": "(Placement(transformation(extent={{-140,60},{-100,100}})))",
-      "LBL:quantity": "ThermodynamicTemperature"
+      "LBL:annotation": "(Placement(transformation(extent={{-140,60},{-100,100}})))"
     },
     {
       "@id": "ex:FromModelica.CoolingCoil.u1SupFan",

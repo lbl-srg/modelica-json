@@ -1,18 +1,17 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#"
+    "ex": "http://example.org#"
   },
   "@graph": [
     {
       "@id": "ex:NoWithin",
       "@type": "S231:Block",
+      "S231:description": "Top-level package without within clause",
       "S231:hasConstant": {
         "@id": "ex:NoWithin.one"
       },
-      "S231:label": "NoWithin",
-      "S231_SSPC:description": "Top-level package without within clause"
+      "S231:label": "NoWithin"
     },
     {
       "@id": "ex:NoWithin.one",

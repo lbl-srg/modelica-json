@@ -2,7 +2,6 @@
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
     "ex": "http://example.org#",
-    "S231_SSPC": "urn:231_SSPC#",
     "LBL": "urn:lbl#"
   },
   "@graph": [
@@ -12,6 +11,7 @@
       "S231:containsBlock": {
         "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain"
       },
+      "S231:description": "A block that places info section in equation section",
       "S231:hasInput": {
         "@id": "ex:FromModelica.MisplacedInfoWithEquation.u"
       },
@@ -27,7 +27,6 @@
         "@id": "ex:FromModelica.MisplacedInfoWithEquation.k"
       },
       "S231:label": "MisplacedInfoWithEquation",
-      "S231_SSPC:description": "A block that places info section in equation section",
       "LBL:connectionDetail": [
         "{\"from\":\"gain.y\",\"to\":\"y1\",\"annotation\":\"(Line(color={0,0,127},points={{22,0},{110,0}}))\"}",
         "{\"from\":\"u\",\"to\":\"gain.u\",\"annotation\":\"(Line(color={0,0,127},points={{-120,0},{-2,0}}))\"}"
