@@ -4486,10 +4486,8 @@
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Arc cosine of the input",
+      "S231:displayUnit": "deg",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:DEG"
-      },
       "S231:label": "y",
       "qudt:hasUnit": {
         "@id": "unit:RAD"
@@ -4609,10 +4607,8 @@
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Arc sin of the input",
+      "S231:displayUnit": "deg",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:DEG"
-      },
       "S231:label": "y",
       "qudt:hasUnit": {
         "@id": "unit:RAD"
@@ -4645,10 +4641,8 @@
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Arc tangent of the input",
+      "S231:displayUnit": "deg",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:DEG"
-      },
       "S231:label": "y",
       "qudt:hasUnit": {
         "@id": "unit:RAD"
@@ -4694,10 +4688,8 @@
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output with atan2(u1/u2)",
+      "S231:displayUnit": "deg",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:DEG"
-      },
       "S231:label": "y",
       "qudt:hasUnit": {
         "@id": "unit:RAD"
@@ -4765,10 +4757,8 @@
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input for the cosine function",
+      "S231:displayUnit": "deg",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})))",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:DEG"
-      },
       "S231:label": "u",
       "qudt:hasUnit": {
         "@id": "unit:RAD"
@@ -8376,10 +8366,8 @@
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input for the sine function",
+      "S231:displayUnit": "deg",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})))",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:DEG"
-      },
       "S231:label": "u",
       "qudt:hasUnit": {
         "@id": "unit:RAD"
@@ -9009,9 +8997,7 @@
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Phase of sine wave",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:DEG"
-      },
+      "S231:displayUnit": "deg",
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
@@ -9307,10 +9293,8 @@
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input for the tangent function",
+      "S231:displayUnit": "deg",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})))",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:DEG"
-      },
       "S231:label": "u",
       "qudt:hasUnit": {
         "@id": "unit:RAD"
@@ -10805,9 +10789,7 @@
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Latitude",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:DEG"
-      },
+      "S231:displayUnit": "deg",
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
@@ -10824,9 +10806,7 @@
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Longitude",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:DEG"
-      },
+      "S231:displayUnit": "deg",
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
@@ -10843,10 +10823,8 @@
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Time of next sunrise",
+      "S231:displayUnit": "h",
       "S231:graphics": "Placement(transformation(extent={{100,40},{140,80}})))",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:HR"
-      },
       "S231:label": "nextSunRise",
       "qudt:hasQuantityKind": {
         "@id": "q:Time"
@@ -10860,10 +10838,8 @@
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Time of next sunset",
+      "S231:displayUnit": "h",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:HR"
-      },
       "S231:label": "nextSunSet",
       "qudt:hasQuantityKind": {
         "@id": "q:Time"
@@ -10885,9 +10861,7 @@
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Time zone",
-      "S231:hasDisplayUnit": {
-        "@id": "unit:HR"
-      },
+      "S231:displayUnit": "h",
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
@@ -10987,6 +10961,56 @@
       }
     },
     {
+      "@id": "S231:BooleanInput",
+      "@type": [
+        "rdfs:Class",
+        "sh:NodeShape"
+      ],
+      "rdfs:comment": "An input connector for boolean data type",
+      "rdfs:subClassOf": {
+        "@id": "S231:InputConnector"
+      },
+      "sh:property": {
+        "@type": "sh:PropertyShape",
+        "sh:class": {
+          "@id": "S231:BooleanDataType"
+        },
+        "sh:maxCount": 1,
+        "sh:minCount": 1,
+        "sh:path": {
+          "@id": "S231:isOfDataType"
+        }
+      },
+      "sh:targetClass": {
+        "@id": "S231:BooleanInput"
+      }
+    },
+    {
+      "@id": "S231:BooleanOutput",
+      "@type": [
+        "rdfs:Class",
+        "sh:NodeShape"
+      ],
+      "rdfs:comment": "An output connector for boolean data type",
+      "rdfs:subClassOf": {
+        "@id": "S231:OutputConnector"
+      },
+      "sh:property": {
+        "@type": "sh:PropertyShape",
+        "sh:class": {
+          "@id": "S231:BooleanDataType"
+        },
+        "sh:maxCount": 1,
+        "sh:minCount": 1,
+        "sh:path": {
+          "@id": "S231:isOfDataType"
+        }
+      },
+      "sh:targetClass": {
+        "@id": "S231:BooleanOutput"
+      }
+    },
+    {
       "@id": "S231:cdlLineNumEnd",
       "@type": "rdf:Property"
     },
@@ -11058,7 +11082,7 @@
         {
           "rdfs:comment": "A default value associated with the constant",
           "sh:path": {
-            "@id": "S231:default"
+            "@id": "S231:defaultValue"
           }
         },
         {
@@ -11109,7 +11133,7 @@
             "@id": "qudt:QuantityKind"
           },
           "sh:path": {
-            "@id": "S231:quantity"
+            "@id": "qudt:hasQuantityKind"
           }
         },
         {
@@ -11167,6 +11191,15 @@
           }
         },
         {
+          "rdfs:comment": "The quantity of the constant as written in CDL, used when quantity could not be mapped to QUDT",
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:path": {
+            "@id": "S231:hasQuantityKind"
+          }
+        },
+        {
           "rdfs:comment": "The starting decimal value associated with the constant",
           "sh:datatype": {
             "@id": "xsd:decimal"
@@ -11181,16 +11214,34 @@
             "@id": "qudt:Unit"
           },
           "sh:path": {
-            "@id": "S231:unit"
+            "@id": "qudt:hasUnit"
           }
         },
         {
-          "rdfs:comment": "The unit of the constant used for display and graphics",
-          "sh:class": {
-            "@id": "qudt:Unit"
+          "rdfs:comment": "The unit of the constant used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT",
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:path": {
+            "@id": "S231:hasUnit"
+          }
+        },
+        {
+          "rdfs:comment": "The unit of the constant used for display and graphics as written in CDL",
+          "sh:datatype": {
+            "@id": "xsd:string"
           },
           "sh:path": {
             "@id": "S231:displayUnit"
+          }
+        },
+        {
+          "rdfs:comment": "True if the constant is a difference that its QuantityKind does not record, such as a CDL PressureDifference",
+          "sh:datatype": {
+            "@id": "xsd:boolean"
+          },
+          "sh:path": {
+            "@id": "qudt:isDeltaQuantity"
           }
         },
         {
@@ -11222,7 +11273,7 @@
       ]
     },
     {
-      "@id": "S231:constrainedby",
+      "@id": "S231:constrainedBy",
       "@type": "rdf:Property"
     },
     {
@@ -11291,6 +11342,10 @@
       ]
     },
     {
+      "@id": "S231:extends",
+      "@type": "rdf:Property"
+    },
+    {
       "@id": "S231:ExtensionBlock",
       "@type": "rdfs:Class",
       "rdfs:comment": "An extension block supports functionalities that cannot, or are hard to, implement with a composite block. \n                They allow, for example, implementation of blocks that contain statistical functions, fault detection and diagnostics methods, as well as proprietary code. \n                They are intended to define new elementary blocks beyond those defined in this standard",
@@ -11331,6 +11386,10 @@
       "rdfs:range": {
         "@id": "S231:Constant"
       }
+    },
+    {
+      "@id": "S231:hasFmuPath",
+      "@type": "rdf:Property"
     },
     {
       "@id": "S231:hasInput",
@@ -11376,6 +11435,14 @@
       "rdfs:range": {
         "@id": "S231:Parameter"
       }
+    },
+    {
+      "@id": "S231:hasQuantityKind",
+      "@type": "rdf:Property"
+    },
+    {
+      "@id": "S231:hasUnit",
+      "@type": "rdf:Property"
     },
     {
       "@id": "S231:icon",
@@ -11471,7 +11538,7 @@
             "@id": "qudt:QuantityKind"
           },
           "sh:path": {
-            "@id": "S231:quantity"
+            "@id": "qudt:hasQuantityKind"
           }
         },
         {
@@ -11520,6 +11587,15 @@
           }
         },
         {
+          "rdfs:comment": "The quantity of the input connector as written in CDL, used when quantity could not be mapped to QUDT",
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:path": {
+            "@id": "S231:hasQuantityKind"
+          }
+        },
+        {
           "rdfs:comment": "The starting decimal value associated with the input connector",
           "sh:datatype": {
             "@id": "xsd:decimal"
@@ -11534,16 +11610,34 @@
             "@id": "qudt:Unit"
           },
           "sh:path": {
+            "@id": "qudt:hasUnit"
+          }
+        },
+        {
+          "rdfs:comment": "The unit of the input connector used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT",
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:path": {
             "@id": "S231:hasUnit"
           }
         },
         {
-          "rdfs:comment": "The unit of the input connector used for display and graphics",
-          "sh:class": {
-            "@id": "qudt:Unit"
+          "rdfs:comment": "The unit of the input connector used for display and graphics as written in CDL",
+          "sh:datatype": {
+            "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:hasDisplayUnit"
+            "@id": "S231:displayUnit"
+          }
+        },
+        {
+          "rdfs:comment": "True if the input connector is a difference that its QuantityKind does not record, such as a CDL PressureDifference",
+          "sh:datatype": {
+            "@id": "xsd:boolean"
+          },
+          "sh:path": {
+            "@id": "qudt:isDeltaQuantity"
           }
         },
         {
@@ -11617,7 +11711,7 @@
       "sh:property": {
         "@type": "sh:PropertyShape",
         "sh:class": {
-          "@id": "S231:IntegerDatatype"
+          "@id": "S231:IntegerDataType"
         },
         "sh:maxCount": 1,
         "sh:minCount": 1,
@@ -11795,7 +11889,7 @@
             "@id": "qudt:QuantityKind"
           },
           "sh:path": {
-            "@id": "S231:quantity"
+            "@id": "qudt:hasQuantityKind"
           }
         },
         {
@@ -11853,6 +11947,15 @@
           }
         },
         {
+          "rdfs:comment": "The quantity of the output connector as written in CDL, used when quantity could not be mapped to QUDT",
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:path": {
+            "@id": "S231:hasQuantityKind"
+          }
+        },
+        {
           "rdfs:comment": "The starting decimal value associated with the output connector",
           "sh:datatype": {
             "@id": "xsd:decimal"
@@ -11867,16 +11970,34 @@
             "@id": "qudt:Unit"
           },
           "sh:path": {
+            "@id": "qudt:hasUnit"
+          }
+        },
+        {
+          "rdfs:comment": "The unit of the output connector used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT",
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:path": {
             "@id": "S231:hasUnit"
           }
         },
         {
-          "rdfs:comment": "The unit of the output connector used for display and graphics",
-          "sh:class": {
-            "@id": "qudt:Unit"
+          "rdfs:comment": "The unit of the output connector used for display and graphics as written in CDL",
+          "sh:datatype": {
+            "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:hasDisplayUnit"
+            "@id": "S231:displayUnit"
+          }
+        },
+        {
+          "rdfs:comment": "True if the output connector is a difference that its QuantityKind does not record, such as a CDL PressureDifference",
+          "sh:datatype": {
+            "@id": "xsd:boolean"
+          },
+          "sh:path": {
+            "@id": "qudt:isDeltaQuantity"
           }
         },
         {
@@ -11981,7 +12102,7 @@
             "@id": "qudt:QuantityKind"
           },
           "sh:path": {
-            "@id": "S231:quantity"
+            "@id": "qudt:hasQuantityKind"
           }
         },
         {
@@ -12039,6 +12160,15 @@
           }
         },
         {
+          "rdfs:comment": "The quantity of the parameter as written in CDL, used when quantity could not be mapped to QUDT",
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:path": {
+            "@id": "S231:hasQuantityKind"
+          }
+        },
+        {
           "rdfs:comment": "The starting decimal value associated with the parameter",
           "sh:datatype": {
             "@id": "xsd:decimal"
@@ -12053,16 +12183,34 @@
             "@id": "qudt:Unit"
           },
           "sh:path": {
+            "@id": "qudt:hasUnit"
+          }
+        },
+        {
+          "rdfs:comment": "The unit of the parameter used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT",
+          "sh:datatype": {
+            "@id": "xsd:string"
+          },
+          "sh:path": {
             "@id": "S231:hasUnit"
           }
         },
         {
-          "rdfs:comment": "The unit of the parameter used for display and graphics",
-          "sh:class": {
-            "@id": "qudt:Unit"
+          "rdfs:comment": "The unit of the parameter used for display and graphics as written in CDL",
+          "sh:datatype": {
+            "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:hasDisplayUnit"
+            "@id": "S231:displayUnit"
+          }
+        },
+        {
+          "rdfs:comment": "True if the parameter is a difference that its QuantityKind does not record, such as a CDL PressureDifference",
+          "sh:datatype": {
+            "@id": "xsd:boolean"
+          },
+          "sh:path": {
+            "@id": "qudt:isDeltaQuantity"
           }
         },
         {
@@ -12095,10 +12243,6 @@
       "sh:targetClass": {
         "@id": "S231:Parameter"
       }
-    },
-    {
-      "@id": "S231:quantity",
-      "@type": "rdf:Property"
     },
     {
       "@id": "S231:Real",
@@ -12216,10 +12360,6 @@
       "rdfs:range": {
         "@id": "S231:String"
       }
-    },
-    {
-      "@id": "S231:unit",
-      "@type": "rdf:Property"
     },
     {
       "@id": "S231:value",
