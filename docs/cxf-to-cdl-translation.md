@@ -22,7 +22,7 @@ const { modelica, warnings } = cxfToModelicaWithWarnings(cxfJson, { library: [cx
    - `S231_SSPC:`, `LBL:`, `qudt:`, `modelica:`, and `ex:` terms are permitted alongside `S231:`.
 
 2. **Type & Attribute Reconstruction**
-   - **Data types:** Prefers `LBL:hasSIType` (for `Modelica.SIunits.*` / `Modelica.Units.SI.*` types), then `S231:isOfDataType` (builtins and CDL enumerations), then enumeration literal inference from `S231:value`, comparisons (`==`, `<>`), or `options.library` bindings, falling back to `Real`.
+   - **Data types:** Prefers `LBL:hasSIType` (for `Modelica.SIunits.*` / `Modelica.Units.SI.*` types), then `S231:isOfDataType` (builtins and enumerations), then enumeration literal inference from `S231:value`, comparisons (`==`, `<>`), or `options.library` bindings, falling back to `Real`.
    - **Units & quantities:** Uses `qudt.fromCxf()` (handling `qudt:hasUnit`, `qudt:isDeltaQuantity`, `qudt:hasQuantityKind`, `S231:unit`, `S231:displayUnit`, `S231:quantity`). Quantities are canonicalized through QUDT, so alias strings may be normalized to their standardized QUDT quantity name on round-trip. For `Modelica.SIunits.*` / `Modelica.Units.SI.*` types, attributes matching the SI type's built-in defaults are omitted unless marked `final`.
    - **Modifiers & values:** Restores `S231:isFinal` on top-level declarations and sub-instance modifications, and `S231_SSPC:finalAttribute` on attribute modifications. String literal values preserve Modelica escape sequences directly in `S231:value`.
 

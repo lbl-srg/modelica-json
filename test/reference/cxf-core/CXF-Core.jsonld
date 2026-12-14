@@ -7527,7 +7527,7 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Type of controller",
       "S231:isOfDataType": {
-        "@id": "ex:Buildings.Controls.OBC.CDL.Types.SimpleController"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Types.SimpleController"
       },
       "S231:label": "controllerType",
       "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI"
@@ -8404,7 +8404,7 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Type of controller",
       "S231:isOfDataType": {
-        "@id": "ex:Buildings.Controls.OBC.CDL.Types.SimpleController"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Types.SimpleController"
       },
       "S231:label": "controllerType",
       "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI"
@@ -9543,7 +9543,7 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Enumeration for choosing how reference time (time = 0) should be defined",
       "S231:isOfDataType": {
-        "@id": "ex:Buildings.Controls.OBC.CDL.Types.ZeroTime"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Types.ZeroTime"
       },
       "S231:label": "zerTim"
     },
@@ -10058,7 +10058,7 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Extrapolation of data outside the definition range",
       "S231:isOfDataType": {
-        "@id": "ex:CDL.Types.Extrapolation"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Types.Extrapolation"
       },
       "S231:label": "extrapolation",
       "S231:value": "CDL.Types.Extrapolation.Periodic"
@@ -10090,7 +10090,7 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Smoothness of table interpolation",
       "S231:isOfDataType": {
-        "@id": "ex:CDL.Types.Smoothness"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Types.Smoothness"
       },
       "S231:label": "smoothness",
       "S231:value": "CDL.Types.Smoothness.LinearSegments"
@@ -11387,10 +11387,9 @@
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Types.Extrapolation",
-      "@type": "S231:EnumerationType",
+      "@type": "S231:EnumerationDatatype",
       "S231:description": "Enumeration defining the extrapolation of time table interpolation",
-      "S231:label": "Extrapolation",
-      "S231:value": "Extrapolation"
+      "S231:label": "Extrapolation"
     },
     {
       "@id": "S231:Extrapolation.HoldLastPoint",
@@ -11415,10 +11414,9 @@
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Types.SimpleController",
-      "@type": "S231:EnumerationType",
+      "@type": "S231:EnumerationDatatype",
       "S231:description": "Enumeration defining P, PI, PD, or PID simple controller type",
-      "S231:label": "SimpleController",
-      "S231:value": "SimpleController"
+      "S231:label": "SimpleController"
     },
     {
       "@id": "S231:SimpleController.P",
@@ -11450,10 +11448,9 @@
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Types.Smoothness",
-      "@type": "S231:EnumerationType",
+      "@type": "S231:EnumerationDatatype",
       "S231:description": "Enumeration defining the smoothness of table interpolation",
-      "S231:label": "Smoothness",
-      "S231:value": "Smoothness"
+      "S231:label": "Smoothness"
     },
     {
       "@id": "S231:Smoothness.ConstantSegments",
@@ -11471,10 +11468,9 @@
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Types.ZeroTime",
-      "@type": "S231:EnumerationType",
+      "@type": "S231:EnumerationDatatype",
       "S231:description": "Use this to set the date corresponding to time = 0",
-      "S231:label": "ZeroTime",
-      "S231:value": "ZeroTime"
+      "S231:label": "ZeroTime"
     },
     {
       "@id": "S231:ZeroTime.Custom",
@@ -12415,13 +12411,13 @@
       "@id": "S231:EnumerationDatatype",
       "@type": "rdfs:Class",
       "rdfs:subClassOf": {
-        "@id": "S231:Datatype"
+        "@id": "S231:DataType"
       }
     },
     {
       "@id": "S231:EnumerationType",
       "@type": [
-        "S231:Datatype",
+        "S231:DataType",
         "S231:EnumerationDatatype"
       ]
     },
@@ -13300,7 +13296,7 @@
     {
       "@id": "S231:Real",
       "@type": [
-        "S231:Datatype",
+        "S231:DataType",
         "S231:RealDatatype"
       ]
     },
@@ -13308,7 +13304,7 @@
       "@id": "S231:RealDatatype",
       "@type": "rdfs:Class",
       "rdfs:subClassOf": {
-        "@id": "S231:Datatype"
+        "@id": "S231:DataType"
       }
     },
     {
@@ -13378,7 +13374,7 @@
     {
       "@id": "S231:String",
       "@type": [
-        "S231:Datatype",
+        "S231:DataType",
         "S231:StringDatatype"
       ],
       "rdfs:comment": "A data type to represent text"
@@ -13387,7 +13383,7 @@
       "@id": "S231:StringDatatype",
       "@type": "rdfs:Class",
       "rdfs:subClassOf": {
-        "@id": "S231:Datatype"
+        "@id": "S231:DataType"
       }
     },
     {
