@@ -74,8 +74,8 @@ S231_SSPC:ParameterExtensionShape
   rdfs:label "Parameter extension shape" ;
   rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Parameter" ;
   sh:property [
-    sh:path S231_SSPC:isOfDataType ;
-    rdfs:comment "Qualified Modelica SI type name (Modelica.SIunits.* / Modelica.Units.SI.*) preserved alongside S231:isOfDataType S231:Real" ;
+    sh:path LBL:hasSIType ;
+    rdfs:comment "Qualified name of the Modelica SI type (Modelica.SIunits.* / Modelica.Units.SI.*), for the round trip only" ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
   ] ;
@@ -109,8 +109,8 @@ S231_SSPC:ConstantExtensionShape
   rdfs:label "Constant extension shape" ;
   rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Constant" ;
   sh:property [
-    sh:path S231_SSPC:isOfDataType ;
-    rdfs:comment "Qualified Modelica SI type name (Modelica.SIunits.* / Modelica.Units.SI.*) preserved alongside S231:isOfDataType S231:Real" ;
+    sh:path LBL:hasSIType ;
+    rdfs:comment "Qualified name of the Modelica SI type (Modelica.SIunits.* / Modelica.Units.SI.*), for the round trip only" ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
   ] ;
@@ -143,13 +143,6 @@ S231_SSPC:finalAttribute
   rdfs:range xsd:string ;
 .
 
-S231_SSPC:isOfDataType
-  a rdf:Property ;
-  rdfs:label "is of data type" ;
-  rdfs:comment "Qualified Modelica SI type name (Modelica.SIunits.* / Modelica.Units.SI.*) preserved alongside S231:isOfDataType S231:Real" ;
-  rdfs:range xsd:string ;
-.
-
 S231_SSPC:valueInReference
   a rdf:Property ;
   rdfs:label "value in reference" ;
@@ -172,6 +165,13 @@ LBL:annotation
   a rdf:Property ;
   rdfs:label "Modelica annotation" ;
   rdfs:comment "Serialized Modelica annotation(...) clause preserved on a class, component, parameter, or connector for lossless round-trip translation" ;
+  rdfs:range xsd:string ;
+.
+
+LBL:hasSIType
+  a rdf:Property ;
+  rdfs:label "has SI type" ;
+  rdfs:comment "Qualified name of the Modelica SI type (Modelica.SIunits.* / Modelica.Units.SI.*) of a parameter or constant. S231:isOfDataType S231:Real, qudt:hasUnit and qudt:hasQuantityKind already record what the type means, and several SI types share a quantity kind and a unit (Length, Distance, Position). This property only lets the round trip retrieve the exact type name, and is not needed otherwise." ;
   rdfs:range xsd:string ;
 .
 

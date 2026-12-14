@@ -22,7 +22,6 @@ Properties that capture CDL semantics missing from `S231:` and are candidates fo
 | Property | Range / Datatype | Used On | Meaning |
 |---|---|---|---|
 | `S231_SSPC:finalAttribute` | `xsd:string` | `S231:Parameter`, `S231:Constant`, `S231:Connector`, sub-instance nodes | Name of a modified attribute carrying `final` (e.g., `unit`, `min`) |
-| `S231_SSPC:isOfDataType` | `xsd:string` | `S231:Parameter`, `S231:Constant` | Qualified Modelica SI type name (`Modelica.SIunits.*` / `Modelica.Units.SI.*`) preserved alongside `S231:isOfDataType S231:Real` and QUDT unit/quantity (CDL enumerations use standard `S231:isOfDataType` directly) |
 | `S231_SSPC:valueInReference` | `xsd:boolean` | `S231:Block`, `S231:Parameter`, `S231:Constant`, `S231:Connector` | Value of `__cdl(ValueInReference=...)` |
 | `S231_SSPC:instanceInReference` | `xsd:boolean` | `S231:Block`, `S231:Parameter`, `S231:Connector` | Value of `__cdl(InstanceInReference=...)` |
 
@@ -35,7 +34,20 @@ Properties that preserve Modelica/CDL syntax, annotations, and graphics needed f
 | Property | Range / Datatype | Used On | Meaning |
 |---|---|---|---|
 | `LBL:annotation` | `xsd:string` | `S231:Block`, `S231:Connector`, `S231:Parameter`, `S231:Constant`, sub-block instances | Serialized Modelica `annotation (...)` clause (`Placement`, `Icon`, `Diagram`, `Dialog`, `Documentation`, `Evaluate`, `defaultComponentName`, `uses`, `__cdl(...)`, `__Buildings(...)`) |
+| `LBL:hasSIType` | `xsd:string` | `S231:Parameter`, `S231:Constant` | Qualified name of the Modelica SI type (`Modelica.SIunits.*` / `Modelica.Units.SI.*`), see the note below |
 | `LBL:connectionDetail` | `xsd:string` | `S231:Block` | JSON-serialized `{ from, to, description, annotation }` for `connect(...)` descriptions and `Line(...)` annotations |
+
+`LBL:hasSIType` is written for the round trip only. A parameter or constant of
+a Modelica SI type, such as `parameter Modelica.Units.SI.Length len`, is
+already recorded as `S231:isOfDataType S231:Real` with `qudt:hasUnit` and
+`qudt:hasQuantityKind`, which is all that the type means for what a controller
+computes. Several SI types share a quantity kind and a unit (`Length`,
+`Distance`, `Position` are all `q:Length` in `m`), so the exact type cannot be
+retrieved from them. `LBL:hasSIType` keeps its name so that the translator
+writes the original declaration back. It is not needed if the exact path of the
+Modelica type does not have to be retrieved: without it, the declaration
+becomes `parameter Real len(quantity="Length", unit="m")`, which is equivalent
+(the `siTypes` rule of `CXF_LOSSES` in `lib/cdlEquivalence.js`).
 
 ---
 
