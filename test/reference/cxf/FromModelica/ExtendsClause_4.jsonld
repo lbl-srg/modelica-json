@@ -19,7 +19,14 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.ExtendsClause_4.length"
       },
-      "S231:label": "ExtendsClause_4"
+      "S231:label": "ExtendsClause_4",
+      "LBL:sourceFile": "FromModelica/ExtendsClause_4.mo",
+      "LBL:uses": [
+        "Buildings(version=\"12.1.0\")",
+        "Modelica(version=\"4.0.0\")"
+      ],
+      "LBL:sourceLine": 2,
+      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block ExtendsClause_4 \\\"model with extends clause\\\"\",\"digest\":\"5dfa3c6065ef6127\"},{\"text\":\"\\n  \"},{\"part\":\"extends\",\"name\":\"Buildings.Controls.OBC.CDL.Reals.PID\",\"line\":3,\"text\":\"extends Buildings.Controls.OBC.CDL.Reals.PID(\\n    k=2,\\n    Ti=2);\",\"digest\":\"a8aa9de26edbc82c\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"gain\"],\"line\":7,\"text\":\"Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter gain(final k=k) \\\"Constant gain\\\"\\n    annotation (Placement(transformation(extent={{-60,-50},{-40,-30}})));\",\"digest\":\"cf4599560ded8614\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"length\"],\"line\":9,\"text\":\"parameter Modelica.SIunits.Length length \\\"Length of the pipe\\\";\",\"digest\":\"ad86d0af5f2f40aa\"},{\"text\":\"\\n\\n\"},{\"part\":\"end\",\"line\":11,\"text\":\"end ExtendsClause_4;\"},{\"text\":\"\\n\"}]"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_4.gain",
@@ -31,7 +38,8 @@
         "@id": "ex:FromModelica.ExtendsClause_4.gain.k"
       },
       "S231:label": "gain",
-      "LBL:annotation": "(Placement(transformation(extent={{-60,-50},{-40,-30}})))"
+      "LBL:annotation": "(Placement(transformation(extent={{-60,-50},{-40,-30}})))",
+      "LBL:sourceLine": 7
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_4.gain.k",
@@ -53,7 +61,8 @@
       "qudt:hasUnit": {
         "@id": "unit:M"
       },
-      "LBL:hasSIType": "Modelica.SIunits.Length"
+      "LBL:hasSIType": "Modelica.SIunits.Length",
+      "LBL:sourceLine": 9
     }
   ]
 }

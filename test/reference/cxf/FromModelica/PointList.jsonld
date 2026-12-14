@@ -46,7 +46,10 @@
         "{\"from\":\"u1\",\"to\":\"con2.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-120,60},{-80,60},{-80,-54},{-12,-54}}))\"}",
         "{\"from\":\"u2\",\"to\":\"con1.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-60},{-60,-60},{-60,54},{-12,54}}))\"}",
         "{\"from\":\"u2\",\"to\":\"con2.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-60},{-60,-60},{-60,-66},{-12,-66}}))\"}"
-      ]
+      ],
+      "LBL:sourceFile": "FromModelica/PointList.mo",
+      "LBL:sourceLine": 2,
+      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block PointList \\\"Block demonstrating point list generation\\\"\",\"digest\":\"a39d0feee14df9a4\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"u1\"],\"line\":4,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput u1\\n    \\\"Input one\\\"\\n    annotation (Placement(transformation(extent={{-140,40},{-100,80}}),\\n        iconTransformation(extent={{-140,40},{-100,80}})),\\n        __cdl(connection(hardwired=true), trend(interval=60, enable=true)));\",\"digest\":\"2644250d92ec0049\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"u2\"],\"line\":10,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput u2\\n    \\\"Input two\\\"\\n    annotation (Placement(transformation(extent={{-140,-80},{-100,-40}}),\\n        iconTransformation(extent={{-140,-80},{-100,-40}})),\\n        __cdl(connection(hardwired=false), trend(interval=120, enable=true)));\",\"digest\":\"2fb3fccd2d44d117\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"y1\"],\"line\":16,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y1\\n    \\\"Output one\\\"\\n    annotation (Placement(transformation(extent={{100,-80},{140,-40}}),\\n      iconTransformation(extent={{100,40},{140,80}})),\\n      __cdl(connection(hardwired=true), trend(interval=60, enable=true)));\",\"digest\":\"ec34e40e10c7c671\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"y2\"],\"line\":22,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y2\\n    \\\"Output two\\\"\\n    annotation (Placement(transformation(extent={{100,40},{140,80}}),\\n        iconTransformation(extent={{100,-80},{140,-40}})),\\n        __cdl(connection(hardwired=false), trend(interval=60, enable=true)));\",\"digest\":\"dfcfa1309e34d4fc\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"con1\"],\"line\":28,\"text\":\"MyController con1\\n    \\\"Subcontroller one\\\"\\n    annotation (__cdl(propagate(instance=\\\"subCon1\\\", generatePointlist=true),\\n                      propagate(instance=\\\"subCon2\\\", generatePointlist=true),\\n                      propagate(instance=\\\"subCon2.u\\\", connection(hardwired=true), trend(interval=120, enable=true))),\\n                Placement(transformation(extent={{-10,50},{10,70}})));\",\"digest\":\"6468b1ed8baa29aa\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"con2\"],\"line\":35,\"text\":\"MyController con2\\n   \\\"Subcontroller two\\\"\\n    annotation (__cdl(generatePointlist=true),\\n                Placement(transformation(extent={{-10,-70},{10,-50}})));\",\"digest\":\"7e7e8866857ef22b\"},{\"text\":\"\\n\\n\"},{\"part\":\"section\",\"name\":\"equation\",\"line\":40,\"text\":\"equation\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u1\",\"to\":\"con1.u1\",\"line\":41,\"text\":\"connect(u1, con1.u1) annotation (Line(points={{-120,60},{-80,60},{-80,66},{-12,\\n          66}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u1\",\"to\":\"con2.u1\",\"line\":43,\"text\":\"connect(u1, con2.u1) annotation (Line(points={{-120,60},{-80,60},{-80,-54},{-12,\\n          -54}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u2\",\"to\":\"con1.u2\",\"line\":45,\"text\":\"connect(u2, con1.u2) annotation (Line(points={{-120,-60},{-60,-60},{-60,54},{-12,\\n          54}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u2\",\"to\":\"con2.u2\",\"line\":47,\"text\":\"connect(u2, con2.u2) annotation (Line(points={{-120,-60},{-60,-60},{-60,-66},{\\n          -12,-66}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"con1.y\",\"to\":\"y2\",\"line\":49,\"text\":\"connect(con1.y, y2)\\n    annotation (Line(points={{12,60},{120,60}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"con2.y\",\"to\":\"y1\",\"line\":51,\"text\":\"connect(con2.y, y1)\\n    annotation (Line(points={{12,-60},{120,-60}}, color={0,0,127}));\"},{\"text\":\"\\n\\n\"},{\"part\":\"annotation\",\"line\":54,\"text\":\"annotation (\\n  __cdl(generatePointlist=true, controlledDevice=\\\"Test device\\\"),\\n  defaultComponentName=\\\"poiLis\\\",\\n  Icon(coordinateSystem(preserveAspectRatio=false), graphics={\\n        Rectangle(\\n        extent={{-100,-100},{100,100}},\\n        lineColor={0,0,127},\\n        fillColor={255,255,255},\\n        fillPattern=FillPattern.Solid),\\n        Text(\\n          lineColor={0,0,255},\\n          extent={{-100,100},{100,140}},\\n          textString=\\\"%name\\\")}),\\n    Diagram(coordinateSystem(preserveAspectRatio=false)));\",\"digest\":\"c694b6cdf9a93e6b\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":68,\"text\":\"end PointList;\"},{\"text\":\"\\n\"}]"
     },
     {
       "@id": "ex:FromModelica.PointList.con1",
@@ -66,7 +69,8 @@
         }
       ],
       "S231:label": "con1",
-      "LBL:annotation": "(__cdl(\n\tpropagate(\n\tinstance=\"subCon1\",\n\tgeneratePointlist=true),\n\tpropagate(\n\tinstance=\"subCon2\",\n\tgeneratePointlist=true),\n\tpropagate(\n\tinstance=\"subCon2.u\",\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=120,\n\tenable=true))), Placement(transformation(extent={{-10,50},{10,70}})))"
+      "LBL:annotation": "(__cdl(\n\tpropagate(\n\tinstance=\"subCon1\",\n\tgeneratePointlist=true),\n\tpropagate(\n\tinstance=\"subCon2\",\n\tgeneratePointlist=true),\n\tpropagate(\n\tinstance=\"subCon2.u\",\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=120,\n\tenable=true))), Placement(transformation(extent={{-10,50},{10,70}})))",
+      "LBL:sourceLine": 28
     },
     {
       "@id": "ex:FromModelica.PointList.con1.y",
@@ -93,7 +97,8 @@
         }
       ],
       "S231:label": "con2",
-      "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true), Placement(transformation(extent={{-10,-70},{10,-50}})))"
+      "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true), Placement(transformation(extent={{-10,-70},{10,-50}})))",
+      "LBL:sourceLine": 35
     },
     {
       "@id": "ex:FromModelica.PointList.con2.y",
@@ -116,7 +121,8 @@
         }
       ],
       "S231:label": "u1",
-      "LBL:annotation": "(Placement(transformation(extent={{-140,40},{-100,80}}),iconTransformation(extent={{-140,40},{-100,80}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
+      "LBL:annotation": "(Placement(transformation(extent={{-140,40},{-100,80}}),iconTransformation(extent={{-140,40},{-100,80}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))",
+      "LBL:sourceLine": 4
     },
     {
       "@id": "ex:FromModelica.PointList.u2",
@@ -133,7 +139,8 @@
         }
       ],
       "S231:label": "u2",
-      "LBL:annotation": "(Placement(transformation(extent={{-140,-80},{-100,-40}}),iconTransformation(extent={{-140,-80},{-100,-40}})), __cdl(\n\tconnection(\n\thardwired=false),\n\ttrend(\n\tinterval=120,\n\tenable=true)))"
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-80},{-100,-40}}),iconTransformation(extent={{-140,-80},{-100,-40}})), __cdl(\n\tconnection(\n\thardwired=false),\n\ttrend(\n\tinterval=120,\n\tenable=true)))",
+      "LBL:sourceLine": 10
     },
     {
       "@id": "ex:FromModelica.PointList.y1",
@@ -142,7 +149,8 @@
       "S231:description": "Output one",
       "S231:graphics": "Placement(transformation(extent={{100,-80},{140,-40}}),iconTransformation(extent={{100,40},{140,80}}))",
       "S231:label": "y1",
-      "LBL:annotation": "(Placement(transformation(extent={{100,-80},{140,-40}}),iconTransformation(extent={{100,40},{140,80}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
+      "LBL:annotation": "(Placement(transformation(extent={{100,-80},{140,-40}}),iconTransformation(extent={{100,40},{140,80}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))",
+      "LBL:sourceLine": 16
     },
     {
       "@id": "ex:FromModelica.PointList.y2",
@@ -151,7 +159,8 @@
       "S231:description": "Output two",
       "S231:graphics": "Placement(transformation(extent={{100,40},{140,80}}),iconTransformation(extent={{100,-80},{140,-40}}))",
       "S231:label": "y2",
-      "LBL:annotation": "(Placement(transformation(extent={{100,40},{140,80}}),iconTransformation(extent={{100,-80},{140,-40}})), __cdl(\n\tconnection(\n\thardwired=false),\n\ttrend(\n\tinterval=60,\n\tenable=true)))"
+      "LBL:annotation": "(Placement(transformation(extent={{100,40},{140,80}}),iconTransformation(extent={{100,-80},{140,-40}})), __cdl(\n\tconnection(\n\thardwired=false),\n\ttrend(\n\tinterval=60,\n\tenable=true)))",
+      "LBL:sourceLine": 22
     }
   ]
 }

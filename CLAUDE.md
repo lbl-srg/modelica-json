@@ -43,6 +43,8 @@ cd modelica-json && npm install
 npm test                                          # all tests and the linter (standard); about 2 minutes
 npx mocha --timeout 120000 test/test_roundtrip.js # round trip only; about 1 second, MODELICAPATH not needed
 npx standard                                      # linter only
+npx mocha --timeout 120000 test/test_cxfToModelica.js # requirements of obc#174, with the byte-identical round trip
+node app.js -i X.jsonld -d out                    # CXF to CDL, also for a directory of CXF files
 node test/roundtrip/compare.js A.mo B.mo [--profile fidelity] [--canonical]
 node test/roundtrip/simulate.js [--filter REGEX] [--deep]  # simulates G36 in Docker; about 20 minutes
 ```
@@ -52,9 +54,15 @@ but can be empty.
 
 ## Constraints
 
-- CDL, and the way this package exports CDL to CXF, can't be changed for the
-  round trip. The CXF-to-CDL translator works with the CXF references as they
-  are. Something CXF doesn't record is a `CXF_LOSSES` rule in
+- CDL, and the S231 terms that this package exports to CXF, can't be changed
+  for the round trip. The export may only add `LBL:` properties (see
+  `docs/cxf-namespaces.md`), and the translator must also work without them.
+- CDL -> CXF -> CDL must be byte-identical (EQ-1 of lbl-srg/obc#174), which
+  `test/test_cxfToModelica.js` checks. The S231 data stays authoritative: the
+  source text in `LBL:sourceLayout` is only used while the S231 data is the one
+  it was exported with.
+- `test/test_roundtrip.js` checks what is written from the S231 data alone.
+  Something CXF doesn't record is a `CXF_LOSSES` rule in
   `lib/cdlEquivalence.js` if it doesn't change what a controller computes, and
   a question for a person if it does.
 - Don't add a Modelica simulator, such as OpenModelica, as a dependency. The

@@ -1,34 +1,137 @@
 # CXF-to-CDL Translator
 
-`lib/cxfToModelica.js` translates a CXF JSON-LD document back into Modelica/CDL source code, including its `within` clause.
+The translator writes CDL (Modelica source) from CXF. It implements the
+requirements of [lbl-srg/obc#174](https://github.com/lbl-srg/obc/issues/174),
+whose numbers are given in parentheses.
 
-## Usage
+## Command line
+
+```bash
+# A: one file. The composite blocks that it uses are only referenced.
+node app.js -i Controller.jsonld -d out
+
+# B: one file, and the composite blocks that it uses, recursively
+node app.js -i Controller.jsonld -d out --recursive --cxf-path dir1:dir2
+
+# C: all the CXF files of a directory and its subdirectories
+node app.js -i cxf -d out
+
+# D: as C, and the composite blocks of other packages that they use
+node app.js -i cxf -d out --recursive --cxf-path dir1
+```
+
+| Option | Meaning |
+|---|---|
+| `--recursive` | Also translate the composite blocks that are used, if their CXF is in `--cxf-path`. |
+| `--cxf-path` | Directories in which the CXF of the used classes is looked up. The default is the environment variable `CXFPATH`. Without `--recursive`, these files only give the types of the parameters of the used blocks. |
+| `--no-connection-lines` | Don't draw the connections for which the CXF has no line. |
+
+The output is written to `<directory>/modelica/`:
+
+- Each class has its own `.mo` file, at the path given by its identifier (FR-4).
+- Each package has a `package.mo` and a `package.order`. A `package.mo` that is
+  neither in the CXF nor in the output directory is generated. One that exists
+  in the output directory is kept, and its `package.order` is completed.
+- If any file can't be translated, nothing is written, and the exit code is 1
+  (ER-4).
+
+A class is found by its identifier in the CXF, whatever the names of the files
+and directories. It is an error if a class is defined in two files, or
+contains itself. Elementary CDL blocks are never translated (FR-12).
+
+For each composite block that is used, the translator reports whether it was
+generated, resolved to an existing file (in the output directory or in
+`MODELICAPATH`), or left unresolved (FR-11). It warns if the version of the
+Modelica Buildings Library in `MODELICAPATH` is not the one that the CXF was
+generated against (`LBL:version`, `LBL:uses`).
+
+## Byte-identical round trip (EQ-1)
+
+CDL → CXF → CDL gives the same bytes, including the order, the comments and
+the line breaks, if the CXF was exported by this package and not changed. See
+"The source layout" in [cxf-namespaces.md](cxf-namespaces.md).
+
+If the CXF was changed after it was exported, the parts that changed are
+written from the S231 data, and the rest of the file is kept. A component or
+connection that was added goes to the end of its section.
+
+Without the source layout, as for the CXF of another tool:
+
+- **Order (D-2, D-3):** constants, parameters, inputs, outputs and blocks, each
+  in the order of the CXF, then the connections in the order of the CXF.
+- **Placement:** components without graphics are placed automatically, with the
+  inputs on the left, the outputs on the right, and the blocks in columns that
+  follow the connections. If only some blocks have no graphics, they are
+  placed at the top right.
+- **Connections** without a line are drawn with horizontal and vertical segments.
+
+## API
 
 ```js
 const { cxfToModelica, cxfToModelicaWithWarnings } = require('./lib/cxfToModelica.js')
 
-const modelicaSource = cxfToModelica(cxfJson, {
-  library: [cxfCoreJson], // optional array of parsed CXF docs for instantiated classes
-  validate: true          // default true: validates S231 types/predicates against s231ClassesProperties.ttl
+const { modelica, warnings } = cxfToModelicaWithWarnings(cxf, {
+  library: [cxfCore],     // parsed CXF of the classes that are used
+  source: text,           // content of the CXF file, for the line numbers in the messages
+  fileName: 'A.jsonld',   // for the messages
+  validate: true,         // reject S231 terms that don't exist
+  sourceLayout: true,     // use LBL:sourceLayout
+  autoLayout: true,       // place the components without graphics
+  connectionLines: true   // draw the connections without a line
 })
-
-const { modelica, warnings } = cxfToModelicaWithWarnings(cxfJson, { library: [cxfCoreJson] })
 ```
 
-## How Translation Works
+`translateCxfFiles()` in `lib/cxfPackage.js` translates files and directories,
+as the command line does.
 
-1. **S231 Schema Validation (`validate !== false`)**
-   - Checks that the input has a non-empty `@graph` (or single node with `@id`) and that every `S231:` class, predicate, and reference IRI exists in `lib/s231ClassesProperties.ttl`.
-   - `S231_SSPC:`, `LBL:`, `qudt:`, `modelica:`, and `ex:` terms are permitted alongside `S231:`.
+## Validation, errors and warnings
 
-2. **Type & Attribute Reconstruction**
-   - **Data types:** Prefers `LBL:hasSIType` (for `Modelica.SIunits.*` / `Modelica.Units.SI.*` types), then `S231:isOfDataType` (builtins and enumerations), then enumeration literal inference from `S231:value`, comparisons (`==`, `<>`), or `options.library` bindings, falling back to `Real`.
-   - **Units & quantities:** Uses `qudt.fromCxf()` (handling `qudt:hasUnit`, `qudt:isDeltaQuantity`, `qudt:hasQuantityKind`, `S231:unit`, `S231:displayUnit`, `S231:quantity`). Quantities are canonicalized through QUDT, so alias strings may be normalized to their standardized QUDT quantity name on round-trip. For `Modelica.SIunits.*` / `Modelica.Units.SI.*` types, attributes matching the SI type's built-in defaults are omitted unless marked `final`.
-   - **Modifiers & values:** Restores `S231:isFinal` on top-level declarations and sub-instance modifications, and `S231_SSPC:finalAttribute` on attribute modifications. String literal values preserve Modelica escape sequences directly in `S231:value`.
+Errors (`CxfError`) and warnings name the node, with its line in the CXF and,
+if it is known, the line of the CDL source (ER-1):
 
-3. **Annotations & Connections**
-   - When `LBL:annotation` or `LBL:connectionDetail` is present, annotations (`Placement`, `Icon`, `Diagram`, `Dialog`, `Documentation`, `__cdl`, `__Buildings`) and `connect(...)` `Line(...)` / descriptions are reproduced losslessly.
-   - When `LBL:` properties are absent (e.g., translating external `S231:`-only CXF), the translator falls back to `S231:graphics`, `S231:icon`, `S231:diagram`, `S231:documentation`, `S231:generatePointlist`, `S231:controlledDevice`, and `S231:isConnectedTo`.
+```
+Unknown S231 type "S231:RealOutpt" on node ex:A.B.y (B.jsonld:120, from A/B.mo:16)
+```
 
-4. **Warnings (`cxfToModelicaWithWarnings`)**
-   - Emits structured warnings (`{ code, nodeId, message }`) for `missing-graphics`, `extension-block`, `unresolved-reference`, unquoted string modifications without `options.library`, and unrecorded parameter types.
+**Errors:** a file that is not JSON or not a CXF graph (FR-2), an unknown S231
+class or property (FR-3), a component without a class (ER-1), and a reference
+of the class to a node that is not defined (ER-3).
+
+| Warning | Meaning |
+|---|---|
+| `unknown-elementary-block`, `unknown-member` | `CXF-Core.jsonld` or the library doesn't have this elementary block, or this input, output or parameter of a block (FR-3). |
+| `unresolved-reference` | The class of a component is not in the library. |
+| `undefined-component` | A connection refers to a component that the class doesn't have (ER-3). |
+| `lost-property` | A property has no CDL equivalent (ER-2). |
+| `missing-graphics` | A component has no `S231:graphics`. |
+| `extension-block` | An extension block is written as a reference to its FMU (`S231:hasFmuPath`), or it has none (FR-13). |
+| `source-changed` | A part was changed after the export, so its format and comments are lost. |
+| `stale-annotation` | `LBL:annotation` differs from the S231 properties, which are used. |
+| `invalid-layout` | `LBL:sourceLayout` or `LBL:connectionDetail` can't be read, and is ignored. |
+| `not-in-s231` | The source has code that S231 doesn't record, such as an equation. It is copied from the source layout. |
+| `missing-condition` | A conditional component has no condition. |
+| `inferred-type`, `unquoted-modification` | The type of a parameter is not recorded, so it is inferred, or a string may lack its quotes. |
+
+## How a class is written from its S231 data
+
+- **Data types:** `LBL:hasSIType`, then `S231:isOfDataType`, then what follows
+  from `S231:value`, from comparisons with enumeration literals, or from the
+  `library`. Otherwise `Real`.
+- **Units and quantities:** through `qudt.fromCxf()`, so an alias may be
+  replaced by the QUDT name of the quantity.
+- **Class names** are written with all their packages. A relative name in the
+  CXF, such as `CDL.Reals.Add`, is looked up in the library.
+- **Annotations:** the S231 properties, and from `LBL:annotation` those that
+  S231 doesn't record.
+- **Namespaces:** any prefix and any namespace of the classes is accepted. A
+  remote `@context` is rejected.
+
+## Known limits
+
+- The export fails for a connection of one element of an array of blocks, such
+  as `connect(mul[1].y, y[1])`, until lbl-srg/modelica-json#357 is merged. The
+  translator reads such connections.
+- The classes of a file that is not encoded in UTF-8, or that stores several
+  classes, are exported without a source layout, with a warning.
+- All packages of `A.B` have the identifier `ex:A.B.package` in the export, so
+  the translator takes the name of a package from its label.

@@ -7,6 +7,7 @@ const se = require('./lib/semanticExtractor.js')
 const ce = require('./lib/cxfExtractor.js')
 const dc = require('./lib/cdlDoc.js')
 const cc = require('./lib/cdlCompliance.js')
+const cp = require('./lib/cxfPackage.js')
 
 const logger = require('winston')
 const path = require('path')
@@ -48,7 +49,7 @@ parser.addArgument(
   ['-i', '--input'],
   {
     help: "Modelica file, package directory or class name, such as 'Buildings.Controls.OBC.CDL.Reals.Add'. " +
-      "With the output 'modelica', a JSON file or a directory of JSON files."
+      "With the output 'modelica', a JSON file or a directory of JSON files, or a CXF file (.jsonld) or a directory of CXF files."
   }
 )
 parser.addArgument(
@@ -67,7 +68,8 @@ parser.addArgument(
       "'cxf' exports the input class and its used classes if the input class is CDL-compliant, otherwise the instances " +
       "annotated with __cdl(isControls=true), otherwise this is an error. 'cxf-core' writes 'CXF-Core.jsonld', " +
       "with the CXF of the input classes, except the classes of the Validation packages, but not of the classes they use. The default is 'modelica' " +
-      "for a JSON file or a directory that only contains JSON files, and 'json' otherwise.",
+      "for a JSON or CXF file or a directory that only contains such files, and 'json' otherwise. " +
+      "'modelica' translates CXF to CDL, with one file for each class, and the files 'package.mo' and 'package.order' of the packages.",
     defaultValue: null
   }
 )
@@ -114,6 +116,33 @@ parser.addArgument(
   }
 )
 parser.addArgument(
+  ['--recursive'],
+  {
+    help: 'With a CXF input, also translate the composite blocks that the input classes use, recursively, ' +
+      'if their CXF is found in --cxf-path. Without this option, they are only referenced.',
+    action: 'storeTrue'
+  }
+)
+parser.addArgument(
+  ['--cxf-path'],
+  {
+    help: `With a CXF input, directories in which the CXF of the used classes is looked up, separated by '${path.delimiter}', ` +
+      'including their subdirectories. The classes are found by their identifier, whatever the names of the files. ' +
+      'The default is the environment variable CXFPATH.',
+    defaultValue: process.env.CXFPATH ?? '',
+    dest: 'cxfPath'
+  }
+)
+parser.addArgument(
+  ['--no-connection-lines'],
+  {
+    help: 'With a CXF input, do not draw the connections for which the CXF has no line.',
+    action: 'storeFalse',
+    defaultValue: true,
+    dest: 'connectionLines'
+  }
+)
+parser.addArgument(
   ['-p', '--pretty-print', '--prettyPrint'],
   {
     help: 'Pretty print the JSON outputs.',
@@ -150,21 +179,23 @@ parser.addArgument(
 const logFile = 'modelica-json.log'
 
 /**
- * Check if the input is a JSON file, or a directory that contains JSON files and no Modelica file.
+ * Check if the input is a file with one of the given extensions, or a directory that contains such files and no Modelica file.
  * This selects the default output.
  *
  * @param {string} input value of -i/--input
- * @returns {boolean} true for a JSON input
+ * @param {string[]} extensions such as '.json'
+ * @returns {boolean}
  */
-function isJsonInput (input) {
-  if (input.endsWith('.json')) {
+function isInputOfType (input, extensions) {
+  const isOfType = file => extensions.some(extension => file.endsWith(extension))
+  if (isOfType(input)) {
     return true
   }
   if (!fs.existsSync(input) || !fs.statSync(input).isDirectory()) {
     return false
   }
   const files = fs.readdirSync(input, { recursive: true }).map(String)
-  return files.some(file => file.endsWith('.json')) && !files.some(file => file.endsWith('.mo'))
+  return files.some(isOfType) && !files.some(file => file.endsWith('.mo'))
 }
 
 /**
@@ -189,7 +220,7 @@ function getArguments () {
     parser.error('the following arguments are required: -i/--input')
   }
   if (args.output === null) {
-    args.output = isJsonInput(args.input) ? 'modelica' : 'json'
+    args.output = isInputOfType(args.input, ['.json', '.jsonld']) ? 'modelica' : 'json'
   }
   args.outputs = [...new Set(args.output.split(',').map(obj => obj.trim()).filter(Boolean))]
   const unknown = args.outputs.filter(obj => !(obj in OUTPUT_FOLDERS))
@@ -227,12 +258,30 @@ function getArguments () {
   // The output must match the type of the input.
   const isModelica = args.outputs.includes('modelica')
   if (isModelica && args.outputs.length > 1) {
-    parser.error('The output modelica reads JSON files, so it cannot be combined with the other outputs, which read Modelica files.')
+    parser.error('The output modelica reads JSON or CXF files, so it cannot be combined with the other outputs, which read Modelica files.')
   }
-  if (args.input.endsWith('.json') && !isModelica) {
+  if (/\.(json|jsonld)$/.test(args.input) && !isModelica) {
     parser.error('A JSON input requires the output modelica.')
   }
-  if (isModelica) {
+  args.isCxf = isModelica && isInputOfType(args.input, ['.jsonld'])
+  args.cxfPath = args.cxfPath.split(path.delimiter).filter(Boolean)
+  if (!args.isCxf && (args.recursive || !args.connectionLines)) {
+    parser.error('--recursive and --no-connection-lines only apply to a CXF input.')
+  }
+  if (args.isCxf) {
+    if (!fs.existsSync(args.input)) {
+      parser.error(`Cannot find the CXF file ${args.input}.`)
+    }
+    const isDirectory = fs.statSync(args.input).isDirectory()
+    if (isDirectory && isInputOfType(args.input, ['.json'])) {
+      parser.error(`The directory ${args.input} contains both JSON and CXF files: use the directory of the CXF files, such as '${path.join(args.input, 'cxf')}'.`)
+    }
+    const missing = args.cxfPath.find(obj => !fs.existsSync(obj) || !fs.statSync(obj).isDirectory())
+    if (missing !== undefined) {
+      parser.error(`The directory ${missing} of --cxf-path does not exist.`)
+    }
+    args.files = isDirectory ? cp.findCxfFiles(args.input) : [args.input]
+  } else if (isModelica) {
     if (fs.existsSync(args.input) && fs.statSync(args.input).isDirectory()) {
       args.files = ut.findFilesInDir(args.input, '.json').filter(obj => obj.endsWith('.json'))
     } else if (args.input.endsWith('.json') && fs.existsSync(args.input)) {
@@ -388,6 +437,48 @@ function run (args, workDir, outDir) {
 }
 
 /**
+ * Translate CXF files to Modelica, and report which of the composite blocks that they use are available.
+ * Nothing is written if a file can't be translated.
+ *
+ * @param {Object} args arguments, see 'getArguments'
+ * @param {string} outDir output directory
+ */
+function translateCxf (args, outDir) {
+  const modelicaDirectory = path.join(outDir, OUTPUT_FOLDERS.modelica)
+  const lookup = ut.createLookup()
+  const { files, references, classes } = cp.translateCxfFiles({
+    files: args.files,
+    recursive: args.recursive,
+    searchPath: args.cxfPath,
+    modelicaDirectory,
+    connectionLines: args.connectionLines,
+    findModelicaFile: className => lookup.getMoFiles(className)[0],
+    onWarning: warning => logger.warn(warning.message)
+  })
+  // The elementary blocks are referenced in the version of the library that the CXF was generated against.
+  const [cdlFile] = lookup.getMoFiles('Buildings.Controls.OBC.CDL.Constants')
+  const available = cdlFile === undefined ? undefined : ut.getLibraryVersion(cdlFile)
+  const versions = new Set(classes.map(obj => obj.libraries.get('Buildings')).filter(Boolean))
+  versions.forEach((version) => {
+    if (available !== undefined && version !== available) {
+      logger.warn(`The CXF was generated against version ${version} of the Modelica Buildings Library, but MODELICAPATH has version ${available}.`)
+    }
+  })
+  files.forEach((content, file) => ut.writeFile(path.join(modelicaDirectory, file), content))
+  classes.forEach(({ name, modelicaPath }) => logger.info(`Translated ${name} to ${path.join(modelicaDirectory, modelicaPath)}.`))
+  references.forEach(({ name, status, file, usedBy, isExtensionBlock }) => {
+    if (status === 'unresolved') {
+      logger.warn(`Unresolved ${isExtensionBlock ? 'extension block' : 'class'} ${name}, used by ${usedBy.join(', ')}: ` +
+        'its CXF is neither in the input nor in --cxf-path with --recursive, and it is not in MODELICAPATH.')
+    } else if (status === 'resolved') {
+      logger.info(`Resolved ${name} to the existing file ${file}.`)
+    } else {
+      logger.info(`Generated ${name}, used by ${usedBy.join(', ')}.`)
+    }
+  })
+}
+
+/**
  * Run the program.
  */
 function main () {
@@ -409,6 +500,16 @@ function main () {
   warnings.forEach(warning => logger.warn(warning))
 
   const outDir = path.resolve(args.directory)
+  if (args.isCxf) {
+    try {
+      translateCxf(args, outDir)
+    } catch (e) {
+      if (e.name !== 'CxfError') throw e
+      logger.error(`${e.message}\nNo file was written.`)
+      process.exitCode = 1
+    }
+    return
+  }
   if (args.outputs.includes('modelica')) {
     args.files.forEach(jsonFile => pa.convertToModelica(jsonFile, outDir, false))
     return

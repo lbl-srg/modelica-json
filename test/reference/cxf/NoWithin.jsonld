@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -11,7 +12,10 @@
       "S231:hasConstant": {
         "@id": "ex:NoWithin.one"
       },
-      "S231:label": "NoWithin"
+      "S231:label": "NoWithin",
+      "LBL:sourceFile": "NoWithin.mo",
+      "LBL:sourceLine": 1,
+      "LBL:sourceLayout": "[{\"part\":\"header\",\"line\":1,\"text\":\"package NoWithin \\\"Top-level package without within clause\\\"\",\"digest\":\"cb9531716f4c520e\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"one\"],\"line\":2,\"text\":\"constant Integer one = 1 \\\"An integer constant with value 1\\\";\",\"digest\":\"d04ce73c12636085\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":3,\"text\":\"end NoWithin;\"},{\"text\":\"\\n\"}]"
     },
     {
       "@id": "ex:NoWithin.one",
@@ -22,7 +26,8 @@
         "@id": "S231:Integer"
       },
       "S231:label": "one",
-      "S231:value": 1
+      "S231:value": 1,
+      "LBL:sourceLine": 2
     }
   ]
 }

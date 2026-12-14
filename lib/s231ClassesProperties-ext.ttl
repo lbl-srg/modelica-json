@@ -37,6 +37,41 @@ S231_SSPC:BlockExtensionShape
     rdfs:comment "JSON-serialized connect-clause description and Line(...) annotation for lossless round-trip reconstruction" ;
     sh:datatype xsd:string ;
   ] ;
+  sh:property [
+    sh:path LBL:sourceLine ;
+    rdfs:comment "Line of the CDL source on which the declaration starts" ;
+    sh:datatype xsd:integer ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:sourceFile ;
+    rdfs:comment "Path of the CDL source relative to the root of its library" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:sourceLayout ;
+    rdfs:comment "JSON-serialized layout of the CDL source" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:packageOrder ;
+    rdfs:comment "Content of the file package.order of a package" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:version ;
+    rdfs:comment "Version of the library of the class" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:uses ;
+    rdfs:comment "Another library that the class uses, with its version" ;
+    sh:datatype xsd:string ;
+  ] ;
 .
 
 S231_SSPC:ConnectorExtensionShape
@@ -65,6 +100,12 @@ S231_SSPC:ConnectorExtensionShape
     sh:path LBL:annotation ;
     rdfs:comment "Serialized Modelica annotation(...) clause on this connector" ;
     sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path LBL:sourceLine ;
+    rdfs:comment "Line of the CDL source on which the declaration starts" ;
+    sh:datatype xsd:integer ;
+    sh:maxCount 1 ;
   ] ;
 .
 
@@ -101,6 +142,12 @@ S231_SSPC:ParameterExtensionShape
     rdfs:comment "Serialized Modelica annotation(...) clause on this parameter" ;
     sh:datatype xsd:string ;
   ] ;
+  sh:property [
+    sh:path LBL:sourceLine ;
+    rdfs:comment "Line of the CDL source on which the declaration starts" ;
+    sh:datatype xsd:integer ;
+    sh:maxCount 1 ;
+  ] ;
 .
 
 S231_SSPC:ConstantExtensionShape
@@ -129,6 +176,12 @@ S231_SSPC:ConstantExtensionShape
     sh:path LBL:annotation ;
     rdfs:comment "Serialized Modelica annotation(...) clause on this constant" ;
     sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path LBL:sourceLine ;
+    rdfs:comment "Line of the CDL source on which the declaration starts" ;
+    sh:datatype xsd:integer ;
+    sh:maxCount 1 ;
   ] ;
 .
 
@@ -180,5 +233,47 @@ LBL:connectionDetail
   rdfs:label "connection detail" ;
   rdfs:comment "JSON-serialized description and Line(...) annotation for a connect clause, keyed by endpoint names, for lossless round-trip translation" ;
   rdfs:domain S231:Block ;
+  rdfs:range xsd:string ;
+.
+
+LBL:sourceFile
+  a rdf:Property ;
+  rdfs:label "source file" ;
+  rdfs:comment "Path of the CDL source of a class, relative to the root of its library, such as A/B/C.mo" ;
+  rdfs:range xsd:string ;
+.
+
+LBL:sourceLine
+  a rdf:Property ;
+  rdfs:label "source line" ;
+  rdfs:comment "Line of the CDL source on which the declaration of a class or of a component starts" ;
+  rdfs:range xsd:integer ;
+.
+
+LBL:sourceLayout
+  a rdf:Property ;
+  rdfs:label "source layout" ;
+  rdfs:comment "JSON-serialized list of the parts of the CDL source of a class, in order: the text of each declaration and connect clause, and the white space and comments between them. Each text has a digest of the S231 data that it was exported with, and only applies while the S231 data has this digest." ;
+  rdfs:range xsd:string ;
+.
+
+LBL:packageOrder
+  a rdf:Property ;
+  rdfs:label "package order" ;
+  rdfs:comment "Content of the file package.order of a package" ;
+  rdfs:range xsd:string ;
+.
+
+LBL:version
+  a rdf:Property ;
+  rdfs:label "version" ;
+  rdfs:comment "Version of the library of a class, as in the Modelica annotation version" ;
+  rdfs:range xsd:string ;
+.
+
+LBL:uses
+  a rdf:Property ;
+  rdfs:label "uses" ;
+  rdfs:comment "Library that a class uses, with its version, as in the Modelica annotation uses, such as Buildings(version=12.1.0) with the version in quotes" ;
   rdfs:range xsd:string ;
 .

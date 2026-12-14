@@ -2,6 +2,12 @@
 
 CDL → CXF → CDL round-trip verification has two complementary layers: fast AST-based equivalence tests run in `npm test`, and an optional OpenModelica Docker simulation harness for behavioral verification on ASHRAE G36 sequences.
 
+## Byte-identical round trip (`test/test_cxfToModelica.js`)
+
+EQ-1 of [lbl-srg/obc#174](https://github.com/lbl-srg/obc/issues/174) requires that CDL → CXF → CDL gives the same bytes. `test/test_cxfToModelica.js` checks this for every fixture, also after `rdflib` has parsed and serialized the CXF, and tests the other requirements of the issue. On 2026-12-14, the 166 classes of `Buildings.Controls.OBC.ASHRAE.G36` that can be exported (without the `Validation` packages) were byte-identical too.
+
+The tests below check the translation of the S231 data itself. They don't use the source layout, which would give the original text whatever the translator does.
+
 ## 1. AST Equivalence Testing (`test/test_roundtrip.js`, `lib/cdlEquivalence.js`)
 
 `lib/cdlEquivalence.js` parses both the original `.mo` file and the round-tripped `.mo` output into simplified JSON ASTs and normalizes syntactic differences (declaration order, grouped declarations, numeric literal formatting, dotted vs. nested modifications, canonical QUDT units, and qualified type names).
@@ -50,6 +56,11 @@ node test/roundtrip/simulate.js --deep
 node test/roundtrip/simulate.js --filter 'SetPoints.Validation.CoolingCoil$'
 node test/roundtrip/simulate.js --dry
 ```
+
+### Recorded G36 Results (2026-12-14, OpenModelica 1.27.1)
+
+- **Top-level sequences:** 115 of 119 validation models matched. The other 4 were not simulated, as the check of CDL compliance rejects the export of 3 sequences: `AHUs.SingleZone.VAV.Controller`, `AHUs.SingleZone.VAV.Economizers.Controller` and `AHUs.SingleZone.VAV.Economizers.Subsequences.Modulation`, where input connectors of instances are connected together (7.10).
+- **`--deep`:** not run.
 
 ### Recorded G36 Results (2026-11-23, OpenModelica 1.27.1)
 

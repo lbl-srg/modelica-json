@@ -25,7 +25,10 @@
         }
       ],
       "S231:label": "ParameterWithInvalidUnits",
-      "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nThis is the info section.\n</p>\n</html>\"))"
+      "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nThis is the info section.\n</p>\n</html>\"))",
+      "LBL:sourceFile": "FromModelica/ParameterWithInvalidUnits.mo",
+      "LBL:sourceLine": 2,
+      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block ParameterWithInvalidUnits \\\"Block with invalid and unmapped units and quantity kinds\\\"\",\"digest\":\"09e844e59c1583e4\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"dpDes\"],\"line\":3,\"text\":\"parameter Real dpDes(\\n    unit=\\\"Pa\\\",\\n    quantity=\\\"PresureDifference\\\") = 1 \\\"Design pressure difference with typo in quantity\\\";\",\"digest\":\"2bd6a712abb7ac05\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"customPar\"],\"line\":6,\"text\":\"parameter Real customPar(\\n    unit=\\\"customUnit\\\",\\n    displayUnit=\\\"customDisplayUnit\\\",\\n    quantity=\\\"CustomQuantity\\\") = 1 \\\"Parameter with unmapped unit, displayUnit, and quantity\\\";\",\"digest\":\"0136d4175104da8b\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"unmappedUnitValidQuantity\"],\"line\":10,\"text\":\"parameter Real unmappedUnitValidQuantity(\\n    unit=\\\"invalidUnit\\\",\\n    quantity=\\\"Time\\\") = 1 \\\"Parameter with unmapped unit and valid quantity\\\";\",\"digest\":\"b142d03d6c6f6777\"},{\"text\":\"\\n\\n  \"},{\"part\":\"annotation\",\"line\":14,\"text\":\"annotation (Documentation(info=\\\"<html>\\n<p>\\nThis is the info section.\\n</p>\\n</html>\\\"));\",\"digest\":\"08f74a272ab06832\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":19,\"text\":\"end ParameterWithInvalidUnits;\"},{\"text\":\"\\n\"}]"
     },
     {
       "@id": "ex:FromModelica.ParameterWithInvalidUnits.customPar",
@@ -39,7 +42,8 @@
       "S231:label": "customPar",
       "S231:quantity": "CustomQuantity",
       "S231:unit": "customUnit",
-      "S231:value": 1
+      "S231:value": 1,
+      "LBL:sourceLine": 6
     },
     {
       "@id": "ex:FromModelica.ParameterWithInvalidUnits.dpDes",
@@ -54,7 +58,8 @@
       "S231:value": 1,
       "qudt:hasUnit": {
         "@id": "unit:PA"
-      }
+      },
+      "LBL:sourceLine": 3
     },
     {
       "@id": "ex:FromModelica.ParameterWithInvalidUnits.unmappedUnitValidQuantity",
@@ -69,7 +74,8 @@
       "S231:value": 1,
       "qudt:hasQuantityKind": {
         "@id": "q:Time"
-      }
+      },
+      "LBL:sourceLine": 10
     }
   ]
 }

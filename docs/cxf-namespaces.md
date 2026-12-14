@@ -36,6 +36,41 @@ Properties that preserve Modelica/CDL syntax, annotations, and graphics needed f
 | `LBL:annotation` | `xsd:string` | `S231:Block`, `S231:Connector`, `S231:Parameter`, `S231:Constant`, sub-block instances | Serialized Modelica `annotation (...)` clause (`Placement`, `Icon`, `Diagram`, `Dialog`, `Documentation`, `Evaluate`, `defaultComponentName`, `uses`, `__cdl(...)`, `__Buildings(...)`) |
 | `LBL:hasSIType` | `xsd:string` | `S231:Parameter`, `S231:Constant` | Qualified name of the Modelica SI type (`Modelica.SIunits.*` / `Modelica.Units.SI.*`), see the note below |
 | `LBL:connectionDetail` | `xsd:string` | `S231:Block` | JSON-serialized `{ from, to, description, annotation }` for `connect(...)` descriptions and `Line(...)` annotations |
+| `LBL:sourceFile` | `xsd:string` | class node | Path of the CDL source relative to the root of its library, such as `FromModelica/MyController.mo` |
+| `LBL:sourceLine` | `xsd:integer` | class node and component nodes | Line of the CDL source on which the declaration starts, so that a diagnostic about the CXF can point to the source |
+| `LBL:sourceLayout` | `xsd:string` | class node | The order, comments and text of the CDL source, see below |
+| `LBL:packageOrder` | `xsd:string` | package node | Content of `package.order` |
+| `LBL:version` | `xsd:string` | class node | Version of the library of the class, as the Modelica annotation `version` |
+| `LBL:uses` | `xsd:string` | class node | Each other library that the class uses, as the Modelica annotation `uses`, such as `Buildings(version="12.1.0")` |
+
+### The source layout
+
+`LBL:sourceLayout` makes CDL → CXF → CDL byte-identical (EQ-1 of
+[lbl-srg/obc#174](https://github.com/lbl-srg/obc/issues/174)). It is a JSON
+list of the parts of the file, in order (`lib/sourceLayout.js`):
+
+```json
+[{"part":"within","line":1,"text":"within FromModelica;"},{"text":"\n"},
+ {"part":"element","names":["u1"],"line":4,"text":"Buildings... u1 ...;","digest":"158dbf41a4c50d1a"},
+ {"text":"\n\n  // a comment\n  "},
+ {"part":"connect","from":"u1","to":"add2.u1","line":29,"text":"connect(u1, add2.u1) ...;"}]
+```
+
+The S231 data stays authoritative. The `digest` is computed from the S231
+data of the declaration when it is exported. The translator uses the text
+only if the S231 data still has this digest, and otherwise writes the
+declaration from the S231 data, with a `source-changed` warning. So a tool
+that changes a CXF doesn't have to know these properties, and can drop them.
+The digest depends neither on the order of the nodes nor on the prefixes.
+
+The layout contains the whole text of the source, including its comments, so
+whoever gets the CXF can also read these. Removing the `LBL:` properties
+removes them, and the translator then works from the S231 data.
+
+The elementary blocks have none of these properties, as they are never
+written from their CXF, so `CXF-Core.jsonld` doesn't have them either.
+
+---
 
 `LBL:hasSIType` is written for the round trip only. A parameter or constant of
 a Modelica SI type, such as `parameter Modelica.Units.SI.Length len`, is

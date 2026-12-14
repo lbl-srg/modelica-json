@@ -5,7 +5,9 @@
  * decided by lib/cdlEquivalence.js. See test/roundtrip/README.md.
  *
  * The first part tests the equivalence check itself. The second part runs the
- * round trip, and is skipped until the CXF-to-CDL translator exists.
+ * round trip from the S231 data, and is skipped until the CXF-to-CDL translator
+ * exists. That the round trip with the source layout is byte-identical, as
+ * EQ-1 of lbl-srg/obc#174 requires, is tested in test_cxfToModelica.js.
  */
 const as = require('assert')
 const mo = require('mocha')
@@ -317,7 +319,8 @@ mo.describe('CDL -> CXF -> CDL round trip', function () {
             this.skip()
           }
           const cxf = JSON.parse(fs.readFileSync(cxfFile, 'utf8'))
-          const roundTrip = translator.cxfToModelica(cxf)
+          // The source layout would give the original file, whatever the translator does with the S231 data.
+          const roundTrip = translator.cxfToModelica(cxf, { sourceLayout: false, autoLayout: false, connectionLines: false, onWarning: () => {} })
           const result = eq.compareModelica(readFixture(fixture), roundTrip, profile)
           if (gap) {
             as.ok(!result.equivalent,

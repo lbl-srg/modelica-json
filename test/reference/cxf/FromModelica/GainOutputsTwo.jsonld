@@ -30,7 +30,11 @@
         "{\"from\":\"gain.y\",\"to\":\"y1\",\"annotation\":\"(Line(color={0,0,127},points={{4,-2},{84,-2},{84,34}}))\"}",
         "{\"from\":\"gain.y\",\"to\":\"y2\",\"annotation\":\"(Line(color={0,0,127},points={{4,-2},{84,-2},{84,-36}}))\"}",
         "{\"from\":\"u2\",\"to\":\"gain.u\",\"annotation\":\"(Line(color={0,0,127},points={{-102,-18},{-30,-18},{-30,-2},{-20,-2}}))\"}"
-      ]
+      ],
+      "LBL:sourceFile": "FromModelica/GainOutputsTwo.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "LBL:sourceLine": 2,
+      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\r\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block GainOutputsTwo\",\"digest\":\"362383670778848d\"},{\"text\":\"\\r\\n  \"},{\"part\":\"element\",\"names\":[\"gain\"],\"line\":3,\"text\":\"Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter gain(final k=1)\\r\\n    \\\"Gain\\\"\\r\\n    annotation (Placement(transformation(extent={{-18,-12},{2,8}})));\",\"digest\":\"f116d85d5baafdcd\"},{\"text\":\"\\r\\n  \"},{\"part\":\"element\",\"names\":[\"u2\"],\"line\":6,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput u2\\r\\n    \\\"Real input\\\"\\r\\n    annotation (Placement(transformation(extent={{-122,-38},{-82,2}})));\",\"digest\":\"86e9579b2ee4cffd\"},{\"text\":\"\\r\\n  \"},{\"part\":\"element\",\"names\":[\"y2\"],\"line\":9,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y2\\r\\n    \\\"Output 2\\\"\\r\\n    annotation (Placement(transformation(extent={{64,-56},{104,-16}})));\",\"digest\":\"6e41b5d1b3321b5f\"},{\"text\":\"\\r\\n  \"},{\"part\":\"element\",\"names\":[\"y1\"],\"line\":12,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y1\\r\\n    \\\"Output 1\\\"\\r\\n    annotation (Placement(transformation(extent={{64,14},{104,54}})));\",\"digest\":\"bae9097207a05336\"},{\"text\":\"\\r\\n\"},{\"part\":\"section\",\"name\":\"equation\",\"line\":15,\"text\":\"equation\"},{\"text\":\"\\r\\n  \"},{\"part\":\"connect\",\"from\":\"u2\",\"to\":\"gain.u\",\"line\":16,\"text\":\"connect(u2, gain.u) annotation (Line(points={{-102,-18},{-30,-18},{-30,-2},{\\r\\n          -20,-2}},color={0,0,127}));\"},{\"text\":\"\\r\\n  \"},{\"part\":\"connect\",\"from\":\"gain.y\",\"to\":\"y1\",\"line\":18,\"text\":\"connect(gain.y, y1)\\r\\n    annotation (Line(points={{4,-2},{84,-2},{84,34}}, color={0,0,127}));\"},{\"text\":\"\\r\\n  \"},{\"part\":\"connect\",\"from\":\"gain.y\",\"to\":\"y2\",\"line\":20,\"text\":\"connect(gain.y, y2)\\r\\n    annotation (Line(points={{4,-2},{84,-2},{84,-36}}, color={0,0,127}));\"},{\"text\":\"\\r\\n  \"},{\"part\":\"annotation\",\"line\":22,\"text\":\"annotation (Icon(coordinateSystem(preserveAspectRatio=false)), Diagram(\\r\\n        coordinateSystem(preserveAspectRatio=false)));\",\"digest\":\"7bd3450a49ba86e6\"},{\"text\":\"\\r\\n\"},{\"part\":\"end\",\"line\":24,\"text\":\"end GainOutputsTwo;\"},{\"text\":\"\\r\\n\"}]"
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.gain",
@@ -50,7 +54,8 @@
         }
       ],
       "S231:label": "gain",
-      "LBL:annotation": "(Placement(transformation(extent={{-18,-12},{2,8}})))"
+      "LBL:annotation": "(Placement(transformation(extent={{-18,-12},{2,8}})))",
+      "LBL:sourceLine": 3
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.gain.k",
@@ -78,7 +83,8 @@
         "@id": "ex:FromModelica.GainOutputsTwo.gain.u"
       },
       "S231:label": "u2",
-      "LBL:annotation": "(Placement(transformation(extent={{-122,-38},{-82,2}})))"
+      "LBL:annotation": "(Placement(transformation(extent={{-122,-38},{-82,2}})))",
+      "LBL:sourceLine": 6
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.y1",
@@ -87,7 +93,8 @@
       "S231:description": "Output 1",
       "S231:graphics": "Placement(transformation(extent={{64,14},{104,54}}))",
       "S231:label": "y1",
-      "LBL:annotation": "(Placement(transformation(extent={{64,14},{104,54}})))"
+      "LBL:annotation": "(Placement(transformation(extent={{64,14},{104,54}})))",
+      "LBL:sourceLine": 12
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.y2",
@@ -96,7 +103,8 @@
       "S231:description": "Output 2",
       "S231:graphics": "Placement(transformation(extent={{64,-56},{104,-16}}))",
       "S231:label": "y2",
-      "LBL:annotation": "(Placement(transformation(extent={{64,-56},{104,-16}})))"
+      "LBL:annotation": "(Placement(transformation(extent={{64,-56},{104,-16}})))",
+      "LBL:sourceLine": 9
     }
   ]
 }

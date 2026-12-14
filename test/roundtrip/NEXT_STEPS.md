@@ -1,6 +1,22 @@
 # CXF → CDL round trip: state and next steps
 
-Last updated 2026-12-08. See `README.md` in this directory for how the round
+**2026-12-14: requirements of lbl-srg/obc#174.** The translator now meets the
+comments of Michael Wetter in the issue: byte-identical round trip, command
+line, packages, recursive resolution, automatic placement, and line numbers in
+messages. See `docs/cxf-to-cdl-translation.md`. Open points for the maintainers:
+
+- S231 already has `S231:cdlLineNumStart` and `S231:cdlLineNumEnd`. The export
+  writes `LBL:sourceLine` instead, as only `LBL:` properties were to be added.
+  The translator reads both.
+- All packages of `A.B` have the same identifier, `ex:A.B.package`.
+- Three sequences of Buildings 12.1.0 can't be exported to CXF since the check
+  of CDL compliance was merged from master: `Controller`,
+  `Economizers.Controller` and `Economizers.Subsequences.Modulation` of
+  `G36.AHUs.SingleZone.VAV`. They connect input connectors of instances
+  together, which the check rejects (7.10). Either the library or the rule has
+  to change. Until then, `simulate.js` can't compare 4 of the 119 models.
+
+The rest of this file is older. Last updated 2026-12-08. See `README.md` in this directory for how the round
 trip works, and `CLAUDE.md` at the repository root for the environment.
 
 ## Where the work is

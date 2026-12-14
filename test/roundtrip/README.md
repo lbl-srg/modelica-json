@@ -1,8 +1,14 @@
 # CDL → CXF → CDL round trip
 
-The goal is a translator from CXF back to CDL whose output controls are the
-same as those of the original CDL. They don't need to be byte-for-byte
-identical. This directory holds the test setup for it:
+The translator from CXF back to CDL must restore the original files byte for
+byte (EQ-1 of lbl-srg/obc#174), which `../test_cxfToModelica.js` tests. It
+relies on the source layout that the export adds (`LBL:sourceLayout`, see
+`../../docs/cxf-namespaces.md`).
+
+CXF of other tools, and CXF that was changed, is translated from its S231 data.
+The controls must then be the same as those of the original CDL, but not the
+text. This directory holds the test setup for that, so its tests leave the
+layout out (`sourceLayout: false`):
 
 | File | Purpose |
 |---|---|
@@ -54,10 +60,10 @@ Two known limitations:
 
 ### What CXF doesn't record
 
-Neither CDL nor its translation to CXF can be changed, so the translator
-works with the CXF as it is. Where CXF doesn't record something, no
-translator can restore it. These losses are named rules in `CXF_LOSSES`, and
-all built-in profiles ignore all of them (`cxfLosses`). None of them changes
+Neither CDL nor the S231 part of CXF can be changed, so the translator
+works with the S231 data as it is. Where S231 doesn't record something, it can
+only be restored from `LBL:` properties, which the CXF of other tools doesn't
+have. These losses are named rules in `CXF_LOSSES`, and all built-in profiles ignore all of them (`cxfLosses`). None of them changes
 what a controller computes:
 
 | Rule | CXF drops | Example |

@@ -227,7 +227,12 @@ async function roundTripSequences (opts, home) {
       return result
     }
     try {
-      result.text = cxfToModelica(JSON.parse(fs.readFileSync(cxfFile, 'utf8')), { library })
+      result.text = cxfToModelica(JSON.parse(fs.readFileSync(cxfFile, 'utf8')), {
+        library,
+        // With the source layout, the original text would be simulated, and not what the S231 data says.
+        sourceLayout: false,
+        onWarning: () => {}
+      })
     } catch (err) {
       result.error = 'Translation failed: ' + err.message
       return result

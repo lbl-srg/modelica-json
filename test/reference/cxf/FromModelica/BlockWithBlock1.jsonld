@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -16,21 +17,26 @@
         }
       ],
       "S231:description": "A block that instantiates another public and protected block",
-      "S231:label": "BlockWithBlock1"
+      "S231:label": "BlockWithBlock1",
+      "LBL:sourceFile": "FromModelica/BlockWithBlock1.mo",
+      "LBL:sourceLine": 2,
+      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block BlockWithBlock1 \\\"A block that instantiates another public and protected block\\\"\",\"digest\":\"2ed0b109f29360ed\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"bloPub\"],\"line\":3,\"text\":\"Block1 bloPub \\\"A public block\\\";\",\"digest\":\"7891ca12832d20fa\"},{\"text\":\"\\n\"},{\"part\":\"section\",\"name\":\"protected\",\"line\":4,\"text\":\"protected\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"bloPro\"],\"line\":5,\"text\":\"Block1 bloPro \\\"A protected block\\\";\",\"digest\":\"b0a14e62b8209830\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":6,\"text\":\"end BlockWithBlock1;\"},{\"text\":\"\\n\"}]"
     },
     {
       "@id": "ex:FromModelica.BlockWithBlock1.bloPro",
       "@type": "ex:FromModelica.Block1",
       "S231:accessSpecifier": "protected",
       "S231:description": "A protected block",
-      "S231:label": "bloPro"
+      "S231:label": "bloPro",
+      "LBL:sourceLine": 5
     },
     {
       "@id": "ex:FromModelica.BlockWithBlock1.bloPub",
       "@type": "ex:FromModelica.Block1",
       "S231:accessSpecifier": "public",
       "S231:description": "A public block",
-      "S231:label": "bloPub"
+      "S231:label": "bloPub",
+      "LBL:sourceLine": 3
     }
   ]
 }
