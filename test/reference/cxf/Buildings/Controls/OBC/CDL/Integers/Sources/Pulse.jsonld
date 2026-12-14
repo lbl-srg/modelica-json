@@ -2,39 +2,48 @@
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
     "qudt": "http://qudt.org/schema/qudt/",
+    "unit": "http://qudt.org/vocab/unit/",
     "q": "http://qudt.org/vocab/quantitykind/",
-    "unit": "http://qudt.org/vocab/unit/"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse",
       "@type": "S231:ElementaryBlock",
-      "S231:documentation": "info=<html>\n<p>\nBlock that outputs a pulse signal as shown below.\n</p>\n<p align=\\center\\>\n<img src=\\modelica://Buildings/Resources/Images/Controls/OBC/CDL/Integers/Sources/Pulse.png\\\n     alt=\\Pulse.png\\ />\n     </p>\n<p>\nThe pulse signal is generated an infinite number of times, and aligned with <code>time=shift</code>.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nDecember 03, 2020, by Milica Grahovac:<br/>\nRenamed <code>delay</code> parameter to <code>shift</code>.<br/>\nThis is for\n<a href=\\https://github.com/lbl-srg/modelica-buildings/issues/2282\\>Buildings, issue 2282</a>.\n</li>\n<li>\nNovember 12, 2020, by Michael Wetter:<br/>\nReformulated to remove dependency to <code>Modelica.Units.SI</code>.<br/>\nThis is for\n<a href=\\https://github.com/lbl-srg/modelica-buildings/issues/2243\\>Buildings, issue 2243</a>.\n</li>\n<li>\nOctober 19, 2020, by Michael Wetter:<br/>\nRefactored implementation, avoided state events.<br/>\nThis is for\n<a href=\\https://github.com/lbl-srg/modelica-buildings/issues/2170\\>Buildings, issue 2170</a>.\n</li>\n<li>\nSeptember 8, 2020, by Milica Grahovac:<br/>\nFirst implementation, based on the implementation of <code>Real</code> pulse.\n</li>\n</ul>\n</html>",
+      "S231:description": "Generate pulse signal of type Integer",
+      "S231:documentation": "info=<html>\n<p>\nBlock that outputs a pulse signal as shown below.\n</p>\n<p align=\\\"center\\\">\n<img src=\\\"modelica://Buildings/Resources/Images/Controls/OBC/CDL/Integers/Sources/Pulse.png\\\"\n     alt=\\\"Pulse.png\\\" />\n     </p>\n<p>\nThe pulse signal is generated an infinite number of times, and aligned with <code>time=shift</code>.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nDecember 03, 2020, by Milica Grahovac:<br/>\nRenamed <code>delay</code> parameter to <code>shift</code>.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2282\\\">Buildings, issue 2282</a>.\n</li>\n<li>\nNovember 12, 2020, by Michael Wetter:<br/>\nReformulated to remove dependency to <code>Modelica.Units.SI</code>.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2243\\\">Buildings, issue 2243</a>.\n</li>\n<li>\nOctober 19, 2020, by Michael Wetter:<br/>\nRefactored implementation, avoided state events.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2170\\\">Buildings, issue 2170</a>.\n</li>\n<li>\nSeptember 8, 2020, by Milica Grahovac:<br/>\nFirst implementation, based on the implementation of <code>Real</code> pulse.\n</li>\n</ul>\n</html>",
       "S231:hasOutput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.y"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.y"
       },
       "S231:hasParameter": [
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.amplitude"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.amplitude"
         },
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.offset"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.offset"
         },
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.period"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.period"
         },
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.shift"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.shift"
         },
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.width"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.width"
         }
       ],
       "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,0},fillColor={255,255,255},fillPattern=FillPattern.Solid),Line(color={244,125,35},points={{-80,68},{-80,-80}}),Polygon(points={{-80,90},{-88,68},{-72,68},{-80,90}},lineColor={244,125,35},fillColor={244,125,35},fillPattern=FillPattern.Solid),Line(color={255,170,85},points={{-90,-70},{82,-70}}),Text(textString=\"period=%period\",textColor={0,0,0},extent={{-147,-152},{153,-112}}),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,110},{150,150}}),Text(textString=DynamicSelect(\"\",String(y,leftJustified=false,significantDigits=3)),textColor={0,0,0},extent={{226,60},{106,10}}),Line(color={28,108,200},points={{-132,-18}}),Polygon(points={{-80,52},{-68,56},{-68,48},{-80,52}},lineColor={0,0,0},fillColor={135,135,135},pattern=LinePattern.None,fillPattern=FillPattern.Solid),Line(color={135,135,135},points={{-80,52},{-4,52}}),Text(textString=\"%period\",textColor={135,135,135},extent={{-66,80},{-8,56}}),Polygon(points={{-2,52},{-14,56},{-14,48},{-2,52}},lineColor={0,0,0},fillColor={135,135,135},pattern=LinePattern.None,fillPattern=FillPattern.Solid),Line(color={135,135,135},points={{40,34},{72,34}}),Polygon(points={{74,34},{62,38},{62,30},{74,34}},lineColor={0,0,0},fillColor={135,135,135},pattern=LinePattern.None,fillPattern=FillPattern.Solid),Text(textString=\"%shift\",textColor={135,135,135},extent={{38,64},{96,40}}),Line(points={{79,-70},{40,-70},{40,44},{-1,44},{-1,-70},{-41,-70},{-41,44},{-80,44}}),Polygon(points={{90,-70},{68,-62},{68,-78},{90,-70}},lineColor={244,125,35},fillColor={244,125,35},fillPattern=FillPattern.Solid)}",
-      "S231:label": "Pulse"
+      "S231:label": "Pulse",
+      "LBL:annotation": "(defaultComponentName=\"intPul\", Icon(\n\tcoordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,0},fillColor={255,255,255},fillPattern=FillPattern.Solid),Line(color={244,125,35},points={{-80,68},{-80,-80}}),Polygon(points={{-80,90},{-88,68},{-72,68},{-80,90}},lineColor={244,125,35},fillColor={244,125,35},fillPattern=FillPattern.Solid),Line(color={255,170,85},points={{-90,-70},{82,-70}}),Text(textString=\"period=%period\",textColor={0,0,0},extent={{-147,-152},{153,-112}}),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,110},{150,150}}),Text(textString=DynamicSelect(\"\",String(y,leftJustified=false,significantDigits=3)),textColor={0,0,0},extent={{226,60},{106,10}}),Line(color={28,108,200},points={{-132,-18}}),Polygon(points={{-80,52},{-68,56},{-68,48},{-80,52}},lineColor={0,0,0},fillColor={135,135,135},pattern=LinePattern.None,fillPattern=FillPattern.Solid),Line(color={135,135,135},points={{-80,52},{-4,52}}),Text(textString=\"%period\",textColor={135,135,135},extent={{-66,80},{-8,56}}),Polygon(points={{-2,52},{-14,56},{-14,48},{-2,52}},lineColor={0,0,0},fillColor={135,135,135},pattern=LinePattern.None,fillPattern=FillPattern.Solid),Line(color={135,135,135},points={{40,34},{72,34}}),Polygon(points={{74,34},{62,38},{62,30},{74,34}},lineColor={0,0,0},fillColor={135,135,135},pattern=LinePattern.None,fillPattern=FillPattern.Solid),Text(textString=\"%shift\",textColor={135,135,135},extent={{38,64},{96,40}}),Line(points={{79,-70},{40,-70},{40,44},{-1,44},{-1,-70},{-41,-70},{-41,44},{-80,44}}),Polygon(points={{90,-70},{68,-62},{68,-78},{90,-70}},lineColor={244,125,35},fillColor={244,125,35},fillPattern=FillPattern.Solid)}), Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs a pulse signal as shown below.\n</p>\n<p align=\\\"center\\\">\n<img src=\\\"modelica://Buildings/Resources/Images/Controls/OBC/CDL/Integers/Sources/Pulse.png\\\"\n     alt=\\\"Pulse.png\\\" />\n     </p>\n<p>\nThe pulse signal is generated an infinite number of times, and aligned with <code>time=shift</code>.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nDecember 03, 2020, by Milica Grahovac:<br/>\nRenamed <code>delay</code> parameter to <code>shift</code>.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2282\\\">Buildings, issue 2282</a>.\n</li>\n<li>\nNovember 12, 2020, by Michael Wetter:<br/>\nReformulated to remove dependency to <code>Modelica.Units.SI</code>.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2243\\\">Buildings, issue 2243</a>.\n</li>\n<li>\nOctober 19, 2020, by Michael Wetter:<br/>\nRefactored implementation, avoided state events.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2170\\\">Buildings, issue 2170</a>.\n</li>\n<li>\nSeptember 8, 2020, by Milica Grahovac:<br/>\nFirst implementation, based on the implementation of <code>Real</code> pulse.\n</li>\n</ul>\n</html>\"))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"booPul.y\",\"to\":\"booToInt.u\",\"annotation\":\"(Line(color={255,0,255},points={{-18,0},{18,0}}))\"}",
+        "{\"from\":\"booToInt.y\",\"to\":\"y\",\"annotation\":\"(Line(color={255,127,0},points={{42,0},{100,0}}))\"}"
+      ]
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.amplitude",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.amplitude",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Amplitude of pulse",
@@ -45,24 +54,24 @@
       "S231:value": 1
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booPul",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booPul",
       "S231:hasInstance": {
-        "@id": "http://example.org#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booPul.y"
+        "@id": "ex:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booPul.y"
       }
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booToInt",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booToInt",
       "S231:hasInstance": [
         {
-          "@id": "http://example.org#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booToInt.u"
+          "@id": "ex:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booToInt.u"
         },
         {
-          "@id": "http://example.org#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booToInt.y"
+          "@id": "ex:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booToInt.y"
         }
       ]
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.offset",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.offset",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Offset of output signals",
@@ -73,7 +82,7 @@
       "S231:value": 0
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.period",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.period",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Time for one period",
@@ -87,10 +96,15 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:SEC"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "min",
+        "quantity",
+        "unit"
+      ]
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.shift",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.shift",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Shift time for output",
@@ -104,10 +118,14 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:SEC"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "quantity",
+        "unit"
+      ]
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.width",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.width",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Width of pulse in fraction of period",
@@ -123,26 +141,32 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:UNITLESS"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "max",
+        "min",
+        "unit"
+      ]
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.y",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.y",
       "@type": "S231:IntegerOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output connector with pulse value",
-      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
-      "S231:label": "y"
+      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}))",
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}})))"
     },
     {
-      "@id": "http://example.org#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booPul.y",
+      "@id": "ex:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booPul.y",
       "S231:isConnectedTo": {
-        "@id": "http://example.org#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booToInt.u"
+        "@id": "ex:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booToInt.u"
       }
     },
     {
-      "@id": "http://example.org#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booToInt.y",
+      "@id": "ex:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.booToInt.y",
       "S231:isConnectedTo": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.y"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.Pulse.y"
       }
     }
   ]

@@ -1,26 +1,29 @@
 {
   "@context": {
-    "S231": "http://data.ashrae.org/S231#"
+    "S231": "http://data.ashrae.org/S231#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiMax",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiMax",
       "@type": "S231:ElementaryBlock",
+      "S231:description": "Output the maximum element of the input vector",
       "S231:documentation": "info=<html>\n<p>\nOutputs the maximum element of the input vector.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nMarch 2, 2020, by Michael Wetter:<br/>\nChanged icon to display dynamically the output value.\n</li>\n<li>\nSeptember 14, 2017, by Jianjun Hu:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>",
       "S231:hasInput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiMax.u"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiMax.u"
       },
       "S231:hasOutput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiMax.y"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiMax.y"
       },
       "S231:hasParameter": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiMax.nin"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiMax.nin"
       },
       "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Text(textString=\"max()\",textColor={160,160,164},extent={{-90,36},{90,-36}}),Text(textString=DynamicSelect(\"\",String(y,leftJustified=false,significantDigits=3)),textColor={0,0,0},extent={{226,60},{106,10}})}",
-      "S231:label": "MultiMax"
+      "S231:label": "MultiMax",
+      "LBL:annotation": "(defaultComponentName=\"mulMax\", Icon(\n\tcoordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Text(textString=\"max()\",textColor={160,160,164},extent={{-90,36},{90,-36}}),Text(textString=DynamicSelect(\"\",String(y,leftJustified=false,significantDigits=3)),textColor={0,0,0},extent={{226,60},{106,10}})}), Documentation(\n\tinfo=\"<html>\n<p>\nOutputs the maximum element of the input vector.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nMarch 2, 2020, by Michael Wetter:<br/>\nChanged icon to display dynamically the output value.\n</li>\n<li>\nSeptember 14, 2017, by Jianjun Hu:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>\"))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiMax.nin",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiMax.nin",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Number of input signals",
@@ -29,26 +32,29 @@
       },
       "S231:label": "nin",
       "S231:min": 0,
-      "S231:value": 0
+      "S231:value": 0,
+      "LBL:annotation": "(Dialog(\n\tconnectorSizing=true), HideResult=true)"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiMax.u",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiMax.u",
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input to max function",
-      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,-20}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,-20}}))",
       "S231:isArray": true,
       "S231:label": "u[nin]",
       "S231:numberDimensions": 1,
-      "S231:sizeOfDimensions": "(nin)"
+      "S231:sizeOfDimensions": "(nin)",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,20},{-100,-20}})))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Reals.MultiMax.y",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.MultiMax.y",
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Largest element of the input vector",
-      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
-      "S231:label": "y"
+      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}))",
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}})))"
     }
   ]
 }

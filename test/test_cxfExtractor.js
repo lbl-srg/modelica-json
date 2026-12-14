@@ -146,15 +146,25 @@ mo.describe('cxfExtractor.js', function () {
     const getQudtUnit = ce.__get__('getQudtUnit')
     const getQudtQuantityKind = ce.__get__('getQudtQuantityKind')
     const addAttributesToNode = ce.__get__('addAttributesToNode')
-    const qudtMapping = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'lib', 'units-qudt.json'), 'utf8'))
+    const qudt = require('../lib/qudt.js')
+    const qudtVocab = require('../lib/qudtVocab.js')
     const pinned = JSON.parse(fs.readFileSync(path.join(__dirname, 'qudt', 'qudt-vocab.json'), 'utf8'))
 
-    mo.it('checks every unit mapping against the pinned QUDT release', function () {
-      const table = qudtMapping.units
+    mo.it('checks every minted unit mapping against the pinned QUDT release', function () {
       const vocab = pinned.units
       const out = []
-      for (const [modelica] of Object.entries(table)) {
-        const target = getQudtUnit(modelica).value
+      const modelicaUnits = new Set([
+        ...Object.keys(qudtVocab.ATOMIC_UNITS),
+        ...qudtVocab.MINTED_COMPOUND_UNITS.map(([, , moStr]) => moStr),
+        ...Array.from(qudtVocab.MINTED_PREFIXED_ATOMS).map(ql => qudt.qudtToUnit(ql))
+      ])
+      for (const modelica of modelicaUnits) {
+        const node = getQudtUnit(modelica)
+        if (!node) {
+          out.push(`${modelica} -> null`)
+          continue
+        }
+        const target = node.value
         const entry = vocab[target]
         if (entry === undefined) out.push(`${modelica} -> ${target}: not in QUDT ${pinned.qudtVersion}`)
         else if (entry.deprecated) out.push(`${modelica} -> ${target}: deprecated, use ${entry.replacedBy}`)
@@ -163,11 +173,19 @@ mo.describe('cxfExtractor.js', function () {
     })
 
     mo.it('checks every quantityKind mapping against the pinned QUDT release', function () {
-      const table = qudtMapping.quantityKinds
       const vocab = pinned.quantityKinds
       const out = []
-      for (const [modelica] of Object.entries(table)) {
-        const target = getQudtQuantityKind(modelica).value
+      const quantities = new Set([
+        ...qudtVocab.EXACT_QUANTITY_KINDS,
+        ...Object.keys(qudtVocab.MODELICA_TO_QUDT_QK)
+      ])
+      for (const modelica of quantities) {
+        const node = getQudtQuantityKind(modelica)
+        if (!node) {
+          out.push(`${modelica} -> null`)
+          continue
+        }
+        const target = node.value
         const entry = vocab[target]
         if (entry === undefined) out.push(`${modelica} -> ${target}: not in QUDT ${pinned.qudtVersion}`)
         else if (entry.deprecated) out.push(`${modelica} -> ${target}: deprecated, use ${entry.replacedBy}`)
@@ -182,6 +200,9 @@ mo.describe('cxfExtractor.js', function () {
       as.equal(getQudtUnit('Pa', unitNs).value, unitNs('PA').value)
       as.equal(getQudtUnit('1', unitNs).value, unitNs('UNITLESS').value)
       as.equal(getQudtUnit('cfm', unitNs).value, unitNs('FT3-PER-MIN').value)
+      as.equal(getQudtUnit('kg/kg', unitNs).value, unitNs('KiloGM-PER-KiloGM').value)
+      as.equal(getQudtUnit('m3/(s.m2)', unitNs).value, unitNs('M3-PER-SEC-M2').value)
+      as.equal(getQudtUnit('BtuPerHour', unitNs).value, unitNs('BTU_IT-PER-HR').value)
       as.equal(getQudtUnit('', unitNs), null)
     })
 
@@ -189,12 +210,13 @@ mo.describe('cxfExtractor.js', function () {
       as.equal(getQudtQuantityKind('PressureDifference', qudtQkNs).value, qudtQkNs('Pressure').value)
       as.equal(getQudtQuantityKind('HeatFlowRate', qudtQkNs).value, qudtQkNs('HeatFlowRate').value)
       as.equal(getQudtQuantityKind('SpecificHeatCapacity', qudtQkNs).value, qudtQkNs('SpecificHeatCapacity').value)
-      as.equal(getQudtQuantityKind('TemperatureSlope', qudtQkNs).value, qudtQkNs('TemperaturePerTime').value)
+      as.equal(getQudtQuantityKind('TemperatureSlope', qudtQkNs).value, qudtQkNs('TemperatureRateOfChange').value)
+      as.equal(getQudtQuantityKind('LinearTemperatureCoefficient', qudtQkNs).value, qudtQkNs('LinearThermalExpansion').value)
       as.equal(getQudtQuantityKind('Density', qudtQkNs).value, qudtQkNs('Density').value)
       as.equal(getQudtQuantityKind('', qudtQkNs), null)
     })
 
-    mo.it('adds qudt:hasUnit, S231:hasDisplayUnit, and qudt:hasQuantityKind for mapped values', function () {
+    mo.it('adds qudt:hasUnit, S231:displayUnit literal, and qudt:hasQuantityKind for mapped values', function () {
       const graph = rdflib.graph()
       const node = s231Ns('TestParam')
       const modDict = {
@@ -207,11 +229,12 @@ mo.describe('cxfExtractor.js', function () {
       addAttributesToNode(graph, s231Ns, 'quantity', modDict, node)
 
       as.equal(graph.any(node, qudtNs('hasUnit')).value, unitNs('PER-K').value)
-      as.equal(graph.any(node, s231Ns('hasDisplayUnit')).value, unitNs('DEG_C').value)
+      as.equal(graph.any(node, s231Ns('hasDisplayUnit')), undefined)
+      as.equal(graph.any(node, s231Ns('displayUnit')).value, 'degC')
       as.equal(graph.any(node, qudtNs('hasQuantityKind')).value, qudtQkNs('SpecificHeatCapacity').value)
     })
 
-    mo.it('falls back to S231:unit, S231:displayUnit, and S231:quantity literals and warns on unmapped values', function () {
+    mo.it('falls back to S231:unit, S231:displayUnit, and S231:quantity literals and warns with suggestions on unmapped values', function () {
       const warnings = []
       const origWarn = logger.warn
       logger.warn = function (msg) { warnings.push(msg) }
@@ -219,7 +242,7 @@ mo.describe('cxfExtractor.js', function () {
         const graph = rdflib.graph()
         const node = s231Ns('TestUnmappedParam')
         const modDict = {
-          unit: { value: 'customUnit' },
+          unit: { value: 'kpa' },
           displayUnit: { value: 'customDisplayUnit' },
           quantity: { value: 'PresureDifference' }
         }
@@ -231,10 +254,12 @@ mo.describe('cxfExtractor.js', function () {
         as.equal(graph.any(node, s231Ns('hasDisplayUnit')), undefined)
         as.equal(graph.any(node, qudtNs('hasQuantityKind')), undefined)
 
-        as.equal(graph.any(node, s231Ns('unit')).value, 'customUnit')
+        as.equal(graph.any(node, s231Ns('unit')).value, 'kpa')
         as.equal(graph.any(node, s231Ns('displayUnit')).value, 'customDisplayUnit')
         as.equal(graph.any(node, s231Ns('quantity')).value, 'PresureDifference')
-        as.equal(warnings.length, 3)
+        as.equal(warnings.length, 2)
+        as.ok(warnings[0].includes('kPa (unit:KiloPA)'), `expected kPa suggestion in: ${warnings[0]}`)
+        as.ok(warnings[1].includes('Pressure (q:Pressure)'), `expected Pressure suggestion in: ${warnings[1]}`)
       } finally {
         logger.warn = origWarn
       }
@@ -261,13 +286,13 @@ mo.describe('cxfExtractor.js', function () {
 
         const kCooCoi = findByLabel(graph, 'kCooCoi')
         as.deepEqual(kCooCoi['qudt:hasUnit'], { '@id': 'unit:PER-K' })
-        as.deepEqual(kCooCoi['qudt:hasQuantityKind'], { '@id': 'q:LinearExpansionCoefficient' })
+        as.deepEqual(kCooCoi['qudt:hasQuantityKind'], { '@id': 'q:LinearThermalExpansion' })
         as.equal(kCooCoi['S231:unit'], undefined)
         as.equal(kCooCoi['S231:quantity'], undefined)
 
         const slewRate = findByLabel(graph, 'slewRate')
         as.deepEqual(slewRate['qudt:hasUnit'], { '@id': 'unit:PER-SEC' })
-        as.deepEqual(slewRate['qudt:hasQuantityKind'], { '@id': 'q:TemperaturePerTime' })
+        as.deepEqual(slewRate['qudt:hasQuantityKind'], { '@id': 'q:TemperatureRateOfChange' })
 
         const cp = findByLabel(graph, 'cp')
         as.deepEqual(cp['qudt:hasUnit'], { '@id': 'unit:J-PER-KiloGM-K' })
@@ -275,12 +300,14 @@ mo.describe('cxfExtractor.js', function () {
 
         const TSet = findByLabel(graph, 'TSet')
         as.deepEqual(TSet['qudt:hasUnit'], { '@id': 'unit:K' })
-        as.deepEqual(TSet['S231:hasDisplayUnit'], { '@id': 'unit:DEG_C' })
+        as.equal(TSet['S231:hasDisplayUnit'], undefined)
+        as.equal(TSet['S231:displayUnit'], 'degC')
         as.deepEqual(TSet['qudt:hasQuantityKind'], { '@id': 'q:ThermodynamicTemperature' })
 
         const VFlow = findByLabel(graph, 'VFlow')
         as.deepEqual(VFlow['qudt:hasUnit'], { '@id': 'unit:M3-PER-SEC' })
-        as.deepEqual(VFlow['S231:hasDisplayUnit'], { '@id': 'unit:FT3-PER-MIN' })
+        as.equal(VFlow['S231:hasDisplayUnit'], undefined)
+        as.equal(VFlow['S231:displayUnit'], 'cfm')
         as.deepEqual(VFlow['qudt:hasQuantityKind'], { '@id': 'q:VolumeFlowRate' })
 
         as.equal(warnings.length, 0)
@@ -317,10 +344,162 @@ mo.describe('cxfExtractor.js', function () {
         as.equal(unmappedUnitValidQuantity['S231:unit'], 'invalidUnit')
         as.deepEqual(unmappedUnitValidQuantity['qudt:hasQuantityKind'], { '@id': 'q:Time' })
 
-        as.equal(warnings.length, 5)
+        as.equal(warnings.length, 4)
+        as.ok(warnings.some(w => w.includes('PresureDifference') && w.includes('Pressure (q:Pressure)')))
       } finally {
         logger.warn = origWarn
       }
+    })
+
+    mo.it('only generates S231 classes and properties defined in s231ClassesProperties.ttl across all CXF files', function () {
+      const ttlBody = fs.readFileSync(path.join(__dirname, '..', 'lib', 's231ClassesProperties.ttl'), 'utf8')
+      const schemaGraph = rdflib.graph()
+      rdflib.parse(ttlBody, schemaGraph, 'https://data.ashrae.org/s231.ttl', 'text/turtle')
+      const s231Base = 'http://data.ashrae.org/S231#'
+      const definedTerms = new Set(
+        schemaGraph.statements
+          .filter(st => st.subject.termType === 'NamedNode' && st.subject.value.startsWith(s231Base))
+          .map(st => st.subject.value)
+      )
+
+      const moFiles = [
+        path.join(fromModelicaDir, 'ParameterWithValidUnits.mo'),
+        path.join(fromModelicaDir, 'ParameterWithInvalidUnits.mo')
+      ]
+
+      const warnings = []
+      const origWarn = logger.warn
+      logger.warn = function (msg) { warnings.push(msg) }
+      try {
+        pa.getJsons(moFiles, 'cxf', 'current', true)
+      } finally {
+        logger.warn = origWarn
+      }
+
+      function collectJsonldFiles (dir) {
+        let results = []
+        if (!fs.existsSync(dir)) return results
+        for (const entry of fs.readdirSync(dir)) {
+          const full = path.join(dir, entry)
+          if (fs.statSync(full).isDirectory()) {
+            results = results.concat(collectJsonldFiles(full))
+          } else if (entry.endsWith('.jsonld') && entry !== 'CXF-Core.jsonld') {
+            results.push(full)
+          }
+        }
+        return results
+      }
+
+      const cxfFiles = collectJsonldFiles(cxfFromModelicaDir)
+        .concat(collectJsonldFiles(path.join(__dirname, 'reference', 'cxf')))
+
+      const expandS231 = (term, s231Prefix) => {
+        if (typeof term !== 'string') return null
+        if (term.startsWith('S231:')) return s231Prefix + term.slice('S231:'.length)
+        if (term.startsWith(s231Prefix)) return term
+        return null
+      }
+
+      const isCdlInstanceUri = uri => uri.startsWith(s231Base + 'Buildings.')
+
+      const undefinedTerms = []
+      for (const file of cxfFiles) {
+        const doc = JSON.parse(fs.readFileSync(file, 'utf8'))
+        const s231Prefix = (doc['@context'] && doc['@context'].S231) || s231Base
+        const relFile = path.relative(process.cwd(), file)
+        for (const node of doc['@graph'] || []) {
+          const types = Array.isArray(node['@type']) ? node['@type'] : (node['@type'] ? [node['@type']] : [])
+          for (const t of types) {
+            const uri = expandS231(t, s231Prefix)
+            if (uri && !isCdlInstanceUri(uri) && !definedTerms.has(uri)) {
+              undefinedTerms.push(`${relFile} @type ${t} (${uri})`)
+            }
+          }
+          for (const [pred, val] of Object.entries(node)) {
+            const predUri = expandS231(pred, s231Prefix)
+            if (predUri && !definedTerms.has(predUri)) {
+              undefinedTerms.push(`${relFile} predicate ${pred} (${predUri})`)
+            }
+            const items = Array.isArray(val) ? val : [val]
+            for (const item of items) {
+              const objUri = item && typeof item === 'object' && item['@id'] ? expandS231(item['@id'], s231Prefix) : null
+              if (objUri && !isCdlInstanceUri(objUri) && !definedTerms.has(objUri)) {
+                undefinedTerms.push(`${relFile} object ${item['@id']} (${objUri})`)
+              }
+            }
+          }
+        }
+      }
+      as.deepStrictEqual(undefinedTerms, [], `Undefined S231 term(s) generated:\n  ${undefinedTerms.join('\n  ')}`)
+    })
+  })
+
+  mo.describe('Modelica text in the CXF files', function () {
+    // Returns the position of the first bracket that is not matched, or -1 if they all match.
+    // Brackets in Modelica string literals, e.g. in a Documentation annotation, are not counted.
+    function firstUnmatchedBracket (text) {
+      const opening = { ')': '(', '}': '{', ']': '[' }
+      const stack = []
+      let inString = false
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i]
+        if (inString) {
+          if (c === '\\') i++
+          else if (c === '"') inString = false
+        } else if (c === '"') {
+          inString = true
+        } else if ('({['.includes(c)) {
+          stack.push(i)
+        } else if (c in opening) {
+          if (stack.length === 0 || text[stack.pop()] !== opening[c]) return i
+        }
+      }
+      return stack.length > 0 ? stack.pop() : (inString ? text.length : -1)
+    }
+
+    mo.it('finds unmatched brackets, outside string literals only', function () {
+      as.equal(firstUnmatchedBracket('Placement(transformation(extent={{-10,-10},{10,10}}))'), -1)
+      as.equal(firstUnmatchedBracket('Placement(transformation(extent={{-10,-10},{10,10}})))'), 53)
+      as.equal(firstUnmatchedBracket('Placement(transformation(extent={{-10,-10},{10,10}})'), 9)
+      as.equal(firstUnmatchedBracket('f({1,2)}'), 6)
+      as.equal(firstUnmatchedBracket('Documentation(info="<p>(x</p>", revisions="a \\"(\\" b")'), -1)
+    })
+
+    mo.it('has balanced brackets in the graphics and annotations of the reference CXF files and CXF-Core.jsonld', function () {
+      // json2mo/graphic.js once closed each transformation of a Placement twice, and the references were
+      // regenerated with the extra parenthesis. The comparison with the references cannot find such an error.
+      function collectJsonldFiles (dir) {
+        return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+          const full = path.join(dir, entry.name)
+          if (entry.isDirectory()) return collectJsonldFiles(full)
+          return entry.name.endsWith('.jsonld') ? [full] : []
+        })
+      }
+      const cxfFiles = collectJsonldFiles(path.join(__dirname, 'reference', 'cxf'))
+        .concat([path.join(__dirname, '..', 'CXF-Core.jsonld')])
+
+      let checked = 0
+      const unbalanced = []
+      function check (value, key, file) {
+        if (Array.isArray(value)) {
+          value.forEach(item => check(item, key, file))
+        } else if (value !== null && typeof value === 'object') {
+          if (typeof value['@value'] === 'string') return check(value['@value'], key, file)
+          Object.entries(value).forEach(([childKey, child]) => check(child, childKey, file))
+        } else if (typeof value === 'string' && /(^|:)(graphics|annotation)$/.test(key)) {
+          checked++
+          const position = firstUnmatchedBracket(value)
+          if (position !== -1) {
+            unbalanced.push(`${path.relative(path.join(__dirname, '..'), file)} ${key}: ` +
+              `${value.slice(Math.max(0, position - 60), position)} >>>${value.slice(position, position + 20)}`)
+          }
+        }
+      }
+      cxfFiles.forEach(file => check(JSON.parse(fs.readFileSync(file, 'utf8')), null, file))
+
+      as.ok(checked > 0, 'No graphics or annotations were found in the CXF files.')
+      as.deepStrictEqual(unbalanced, [],
+        `${unbalanced.length} graphics or annotation string(s) with unmatched brackets:\n  ${unbalanced.slice(0, 20).join('\n  ')}`)
     })
   })
 })

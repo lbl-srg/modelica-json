@@ -1,49 +1,55 @@
 {
   "@context": {
-    "S231": "http://data.ashrae.org/S231#"
+    "S231": "http://data.ashrae.org/S231#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Equal",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Equal",
       "@type": "S231:ElementaryBlock",
+      "S231:description": "Output y is true, if input u1 is equal to input u2",
       "S231:documentation": "info=<html>\n<p>\nBlock that outputs <code>true</code> if the Integer input <code>u1</code>\nis equal to the Integer input <code>u2</code>.\nOtherwise the output is <code>false</code>.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nAugust 30, 2017, by Jianjun Hu:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>",
       "S231:hasInput": [
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Equal.u1"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Equal.u1"
         },
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Equal.u2"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Equal.u2"
         }
       ],
       "S231:hasOutput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Equal.y"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Equal.y"
       },
       "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=false),graphics={Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,lineColor={0,0,0},fillColor={210,210,210},fillPattern=FillPattern.Solid),Ellipse(extent={{73,7},{87,-7}},lineColor={235,235,235},fillColor={235,235,235},fillPattern=FillPattern.Solid),Ellipse(extent={{32,10},{52,-10}},lineColor={255,127,0}),Line(color={255,127,0},points={{-100,-80},{42,-80},{42,0}}),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Text(textString=,textString=,textColor={255,127,0},extent={{-76,-36},{20,54}})}",
-      "S231:label": "Equal"
+      "S231:label": "Equal",
+      "LBL:annotation": "(defaultComponentName=\"intEqu\", Icon(\n\tcoordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,lineColor={0,0,0},fillColor={210,210,210},fillPattern=FillPattern.Solid),Ellipse(extent={{73,7},{87,-7}},lineColor={235,235,235},fillColor={235,235,235},fillPattern=FillPattern.Solid),Ellipse(extent={{32,10},{52,-10}},lineColor={255,127,0}),Line(color={255,127,0},points={{-100,-80},{42,-80},{42,0}}),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Text(textString=,textString=,textColor={255,127,0},extent={{-76,-36},{20,54}})}), Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs <code>true</code> if the Integer input <code>u1</code>\nis equal to the Integer input <code>u2</code>.\nOtherwise the output is <code>false</code>.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nAugust 30, 2017, by Jianjun Hu:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>\"))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Equal.u1",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Equal.u1",
       "@type": "S231:IntegerInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input to be checked for equality with other input",
-      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})))",
-      "S231:label": "u1"
+      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}))",
+      "S231:label": "u1",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}})))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Equal.u2",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Equal.u2",
       "@type": "S231:IntegerInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input to be checked for equality with other input",
-      "S231:graphics": "Placement(transformation(extent={{-140,-100},{-100,-60}})))",
-      "S231:label": "u2"
+      "S231:graphics": "Placement(transformation(extent={{-140,-100},{-100,-60}}))",
+      "S231:label": "u2",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-100},{-100,-60}})))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.Equal.y",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Equal.y",
       "@type": "S231:BooleanOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Outputs that is true if the two inputs are equal, and false otherwise",
-      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
-      "S231:label": "y"
+      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}))",
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}})))"
     }
   ]
 }

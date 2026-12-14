@@ -1,0 +1,21 @@
+{
+  "_comment": [
+    "Fixtures whose CDL -> CXF -> CDL round trip is known not to be equivalent yet, per comparison profile of lib/cdlEquivalence.js.",
+    "Keys are the paths of the fixtures below test/, without .mo. Values say what the translator does not handle yet.",
+    "test/test_roundtrip.js passes for a listed fixture that is not equivalent, and fails for a listed fixture that is,",
+    "so that an entry is removed as soon as the gap is closed. Only list a gap whose cause is known.",
+    "What CXF itself does not record is not listed here: it is a rule of lib/cdlEquivalence.js, see CXF_LOSSES."
+  ],
+  "behavior": {
+    "FromModelica/MisplacedInfoWithEquation": "Invalid CDL, not a translator gap: the equation 'y2 = k * u' is not allowed in CDL (CDL specification, section 7.9 Equations: the equation section can only contain connections and annotations). CXF records only connect clauses, so this equation is lost."
+  },
+  "fidelity": {
+    "FromModelica/MisplacedInfoWithEquation": "Invalid CDL, not a translator gap: the equation 'y2 = k * u' is not allowed in CDL (CDL specification, section 7.9 Equations: the equation section can only contain connections and annotations). CXF records only connect clauses, so this equation is lost."
+  },
+  "graphics": {
+    "FromModelica/MisplacedInfoWithEquation": "Invalid CDL, not a translator gap: the equation 'y2 = k * u' is not allowed in CDL (CDL specification, section 7.9 Equations: the equation section can only contain connections and annotations). CXF records only connect clauses, so this equation is lost."
+  },
+  "lossless": {
+    "FromModelica/MisplacedInfoWithEquation": "Invalid CDL, not a translator gap: the equation 'y2 = k * u' is not allowed in CDL (CDL specification, section 7.9 Equations: the equation section can only contain connections and annotations). CXF records only connect clauses, so this equation is lost."
+  }
+}

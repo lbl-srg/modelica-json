@@ -1,7 +1,11 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "qudt": "http://qudt.org/schema/qudt/",
+    "unit": "http://qudt.org/vocab/unit/",
+    "q": "http://qudt.org/vocab/quantitykind/",
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -21,25 +25,38 @@
           "@id": "ex:FromModelica.ExtendsClause_1.length"
         }
       ],
-      "S231:label": "ExtendsClause_1"
+      "S231:label": "ExtendsClause_1",
+      "LBL:annotation": "(defaultComponentName=\"res\", Documentation(\n\tinfo=\"<html>\ntest...test...test...test...test...\n</html>\",\n\trevisions=\"<html>\ntest...test...test...\n</html>\"))"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_1.ARound",
+      "@type": "S231:Parameter",
       "S231:accessSpecifier": "protected",
       "S231:description": "Cross sectional area (assuming a round cross section area)",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
       "S231:label": "ARound",
-      "S231:value": "dh^2*Modelica.Constants.pi/4"
+      "S231:value": "dh^2*Modelica.Constants.pi/4",
+      "qudt:hasQuantityKind": {
+        "@id": "q:Area"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:M2"
+      },
+      "LBL:hasSIType": "Modelica.SIunits.Area"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_1.gain",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Constant gain",
-      "S231:graphics": "Placement(transformation(extent={{-60,-50},{-40,-30}})))",
+      "S231:graphics": "Placement(transformation(extent={{-60,-50},{-40,-30}}))",
       "S231:hasInstance": {
         "@id": "ex:FromModelica.ExtendsClause_1.gain.k"
       },
-      "S231:label": "gain"
+      "S231:label": "gain",
+      "LBL:annotation": "(Placement(transformation(extent={{-60,-50},{-40,-30}})))"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_1.gain.k",
@@ -48,9 +65,20 @@
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_1.length",
+      "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Length of the pipe",
-      "S231:label": "length"
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "length",
+      "qudt:hasQuantityKind": {
+        "@id": "q:Length"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:M"
+      },
+      "LBL:hasSIType": "Modelica.SIunits.Length"
     }
   ]
 }

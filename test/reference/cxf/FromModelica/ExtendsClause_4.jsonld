@@ -1,7 +1,11 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "qudt": "http://qudt.org/schema/qudt/",
+    "unit": "http://qudt.org/vocab/unit/",
+    "q": "http://qudt.org/vocab/quantitykind/",
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -22,11 +26,12 @@
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Constant gain",
-      "S231:graphics": "Placement(transformation(extent={{-60,-50},{-40,-30}})))",
+      "S231:graphics": "Placement(transformation(extent={{-60,-50},{-40,-30}}))",
       "S231:hasInstance": {
         "@id": "ex:FromModelica.ExtendsClause_4.gain.k"
       },
-      "S231:label": "gain"
+      "S231:label": "gain",
+      "LBL:annotation": "(Placement(transformation(extent={{-60,-50},{-40,-30}})))"
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_4.gain.k",
@@ -35,9 +40,20 @@
     },
     {
       "@id": "ex:FromModelica.ExtendsClause_4.length",
+      "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Length of the pipe",
-      "S231:label": "length"
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "length",
+      "qudt:hasQuantityKind": {
+        "@id": "q:Length"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:M"
+      },
+      "LBL:hasSIType": "Modelica.SIunits.Length"
     }
   ]
 }
