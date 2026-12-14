@@ -1,3 +1,5 @@
+'use strict'
+
 /*
  * Generates the reference files used by test/test_expressionEvaluation.js and test/test_cdlDoc.js.
  *
@@ -31,7 +33,7 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cdlDoc-'))
  * @returns {Array} The JSON representations.
  */
 function getJsons (moFile) {
-  return parser.getJsons(ut.getMoFiles(moFile), 'doc', tmpDir, /* prettyPrint= */ false)
+  return parser.getJsons(ut.getMoFiles(moFile), { directory: tmpDir })
 }
 
 function write (dir, fileName, data, prettyPrint) {

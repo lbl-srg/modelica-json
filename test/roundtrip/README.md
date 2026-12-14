@@ -181,7 +181,7 @@ default `Buildings.Controls.OBC.ASHRAE.G36`) still compute the same. It
 
 1. exports each class of the package to CXF with `app.js`, one file at a
    time, and translates the CXF back with `lib/cxfToModelica.js`. It passes
-   `test/reference/cxf/CXF-Core.jsonld` and the CXF of the other sequences as
+   `test/reference/cxf-core/CXF-Core.jsonld` and the CXF of the other sequences as
    the `library`, from which the translator takes the types of parameters that
    a sequence sets in its components;
 2. writes the translated blocks into a package `RoundTrip` that mirrors the

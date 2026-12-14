@@ -226,7 +226,7 @@ What changed:
 - `lib/cdlEquivalence.js`: the `quantityKinds` rule no longer equates
   `PressureDifference` with `Pressure`.
 - References: `test/reference/cxf/FromModelica/ParameterWithAttributes.jsonld`
-  and `test/reference/cxf/CXF-Core.jsonld`.
+  and `test/reference/cxf-core/CXF-Core.jsonld`.
 
 Why this property: QUDT defines `qudt:isDeltaQuantity` (schema 3.5.3) as a
 boolean that marks a `qudt:Quantity` as a change or interval, not an absolute

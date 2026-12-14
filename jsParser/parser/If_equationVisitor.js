@@ -1,3 +1,5 @@
+'use strict'
+
 const modelicaVisitor = require('../antlrFiles/modelicaVisitor').modelicaVisitor
 const If_equation = require('../domain/If_equation')
 const If_elseif_equation = require('../domain/If_elseif_equation')
@@ -6,12 +8,7 @@ const EquationVisitor = require('./EquationVisitor')
 const ExpressionVisitor = require('./ExpressionVisitor')
 const { modelicaParser } = require('../antlrFiles/modelicaParser')
 
-class If_equationVisitor {
-  constructor () {
-    modelicaVisitor.call(this)
-    return this
-  }
-
+class If_equationVisitor extends modelicaVisitor {
   visitIf_equation (ctx) {
     const if_elseif = []
     let else_equation = []
@@ -35,14 +32,14 @@ class If_equationVisitor {
     let expression_idx = 0
     let equation_idx = 0
 
-    while (i < ctx.getChildCount() && !ctx.getChild(i).getText().toLowerCase() === 'end') {
+    while (i < ctx.getChildCount() && ctx.getChild(i).getText().toLowerCase() !== 'end') {
       if (ctx.getChild(i).getText().toLowerCase() === 'if' || ctx.getChild(i).getText().toLowerCase() === 'elseif') {
-        const condition = expressions.get(expression_idx)
+        const condition = expressions[expression_idx]
         expression_idx += 1
         const start_idx = i + 3
         let end_idx = start_idx
         for (let j = start_idx; j < ctx.getChildCount(); j++) {
-          if (!ctx.getChild(j).getText() === ';' && !(ctx.getChild(j) instanceof modelicaParser.EquationContext)) {
+          if (ctx.getChild(j).getText() !== ';' && !(ctx.getChild(j) instanceof modelicaParser.EquationContext)) {
             end_idx = j
             break
           }
@@ -56,7 +53,7 @@ class If_equationVisitor {
         const start_idx = i + 1
         let end_idx = start_idx
         for (let j = start_idx; j < ctx.getChildCount(); j++) {
-          if (!ctx.getChild(j).getText() === ';' && !(ctx.getChild(j) instanceof modelicaParser.EquationContext)) {
+          if (ctx.getChild(j).getText() !== ';' && !(ctx.getChild(j) instanceof modelicaParser.EquationContext)) {
             end_idx = j
             break
           }
@@ -71,7 +68,5 @@ class If_equationVisitor {
     return new If_equation.If_equation(if_elseif, else_equation)
   }
 };
-
-If_equationVisitor.prototype = Object.create(modelicaVisitor.prototype)
 
 exports.If_equationVisitor = If_equationVisitor

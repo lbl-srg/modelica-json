@@ -1,3 +1,5 @@
+'use strict'
+
 const as = require('assert')
 const mo = require('mocha')
 const path = require('path')
@@ -11,11 +13,6 @@ mo.describe('util', function () {
   // These tests mutate process.env.MODELICAPATH; restore it after each test.
   // Scoped to this describe (not a root hook) so it does not reset the
   // environment for other test files in the suite.
-  // The library roots registered by the files parsed in other test files are
-  // also removed, so that getMODELICAPATH() only depends on MODELICAPATH.
-  mo.beforeEach(() => {
-    ut.resetLibraryRoots()
-  })
   mo.afterEach(() => {
     process.env = Object.assign({}, env)
   })
@@ -173,12 +170,12 @@ mo.describe('util', function () {
       let sourceFile = ut.getMoFiles('Buildings.Templates.Plants.Controls.HeatRecoveryChillers.Controller.mo')
       as.equal(sourceFile.length, 1, 'Either Buildings.Templates.Plants.Controls.HeatRecoveryChillers.Controller.mo not found or multiple files found. Check MODELICAPATH')
       sourceFile = sourceFile[0]
-      const actualOutput = ut.searchPath(['Enable'], 'Buildings.Templates.Plants.Controls.HeatRecoveryChillers', sourceFile)
+      const actualOutput = ut.createLookup().searchPath(['Enable'], 'Buildings.Templates.Plants.Controls.HeatRecoveryChillers', sourceFile)
       const expectedOutput = ut.getMoFiles('Buildings/Templates/Plants/Controls/HeatRecoveryChillers/Enable.mo')
       as.deepEqual(actualOutput, expectedOutput)
     })
   })
-  mo.describe('testing readWithin(), getLibrary(), addLibraryRoot() and getRelativePath()', function () {
+  mo.describe('testing readWithin(), getLibrary(), createLookup() and getRelativePath()', function () {
     let tmpDir
     // Write files in tmpDir, 'files' maps the paths relative to tmpDir to the file contents
     function writeFiles (files) {
@@ -193,7 +190,6 @@ mo.describe('util', function () {
     })
     mo.afterEach(() => {
       fs.rmSync(tmpDir, { recursive: true, force: true })
-      ut.resetLibraryRoots()
     })
     mo.it('testing readWithin()', function () {
       const cases = {
@@ -217,7 +213,7 @@ mo.describe('util', function () {
       as.deepStrictEqual(ut.getLibrary(path.join(__dirname, 'FromModelica', 'Enable.mo')), fromModelica)
       as.deepStrictEqual(ut.getLibrary(path.join(__dirname, 'FromModelica', 'package.mo')), fromModelica)
       // A file without within clause contains a top-level class
-      as.deepStrictEqual(ut.getLibrary(path.join(__dirname, 'NoWithin.mo')), { name: 'NoWithin', root: __dirname })
+      as.deepStrictEqual(ut.getLibrary(path.join(__dirname, 'TopLevel', 'NoWithin.mo')), { name: 'NoWithin', root: path.join(__dirname, 'TopLevel') })
       writeFiles({
         'Lib/Sub/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
         'Lib/Sub/package.mo': 'within Lib;\npackage Sub\nend Sub;\n',
@@ -236,7 +232,37 @@ mo.describe('util', function () {
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'C.mo')), null)
       as.strictEqual(ut.getLibrary(path.join(tmpDir, 'DoesNotExist.mo')), null)
     })
-    mo.it('testing that a library registered with addLibraryRoot() takes precedence over MODELICAPATH', function () {
+    mo.it('testing getTopLevelClassFile()', function () {
+      writeFiles({
+        'Lib 1.2.3/package.mo': 'within ;\npackage Lib\nend Lib;\n',
+        'Lib 1.2.3/Sub/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
+        'Lib 1.2.3/Other/C.mo': 'within Lib.Sub;\nblock C\nend C;\n',
+        'Top.mo': 'block Top\nend Top;\n'
+      })
+      // The directory of the top-level class may be named after the class and its version
+      const topLevel = path.join(tmpDir, 'Lib 1.2.3', 'package.mo')
+      as.strictEqual(ut.getTopLevelClassFile(topLevel), topLevel)
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Sub', 'C.mo')), topLevel)
+      // A file without within clause contains a top-level class
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Top.mo')), path.join(tmpDir, 'Top.mo'))
+      // The within clause does not match the directories
+      as.strictEqual(ut.getTopLevelClassFile(path.join(tmpDir, 'Lib 1.2.3', 'Other', 'C.mo')), null)
+    })
+    mo.it('testing getLibraryPath()', function () {
+      writeFiles({
+        'a/MyLib 1.0/package.mo': '',
+        'a/Lib/C.mo': '',
+        'a/Lib\t1.0/package.mo': '',
+        'a/Lib 2.1 Beta 1/package.mo': '',
+        'b/Lib 1.0.mo': ''
+      })
+      process.env.MODELICAPATH = [path.join(tmpDir, 'a'), path.join(tmpDir, 'b')].join(path.delimiter)
+      // Only a directory with package.mo or a .mo file, named after the library and its version after one space
+      as.deepStrictEqual(ut.createLookup().getLibraryPath('Lib'), { nameOnDisk: 'Lib 2.1 Beta 1', path: path.join(tmpDir, 'a') })
+      process.env.MODELICAPATH = path.join(tmpDir, 'b')
+      as.deepStrictEqual(ut.createLookup().getLibraryPath('Lib'), { nameOnDisk: 'Lib 1.0', path: path.join(tmpDir, 'b') })
+    })
+    mo.it('testing that the library of a file given to createLookup() takes precedence over MODELICAPATH', function () {
       // Two copies of the library Lib: A (input file) and B (on MODELICAPATH)
       writeFiles({
         'A/Lib/package.mo': 'within ;\npackage Lib\nend Lib;\n',
@@ -250,29 +276,62 @@ mo.describe('util', function () {
       const dirA = path.join(tmpDir, 'A')
       const dirB = path.join(tmpDir, 'B')
       process.env.MODELICAPATH = dirB
+      // Without any file, the classes are only looked up in MODELICAPATH
+      as.deepEqual(ut.createLookup().getMoFiles('Lib.C'), [path.join(dirB, 'Lib', 'C.mo')])
       as.deepEqual(ut.getMoFiles('Lib.C'), [path.join(dirB, 'Lib', 'C.mo')])
-      as.deepStrictEqual(ut.addLibraryRoot(path.join(dirA, 'Lib', 'C.mo')), { name: 'Lib', root: dirA })
-      // Registering another file of the same library is allowed
-      as.deepStrictEqual(ut.addLibraryRoot(path.join(dirA, 'Lib', 'package.mo')), { name: 'Lib', root: dirA })
+      // Several files of the same library can be given
+      const lookup = ut.createLookup([path.join(dirA, 'Lib', 'C.mo'), path.join(dirA, 'Lib', 'package.mo')])
       // The classes of Lib are only looked up in A
-      as.deepEqual(ut.getMoFiles('Lib.C'), [path.join(dirA, 'Lib', 'C.mo')])
-      as.deepEqual(ut.getMoFiles('Lib.OnlyInB'), [])
-      as.deepEqual(ut.searchPath(['Lib.C'], null), [path.join(dirA, 'Lib', 'C.mo')])
-      as.deepEqual(ut.searchPath(['C'], 'Lib', path.join(dirA, 'Lib', 'package.mo')), [path.join(dirA, 'Lib', 'C.mo')])
+      as.deepEqual(lookup.getMoFiles('Lib.C'), [path.join(dirA, 'Lib', 'C.mo')])
+      as.deepEqual(lookup.getMoFiles('Lib.OnlyInB'), [])
+      as.deepEqual(lookup.searchPath(['Lib.C'], null), [path.join(dirA, 'Lib', 'C.mo')])
+      as.deepEqual(lookup.searchPath(['C'], 'Lib', path.join(dirA, 'Lib', 'package.mo')), [path.join(dirA, 'Lib', 'C.mo')])
+      as.strictEqual(lookup.isLookedUpIn(dirA, path.join('Lib', 'C.mo')), true)
+      as.strictEqual(lookup.isLookedUpIn(dirB, path.join('Lib', 'C.mo')), false)
       // The other classes are only looked up in MODELICAPATH, even if they are in A
-      as.deepEqual(ut.getMoFiles('Other'), [path.join(dirB, 'Other.mo')])
+      as.deepEqual(lookup.getMoFiles('Other'), [path.join(dirB, 'Other.mo')])
+      as.strictEqual(lookup.isLookedUpIn(dirA, 'Other.mo'), false)
       as.deepEqual(ut.getMODELICAPATH(), [process.cwd(), dirB])
-      as.deepEqual(ut.getLookupPath(), [process.cwd(), dirB, dirA])
-      // Lib cannot be loaded from B anymore
-      as.throws(() => ut.addLibraryRoot(path.join(dirB, 'Lib', 'C.mo')), /already been loaded from/)
-      ut.resetLibraryRoots()
+      as.deepEqual(lookup.lookupPath, [process.cwd(), dirB, dirA])
+      // A library cannot be loaded from two locations
+      as.throws(() => ut.createLookup([path.join(dirA, 'Lib', 'C.mo'), path.join(dirB, 'Lib', 'C.mo')]),
+        /can only be loaded from one location/)
+      // A file whose library cannot be derived does not add any root
+      as.deepEqual(ut.createLookup([path.join(tmpDir, 'DoesNotExist.mo')]).lookupPath, [process.cwd(), dirB])
+      // A lookup does not affect the other lookups, nor the lookups without any file
+      as.deepEqual(ut.createLookup([path.join(dirB, 'Lib', 'C.mo')]).getMoFiles('Lib.C'), [path.join(dirB, 'Lib', 'C.mo')])
       as.deepEqual(ut.getMoFiles('Lib.C'), [path.join(dirB, 'Lib', 'C.mo')])
+      // MODELICAPATH is read when the lookup is created
+      process.env.MODELICAPATH = dirA
+      as.deepEqual(lookup.getMoFiles('Other'), [path.join(dirB, 'Other.mo')])
+      as.deepEqual(ut.getMoFiles('Other'), [path.join(dirA, 'Other.mo')])
+    })
+    mo.it('testing that resolveTypeSpecifier() only depends on its lookup', function () {
+      // The same library in two locations, in which the class 'B' used by 'Lib.A' is not the same one:
+      // a top-level class next to the first library, and a class of the second library.
+      writeFiles({
+        'first/Lib/A.mo': 'within Lib;\nblock A\n  B b;\nend A;\n',
+        'first/B.mo': 'within ;\nblock B\nend B;\n',
+        'second/Lib/A.mo': 'within Lib;\nblock A\n  B b;\nend A;\n',
+        'second/Lib/B.mo': 'within Lib;\nblock B\nend B;\n'
+      })
+      const first = path.join(tmpDir, 'first', 'Lib', 'A.mo')
+      const second = path.join(tmpDir, 'second', 'Lib', 'A.mo')
+      as.strictEqual(ut.createLookup([first]).resolveTypeSpecifier('B', 'Lib', first), 'B')
+      const lookup = ut.createLookup([second])
+      as.strictEqual(lookup.resolveTypeSpecifier('B', 'Lib', second), 'Lib.B')
+      // The name is stored in the lookup, which does not look up the file again, and in this lookup only
+      fs.rmSync(path.join(tmpDir, 'second', 'Lib', 'B.mo'))
+      as.strictEqual(lookup.resolveTypeSpecifier('B', 'Lib', second), 'Lib.B')
+      as.strictEqual(ut.createLookup([second]).resolveTypeSpecifier('B', 'Lib', second), 'B')
+      // A qualified name is returned unchanged
+      as.strictEqual(lookup.resolveTypeSpecifier('Lib.B', 'Lib', second), 'Lib.B')
     })
     mo.it('testing that getRelativePath() derives the path of Modelica files from their within clause', function () {
       const enable = path.join(__dirname, 'FromModelica', 'Enable.mo')
       as.strictEqual(ut.getRelativePath(enable), path.join('FromModelica', 'Enable.mo'))
       as.strictEqual(ut.getRelativePath(path.join(__dirname, 'FromModelica', 'package.mo')), path.join('FromModelica', 'package.mo'))
-      as.strictEqual(ut.getRelativePath(path.join(__dirname, 'NoWithin.mo')), 'NoWithin.mo')
+      as.strictEqual(ut.getRelativePath(path.join(__dirname, 'TopLevel', 'NoWithin.mo')), 'NoWithin.mo')
       // The path does not depend on the current directory
       const cwd = process.cwd()
       try {
@@ -346,6 +405,64 @@ mo.describe('util', function () {
       const actuatOutput = ut.joinWithinPath(moPath, within)
       const expectedOutput = [__dirname]
       as.deepEqual(actuatOutput, expectedOutput)
+    })
+  })
+
+  mo.describe('testing writeFile(), copyFolderSync() and readJsonIfCurrent()', function () {
+    let tmpDir
+    mo.beforeEach(() => { tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'util-')) })
+    mo.afterEach(() => fs.rmSync(tmpDir, { recursive: true, force: true }))
+
+    const writers = {
+      writeFile: (target) => ut.writeFile(target, 'new'),
+      copyFolderSync: (target) => {
+        const from = path.join(tmpDir, 'from')
+        fs.mkdirSync(from)
+        fs.writeFileSync(path.join(from, path.basename(target)), 'new')
+        ut.copyFolderSync(from, path.dirname(target))
+      }
+    }
+    Object.entries(writers).forEach(([name, write]) => {
+      mo.it(`testing that ${name}() replaces a file atomically`, function () {
+        const target = path.join(tmpDir, 'out', 'a.json')
+        fs.mkdirSync(path.dirname(target))
+        fs.writeFileSync(target, 'old')
+        // A reader that has opened the file before it is written again.
+        const fd = fs.openSync(target, 'r')
+        try {
+          write(target)
+          // The file is replaced and not modified in place: the reader still gets the complete previous content.
+          as.strictEqual(fs.readFileSync(fd, 'utf8'), 'old')
+        } finally {
+          fs.closeSync(fd)
+        }
+        as.strictEqual(fs.readFileSync(target, 'utf8'), 'new')
+        as.deepStrictEqual(fs.readdirSync(path.dirname(target)), ['a.json'], 'No temporary file must be left')
+      })
+    })
+
+    mo.it('testing that writeFile() accepts a directory that another process creates at the same time', function () {
+      const mkdirSync = fs.mkdirSync
+      // The directory is created by another process right before this process creates it.
+      fs.mkdirSync = (dir, options) => {
+        mkdirSync(dir, { recursive: true })
+        return mkdirSync(dir, options)
+      }
+      try {
+        ut.writeFile(path.join(tmpDir, 'a', 'b', 'c.json'), 'new')
+      } finally {
+        fs.mkdirSync = mkdirSync
+      }
+      as.strictEqual(fs.readFileSync(path.join(tmpDir, 'a', 'b', 'c.json'), 'utf8'), 'new')
+    })
+
+    mo.it('testing that readJsonIfCurrent() rejects another checksum and throws on invalid JSON', function () {
+      const file = path.join(tmpDir, 'a.json')
+      fs.writeFileSync(file, '{"checksum": "abc"}')
+      as.strictEqual(ut.readJsonIfCurrent(file, 'other', 'a.mo'), undefined)
+      // A file that is not valid is an error, and not a reason to parse the Modelica file again.
+      fs.writeFileSync(file, '{"checksum": "abc", ')
+      as.throws(() => ut.readJsonIfCurrent(file, 'abc', 'a.mo'), SyntaxError)
     })
   })
 })

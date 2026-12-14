@@ -12,24 +12,25 @@ const logger = require('winston')
 
 mo.describe('cxfExtractor.js', function () {
   // The ModelicaMode package lives under test/. Its classes are referenced by
-  // fully-qualified name (e.g. ModelicaMode.VAVBox); getMoFiles resolves them via
-  // the test directory, which is registered as a library root by getJsons below,
-  // based on the 'within' clause of the parsed files.
+  // fully-qualified name (e.g. ModelicaMode.VAVBox): they are looked up in the
+  // test directory, which is the library root of the parsed files, based on their
+  // 'within' clause, with the lookup of these files.
   // The objects JSON used by the validation helpers is generated below in
-  // 'modelica' mode.
+  // the same way as for the export of controls instances.
   const templatesDir = path.join(__dirname, 'ModelicaMode')
   const baseClass = 'ModelicaMode.VAVBox'
   const instanceName = 'ctl'
   const directory = process.cwd()
+  const files = [
+    path.join(templatesDir, 'VAVBoxCoolingOnly.mo'),
+    path.join(templatesDir, 'VAVBoxCoolingOnlyOpenLoop.mo'),
+    path.join(templatesDir, 'VAVBoxCoolingOnlyInvalid.mo'),
+    path.join(templatesDir, 'BadController.mo')
+  ]
+  const lookup = ut.createLookup(files)
 
   mo.before(function () {
-    const files = [
-      path.join(templatesDir, 'VAVBoxCoolingOnly.mo'),
-      path.join(templatesDir, 'VAVBoxCoolingOnlyOpenLoop.mo'),
-      path.join(templatesDir, 'VAVBoxCoolingOnlyInvalid.mo'),
-      path.join(templatesDir, 'BadController.mo')
-    ]
-    pa.getJsons(files, 'cxf', 'current', true, false, false, 'modelica')
+    pa.getJsons(files, { outputFormat: 'objects', prettyPrint: true, isFollowed: pa.isFollowedForControlsExport })
   })
 
   mo.after(function () {
@@ -43,37 +44,37 @@ mo.describe('cxfExtractor.js', function () {
 
   mo.describe('getConstrainingType(baseClass, instanceName, directory)', function () {
     mo.it('returns the constrainedby type of a replaceable component', function () {
-      const constrainingType = ce.getConstrainingType(baseClass, instanceName, directory)
+      const constrainingType = ce.getConstrainingType(baseClass, instanceName, directory, lookup)
       as.equal(constrainingType, 'ModelicaMode.PartialController')
     })
   })
 
   mo.describe('isSubtype(redeclaredType, constrainingType, directory)', function () {
     mo.it('returns true for a structural subtype', function () {
-      as.ok(ce.isSubtype('ModelicaMode.G36VAVBoxCoolingOnly', 'ModelicaMode.PartialController', directory))
+      as.ok(ce.isSubtype('ModelicaMode.G36VAVBoxCoolingOnly', 'ModelicaMode.PartialController', directory, lookup))
     })
     mo.it('returns true for an identical type', function () {
-      as.ok(ce.isSubtype('ModelicaMode.PartialController', 'ModelicaMode.PartialController', directory))
+      as.ok(ce.isSubtype('ModelicaMode.PartialController', 'ModelicaMode.PartialController', directory, lookup))
     })
     mo.it('returns false when a required component is missing', function () {
-      as.ok(!ce.isSubtype('ModelicaMode.BadController', 'ModelicaMode.PartialController', directory))
+      as.ok(!ce.isSubtype('ModelicaMode.BadController', 'ModelicaMode.PartialController', directory, lookup))
     })
   })
 
   mo.describe('validateRedeclareConstrainedBy(redeclaredType, instanceName, baseClass, directory)', function () {
     mo.it('passes when the redeclared type is a subtype of the constraining type (G36)', function () {
-      const result = ce.validateRedeclareConstrainedBy('ModelicaMode.G36VAVBoxCoolingOnly', instanceName, baseClass, directory)
+      const result = ce.validateRedeclareConstrainedBy('ModelicaMode.G36VAVBoxCoolingOnly', instanceName, baseClass, directory, lookup)
       as.equal(result.constrainingType, 'ModelicaMode.PartialController')
       as.ok(result.valid, result.message || 'expected G36VAVBoxCoolingOnly to satisfy constrainedby')
     })
 
     mo.it('passes when the redeclared type is a subtype of the constraining type (OpenLoop)', function () {
-      const result = ce.validateRedeclareConstrainedBy('ModelicaMode.OpenLoopVAVBoxCoolingOnly', instanceName, baseClass, directory)
+      const result = ce.validateRedeclareConstrainedBy('ModelicaMode.OpenLoopVAVBoxCoolingOnly', instanceName, baseClass, directory, lookup)
       as.ok(result.valid, result.message || 'expected OpenLoopVAVBoxCoolingOnly to satisfy constrainedby')
     })
 
     mo.it('fails when the redeclared type is not a subtype of the constraining type (BadController)', function () {
-      const result = ce.validateRedeclareConstrainedBy('ModelicaMode.BadController', instanceName, baseClass, directory)
+      const result = ce.validateRedeclareConstrainedBy('ModelicaMode.BadController', instanceName, baseClass, directory, lookup)
       as.equal(result.constrainingType, 'ModelicaMode.PartialController')
       as.ok(!result.valid, 'expected BadController to fail constrainedby validation')
       as.ok(result.message && result.message.includes('not a subtype'),
@@ -118,6 +119,22 @@ mo.describe('cxfExtractor.js', function () {
         function () { ce.getCxfFromModelica(path.join(templatesDir, 'VAVBoxCoolingOnlyInvalid.mo'), directory, true) },
         /ModelicaMode\.BadController.*not a subtype.*ModelicaMode\.PartialController/
       )
+    })
+  })
+
+  mo.describe('findControlInstance() — class of an enumeration (issue 355)', function () {
+    const findControlInstance = ce.__get__('findControlInstance')
+    const enumerationClass = { type: 'enumeration_class', type_specifier: null, within: 'Example.Types' }
+
+    mo.it('skips the class of an enumeration, whose type_specifier is null', function () {
+      const objects = { instances: { ChillersAndStages: enumerationClass } }
+      as.equal(findControlInstance(objects, directory), null)
+    })
+
+    mo.it('finds an instance annotated isControls after the class of an enumeration', function () {
+      const ctl = { type: 'element', type_specifier: 'Example.Controller', cdl_annotations: { isControls: 'True' } }
+      const objects = { instances: { ChillersAndStages: enumerationClass, ctl } }
+      as.deepEqual(findControlInstance(objects, directory), ['ctl', ctl])
     })
   })
 
@@ -263,7 +280,7 @@ mo.describe('cxfExtractor.js', function () {
       logger.warn = function (msg) { warnings.push(msg) }
       try {
         const validMo = path.join(fromModelicaDir, 'ParameterWithValidUnits.mo')
-        pa.getJsons([validMo], 'cxf', 'current', true)
+        pa.getJsons([validMo], { outputFormat: 'cxf', prettyPrint: true })
         const cxfDoc = JSON.parse(fs.readFileSync(path.join(cxfFromModelicaDir, 'ParameterWithValidUnits.jsonld'), 'utf8'))
         const graph = cxfDoc['@graph']
 
@@ -305,7 +322,7 @@ mo.describe('cxfExtractor.js', function () {
       logger.warn = function (msg) { warnings.push(msg) }
       try {
         const invalidMo = path.join(fromModelicaDir, 'ParameterWithInvalidUnits.mo')
-        pa.getJsons([invalidMo], 'cxf', 'current', true)
+        pa.getJsons([invalidMo], { outputFormat: 'cxf', prettyPrint: true })
         const cxfDoc = JSON.parse(fs.readFileSync(path.join(cxfFromModelicaDir, 'ParameterWithInvalidUnits.jsonld'), 'utf8'))
         const graph = cxfDoc['@graph']
 

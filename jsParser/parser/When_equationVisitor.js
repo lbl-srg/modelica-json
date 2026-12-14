@@ -1,3 +1,5 @@
+'use strict'
+
 const modelicaVisitor = require('../antlrFiles/modelicaVisitor').modelicaVisitor
 const modelicaParser = require('../antlrFiles/modelicaParser').modelicaParser
 const When_equation = require('../domain/When_equation')
@@ -6,12 +8,7 @@ const When_elsewhen_equation = require('../domain/When_elsewhen_equation')
 const EquationVisitor = require('./EquationVisitor')
 const ExpressionVisitor = require('./ExpressionVisitor')
 
-class When_equationVisitor {
-  constructor () {
-    modelicaVisitor.call(this)
-    return this
-  }
-
+class When_equationVisitor extends modelicaVisitor {
   visitWhen_equation (ctx) {
     const when_elsewhen = []
     const expressions = []
@@ -34,14 +31,14 @@ class When_equationVisitor {
     let expression_idx = 0
     let equation_idx = 0
 
-    while (i < ctx.getChildCount() && !ctx.getChild(i).getText().toLowerCase() === 'end') {
+    while (i < ctx.getChildCount() && ctx.getChild(i).getText().toLowerCase() !== 'end') {
       if (ctx.getChild(i).getText().toLowerCase() === 'when' || ctx.getChild(i).getText().toLowerCase() === 'elsewhen') {
-        const condition = expressions.get(expression_idx)
+        const condition = expressions[expression_idx]
         expression_idx += 1
         const start_idx = i + 3 // start after then (when/elswhen[0] <expr>[1] then[2] <eqn>[3])
         let end_idx = start_idx
         for (let j = start_idx; j < ctx.getChildCount(); j++) {
-          if (!ctx.getChild(j).getText() === ';' && !(ctx.getChild(j) instanceof modelicaParser.EquationContext)) {
+          if (ctx.getChild(j).getText() !== ';' && !(ctx.getChild(j) instanceof modelicaParser.EquationContext)) {
             end_idx = j
             break
           }
@@ -58,7 +55,5 @@ class When_equationVisitor {
     return new When_equation.When_equation(when_elsewhen)
   }
 };
-
-When_equationVisitor.prototype = Object.create(modelicaVisitor.prototype)
 
 exports.When_equationVisitor = When_equationVisitor

@@ -17,11 +17,19 @@ const eq = require('../lib/cdlEquivalence.js')
 const testDir = __dirname
 const read = (relPath) => fs.readFileSync(path.join(testDir, relPath), 'utf8')
 
-/** Fixtures of the round trip, as paths relative to test/ without .mo. */
-const fixtures = glob.sync('FromModelica/*.mo', { cwd: testDir })
-  .concat(['NoWithin.mo'])
+/**
+ * Fixtures of the round trip, as paths relative to test/reference/cxf/ without .jsonld.
+ * A fixture is in test/ at the same path with .mo, except the top-level classes, which are in test/TopLevel/.
+ */
+const topLevelFixtures = glob.sync('*.mo', { cwd: path.join(testDir, 'TopLevel') })
   .map((f) => f.replace(/\.mo$/, ''))
+const fixtures = glob.sync('FromModelica/*.mo', { cwd: testDir })
+  .map((f) => f.replace(/\.mo$/, ''))
+  .concat(topLevelFixtures)
   .sort()
+
+/** Returns the Modelica source of a fixture. */
+const readFixture = (fixture) => read(topLevelFixtures.includes(fixture) ? `TopLevel/${fixture}.mo` : `${fixture}.mo`)
 
 /** Returns `text` with `pattern` replaced, and fails if it does not occur. */
 function mutate (text, pattern, replacement) {
@@ -54,7 +62,7 @@ mo.describe('lib/cdlEquivalence.js', function () {
   mo.describe('every fixture', function () {
     for (const fixture of fixtures) {
       mo.it(`${fixture} parses strictly and is equivalent to itself`, function () {
-        const text = read(`${fixture}.mo`)
+        const text = readFixture(fixture)
         for (const profile of Object.values(eq.PROFILES)) {
           assertEquivalent(text, text, profile)
         }
@@ -310,7 +318,7 @@ mo.describe('CDL -> CXF -> CDL round trip', function () {
           }
           const cxf = JSON.parse(fs.readFileSync(cxfFile, 'utf8'))
           const roundTrip = translator.cxfToModelica(cxf)
-          const result = eq.compareModelica(read(`${fixture}.mo`), roundTrip, profile)
+          const result = eq.compareModelica(readFixture(fixture), roundTrip, profile)
           if (gap) {
             as.ok(!result.equivalent,
               `${fixture} is now equivalent: remove it from '${profileName}' in test/roundtrip/known-gaps.json`)
@@ -343,7 +351,7 @@ mo.describe('lib/cxfToModelica.js', function () {
   const original = 'within P;\nblock B\n  Buildings.Controls.OBC.CDL.Utilities.Assert assMes(final message="Above 10%, the fan is on!");\nend B;\n'
 
   mo.it('quotes a String set in a modification of a component, given the CXF of its class', function () {
-    const library = [JSON.parse(read('reference/cxf/CXF-Core.jsonld'))]
+    const library = [JSON.parse(read('reference/cxf-core/CXF-Core.jsonld'))]
     assertEquivalent(original, translator.cxfToModelica(cxf, { library }), eq.PROFILES.fidelity)
   })
   mo.it('does not know that it is a String without the CXF of its class', function () {
@@ -487,7 +495,7 @@ mo.describe('lib/cxfToModelica.js', function () {
 
   mo.describe('lossy translation warnings', function () {
     mo.it('warns on unquoted modification and unresolved reference without library, and clears them with library', function () {
-      const library = [JSON.parse(read('reference/cxf/CXF-Core.jsonld'))]
+      const library = [JSON.parse(read('reference/cxf-core/CXF-Core.jsonld'))]
       const withoutLib = translator.cxfToModelicaWithWarnings(cxf)
       const codesWithout = withoutLib.warnings.map((w) => w.code)
       as.ok(codesWithout.includes('unquoted-modification'))

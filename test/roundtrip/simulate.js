@@ -53,7 +53,7 @@ const ROUND_TRIP = 'RoundTrip'
  * each sequence is compared, not only its outputs.
  */
 const SIMULATE_OPTIONS = 'outputFormat="csv", fileNamePrefix="result", simflags="-emit_protected"'
-const CXF_CORE = path.join(REPO, 'test', 'reference', 'cxf', 'CXF-Core.jsonld')
+const CXF_CORE = path.join(REPO, 'test', 'reference', 'cxf-core', 'CXF-Core.jsonld')
 
 function parseArgs (argv) {
   const opts = {

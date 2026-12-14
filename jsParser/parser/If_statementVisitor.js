@@ -1,3 +1,5 @@
+'use strict'
+
 const modelicaVisitor = require('../antlrFiles/modelicaVisitor').modelicaVisitor
 const If_statement = require('../domain/If_statement')
 const If_elseif_statement = require('../domain/If_elseif_statement')
@@ -6,12 +8,7 @@ const StatementVisitor = require('./StatementVisitor')
 const ExpressionVisitor = require('./ExpressionVisitor')
 const { modelicaParser } = require('../antlrFiles/modelicaParser')
 
-class If_statementVisitor {
-  constructor () {
-    modelicaVisitor.call(this)
-    return this
-  }
-
+class If_statementVisitor extends modelicaVisitor {
   visitIf_statement (ctx) {
     const if_elseif = []
     let else_statement = []
@@ -33,17 +30,16 @@ class If_statementVisitor {
 
     let i = 0
     let expression_idx = 0
-    let statement_idx =
-         0
+    let statement_idx = 0
 
-    while (i < ctx.getChildCount() && !ctx.getChild(i).getText().toLowerCase() === 'end') {
+    while (i < ctx.getChildCount() && ctx.getChild(i).getText().toLowerCase() !== 'end') {
       if (ctx.getChild(i).getText().toLowerCase() === 'if' || ctx.getChild(i).getText().toLowerCase() === 'elseif') {
-        const condition = expressions.get(expression_idx)
+        const condition = expressions[expression_idx]
         expression_idx += 1
         const start_idx = i + 3
         let end_idx = start_idx
         for (let j = start_idx; j < ctx.getChildCount(); j++) {
-          if (!ctx.getChild(j).getText() === ';' && !(ctx.getChild(j) instanceof modelicaParser.StatementContext)) {
+          if (ctx.getChild(j).getText() !== ';' && !(ctx.getChild(j) instanceof modelicaParser.StatementContext)) {
             end_idx = j
             break
           }
@@ -57,7 +53,7 @@ class If_statementVisitor {
         const start_idx = i + 1
         let end_idx = start_idx
         for (let j = start_idx; j < ctx.getChildCount(); j++) {
-          if (!ctx.getChild(j).getText() === ';' && !(ctx.getChild(j) instanceof modelicaParser.StatementContext)) {
+          if (ctx.getChild(j).getText() !== ';' && !(ctx.getChild(j) instanceof modelicaParser.StatementContext)) {
             end_idx = j
             break
           }
@@ -72,7 +68,5 @@ class If_statementVisitor {
     return new If_statement.If_statement(if_elseif, else_statement)
   }
 };
-
-If_statementVisitor.prototype = Object.create(modelicaVisitor.prototype)
 
 exports.If_statementVisitor = If_statementVisitor

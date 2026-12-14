@@ -10,7 +10,7 @@
 
 :: Install node package
 echo ----------- Installing node package -----------
-CALL npm install --save
+CALL npm ci
 
 :: Now you should be able to run the modelica-json parse. But firstly, need to make sure your system has
 :: memory larger than 2048m

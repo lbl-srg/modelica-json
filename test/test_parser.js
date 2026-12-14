@@ -37,7 +37,7 @@ const getIntFiles = function (mode = 'cdl') {
     ]
     const allFiles = glob.sync(pattern)
     // Top-level class without within clause
-    allFiles.push(path.join(__dirname, 'NoWithin.mo'))
+    allFiles.push(path.join(__dirname, 'TopLevel', 'NoWithin.mo'))
     return allFiles.filter(f => !filesToExclude.includes(f))
   } else if (mode === 'modelica') {
     // CDL control blocks instantiated within (non-CDL) Modelica models. These
@@ -138,7 +138,7 @@ const checkCdlJSON = function (outFormat, extension, message) {
       // 'fil.split()' changes string 'fil' to be string array with single element
       // 'fil' is like '<repo>/test/FromModelica/***.mo'
       // const jsonNewCDL = pa.getJSON(fil.split(), mode, outFormat)
-      pa.getJsons([fil], outFormat, 'current', 'false', false, false, 'modelica')
+      pa.getJsons([fil], { outputFormat: outFormat })
       // Path of the output file relative to the output directory, such as 'FromModelica/***.json'
       const relOutputFile = ut.getRelativePath(fil).replace(/\.mo$/, extension)
       const jsonNewCDLFile = path.join(testOutputDir, relOutputFile)
@@ -188,7 +188,7 @@ const checkModJSON = function (outFormat, extension, message) {
       ut.removeDir(testOutputDir)
     }
     // const jsonNewMOD = pa.getJSON(testMoFiles, mode, outFormat)
-    pa.getJsons(testMoFiles, outFormat, 'current', 'false', false, false, mode)
+    pa.getJsons(testMoFiles, { outputFormat: outFormat })
     // const pattern = path.join('test', 'ModelicaMode', 'ModelWithControlsBlock*.mo')
     const files = getIntFiles(mode)
     const expectedOutputPath = path.join(process.cwd(), 'test', 'reference')
@@ -228,7 +228,7 @@ const checkObjectsJSON = function (outFormat, extension, message) {
     // const testMoFiles = ut.getMoFiles(testMoFilesTemp)
     const testMoFiles = ut.getMoFiles(path.join(__dirname, 'FromModelica'))
     // Top-level class without within clause
-    testMoFiles.push(path.join(__dirname, 'NoWithin.mo'))
+    testMoFiles.push(path.join(__dirname, 'TopLevel', 'NoWithin.mo'))
 
     // Name of subpackage to store json output files
     const subPackName = 'objects'
@@ -238,15 +238,15 @@ const checkObjectsJSON = function (outFormat, extension, message) {
     if (fs.existsSync(testOutputDir)) {
       ut.removeDir(testOutputDir)
     }
-    pa.getJsons(testMoFiles, outFormat, 'current', 'false')
+    pa.getJsons(testMoFiles, { outputFormat: 'objects' })
     const pattern = path.join('test', 'FromModelica', '*.mo')
-    const files = glob.sync(pattern).concat(path.join('test', 'NoWithin.mo'))
+    const files = glob.sync(pattern).concat(path.join('test', 'TopLevel', 'NoWithin.mo'))
     const expectedOutputPath = path.join(process.cwd(), 'test', 'reference', subPackName)
     const actualOutputPath = testOutputDir
 
     for (let i = 0; i < files.length; i++) {
       if (outFormat === 'semantic') {
-        se.getSemanticInformation(files[i], process.cwd())
+        se.getSemanticInformation(files[i], process.cwd(), path.join(process.cwd(), 'semantic'))
       }
 
       // Path of the output file relative to the output directory, such as 'FromModelica/***.json'
@@ -279,11 +279,11 @@ const checkObjectsJSON = function (outFormat, extension, message) {
     }
 
     // This has been hardcoded
-    const expectedSemanticOutputPath = path.join(process.cwd(), 'test', 'reference', subPackName)
+    const expectedSemanticOutputPath = path.join(process.cwd(), 'test', 'reference', 'semantic')
     const expectedBrickPath = path.join(expectedSemanticOutputPath, 'Brick', '1.3', 'FromModelica')
     const expectedEnPath = path.join(expectedSemanticOutputPath, 'en', 'FromModelica')
 
-    const actualSemanticOutputPath = path.join(process.cwd(), subPackName)
+    const actualSemanticOutputPath = path.join(process.cwd(), 'semantic')
     const actualBrickPath = path.join(actualSemanticOutputPath, 'Brick', '1.3', 'FromModelica')
     const actualEnPath = path.join(actualSemanticOutputPath, 'en', 'FromModelica')
 
@@ -327,7 +327,7 @@ const checkCxfJson = function (outFormat, extension, message) {
     if (fs.existsSync(testOutputDir)) {
       ut.removeDir(testOutputDir)
     }
-    pa.getJsons(testMoFiles, outFormat, 'current', 'false')
+    pa.getJsons(testMoFiles, { outputFormat: 'cxf' })
     const files = getIntFiles(mode)
     const filesToExclude = [
       path.join('test', 'FromModelica', 'ExtendsClause_2.mo'),
@@ -370,20 +370,23 @@ const checkCxfJson = function (outFormat, extension, message) {
 
 async function checkCxfCoreGeneration () {
   const cdlPath = path.join('Buildings', 'Controls', 'OBC', 'CDL')
-  const testMoFiles = ut.getMoFiles(cdlPath)
+  // The validation models are not included, as with the output 'cxf-core'.
+  const isValidation = ut.getExcludeFilter(['**.Validation'])
+  const testMoFiles = ut.getMoFiles(cdlPath).filter(moFile => !isValidation(ut.getClassName(moFile)))
 
   const cxfTestOutputDir = path.join(process.cwd(), 'cxf')
   // If the test output folder exists, it should be deleted so each test will generate new outputs.
   if (fs.existsSync(cxfTestOutputDir)) {
     ut.removeDir(cxfTestOutputDir)
   }
-  pa.getJsons(testMoFiles, 'cxf', 'current', true, true, true)
-  ce.getCxfCore(path.join(process.cwd(), cdlPath), 'current', true)
+  pa.getJsons(testMoFiles, { outputFormat: 'cxf', prettyPrint: true })
+  const cxfFiles = testMoFiles.map(moFile => ut.getOutputFile(moFile, 'cxf', process.cwd())).filter(file => fs.existsSync(file))
+  ce.getCxfCore(cxfFiles, path.join(process.cwd(), 'cxf', 'CXF-Core.jsonld'), true)
 
   const actualOutputCxfCorePath = path.join(process.cwd(), 'cxf', 'CXF-Core.jsonld')
   const actualOutputCxfCore = fs.readFileSync(actualOutputCxfCorePath, 'utf8')
 
-  const refOutputCxfCorePath = path.join(process.cwd(), 'test', 'reference', 'cxf', 'CXF-Core.jsonld')
+  const refOutputCxfCorePath = path.join(process.cwd(), 'test', 'reference', 'cxf-core', 'CXF-Core.jsonld')
   const refOutputCxfCore = fs.readFileSync(refOutputCxfCorePath, 'utf8')
 
   // Compare as RDF graphs so prefix/serialization differences are ignored.
@@ -415,7 +418,7 @@ async function checkCxfCoreGeneration () {
 function checkCxfFromModelica (message, moFilePath, outputFiles) {
   mo.it(message, () => {
     const moFiles = ut.getMoFiles(moFilePath)
-    pa.getJsons(moFiles, 'cxf', 'current', true, false, false, 'modelica')
+    pa.getJsons(moFiles, { outputFormat: 'objects', prettyPrint: true, isFollowed: pa.isFollowedForControlsExport })
     ce.getCxfFromModelica(moFiles[0], 'current', true)
 
     for (let i = 0; i < outputFiles.length; i++) {
@@ -491,7 +494,7 @@ mo.describe('parser.js', function () {
   })
   mo.describe('Testing call to getJsons', function () {
     const moFile = path.join(path.join(__dirname, 'FromModelica', 'Enable.mo'))
-    const jsons = pa.getJsons([moFile], 'json', 'current', false, false, false, 'modelica')
+    const jsons = pa.getJsons([moFile])
     mo.it('Checking the Modelica class names in the returned array', function () {
       // full class names are generated by string replacement in the modelica file path
       const classNames = jsons.map(({ modelicaFile }) => modelicaFile).map(
@@ -535,16 +538,93 @@ mo.describe('parser.js', function () {
           '// Comment\n/* within Wrong; */\nwithin MyLib;\nblock A\n  MyLib.B b;\nend A;\n')
         fs.writeFileSync(path.join(libDir, 'B.mo'), 'within MyLib;\nblock B\nend B;\n')
         as.deepEqual(ut.getMoFiles('MyLib.B'), [], 'MyLib must not be on MODELICAPATH')
-        pa.getJsons([path.join(libDir, 'A.mo')], 'json', outDir, false, false, false, 'modelica')
+        pa.getJsons([path.join(libDir, 'A.mo')], { directory: outDir })
         // The outputs of the input file and of the class it uses are stored relative to the library root.
         as.ok(fs.existsSync(path.join(outDir, 'json', 'MyLib', 'A.json')), 'Output of MyLib.A not found')
         as.ok(fs.existsSync(path.join(outDir, 'json', 'MyLib', 'B.json')), 'Output of MyLib.B not found')
-        // Classes of the library can now be looked up by name.
-        as.deepEqual(ut.getMoFiles('MyLib.B'), [path.join(libDir, 'B.mo')])
+        // The call does not change how the classes are looked up outside of it.
+        as.deepEqual(ut.getMoFiles('MyLib.B'), [], 'MyLib must not be looked up outside of its lookup')
+        // The classes of the library are looked up by name with the lookup of the input file.
+        as.deepEqual(ut.createLookup([path.join(libDir, 'A.mo')]).getMoFiles('MyLib.B'), [path.join(libDir, 'B.mo')])
       } finally {
         fs.rmSync(tmpDir, { recursive: true, force: true })
-        // Do not keep the deleted library registered.
-        ut.resetLibraryRoots()
+      }
+    })
+    mo.it('Checking that a call does not depend on the previous calls', function () {
+      // The same library in two locations, neither of which is on MODELICAPATH. The class 'B' used by
+      // 'MyLib.A' is a top-level class next to the first library, and a class of the second library.
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
+      try {
+        const cases = [['first', '', 'B'], ['second', 'MyLib', 'MyLib.B']].map(([dir, within, typeName]) => {
+          const libDir = path.join(tmpDir, dir, 'MyLib')
+          fs.mkdirSync(libDir, { recursive: true })
+          fs.writeFileSync(path.join(libDir, 'package.mo'), 'within ;\npackage MyLib\nend MyLib;\n')
+          fs.writeFileSync(path.join(libDir, 'A.mo'), 'within MyLib;\nblock A\n  B b;\nend A;\n')
+          fs.writeFileSync(path.join(tmpDir, dir, within, 'B.mo'), `within ${within};\nblock B\nend B;\n`)
+          return { moFile: path.join(libDir, 'A.mo'), usedFile: path.join(tmpDir, dir, within, 'B.mo'), typeName }
+        })
+        cases.forEach(({ moFile, usedFile, typeName }, i) => {
+          const outDir = path.join(tmpDir, `out${i}`)
+          // The class used is parsed from the location of the input file...
+          const jsons = pa.getJsons([moFile], { outputFormat: 'objects', directory: outDir })
+          as.deepEqual(jsons.map(json => json.fullMoFilePath).sort(), [moFile, usedFile].sort())
+          // ... and its name is the one that is resolved in this location.
+          const objects = JSON.parse(fs.readFileSync(path.join(outDir, 'objects', 'MyLib', 'A.json'), 'utf8'))
+          as.strictEqual(objects.instances.b.type_specifier, typeName)
+        })
+        // Both locations in the same call is an error.
+        as.throws(() => pa.getJsons(cases.map(({ moFile }) => moFile), { directory: path.join(tmpDir, 'out') }),
+          /can only be loaded from one location/)
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true })
+      }
+    })
+    mo.it('Checking that a JSON file of the cache directories is read once', function () {
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
+      const readFileSync = fs.readFileSync
+      try {
+        const moFile = path.join(tmpDir, 'A.mo')
+        fs.writeFileSync(moFile, 'within ;\nblock A\nend A;\n')
+        const cacheDir = path.join(tmpDir, 'cache')
+        const [parsed] = pa.getJsons([moFile], { directory: cacheDir })
+        // The content whose checksum is checked must be the content that is used: the file may be
+        // written by another process between two reads.
+        const cacheFile = path.join(cacheDir, 'json', 'A.json')
+        let reads = 0
+        fs.readFileSync = (file, ...args) => {
+          reads += file === cacheFile ? 1 : 0
+          return readFileSync(file, ...args)
+        }
+        const [cached] = pa.getJsons([moFile], { directory: path.join(tmpDir, 'out'), cacheDirectories: [cacheDir] })
+        as.strictEqual(reads, 1)
+        as.strictEqual(JSON.stringify(cached), JSON.stringify(parsed))
+      } finally {
+        fs.readFileSync = readFileSync
+        fs.rmSync(tmpDir, { recursive: true, force: true })
+      }
+    })
+    mo.it('Checking that the classes are looked up with the lookup that is given', function () {
+      // The library of the input file is not on MODELICAPATH: without its root, the class it uses is not found.
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
+      try {
+        const libDir = path.join(tmpDir, 'lib', 'MyLib')
+        fs.mkdirSync(path.join(libDir, 'Sub'), { recursive: true })
+        fs.mkdirSync(path.join(tmpDir, 'other', 'MyLib'), { recursive: true })
+        fs.writeFileSync(path.join(libDir, 'package.mo'), 'within ;\npackage MyLib\nend MyLib;\n')
+        fs.writeFileSync(path.join(libDir, 'A.mo'), 'within MyLib;\nblock A\n  MyLib.B b;\nend A;\n')
+        fs.writeFileSync(path.join(libDir, 'B.mo'), 'within MyLib;\nblock B\nend B;\n')
+        // Another copy of the library, in which the class used is another one.
+        fs.writeFileSync(path.join(tmpDir, 'other', 'MyLib', 'package.mo'), 'within ;\npackage MyLib\nend MyLib;\n')
+        fs.writeFileSync(path.join(tmpDir, 'other', 'MyLib', 'B.mo'), 'within MyLib;\nblock B "Other"\nend B;\n')
+        const moFile = path.join(libDir, 'A.mo')
+        const usedFiles = lookup => pa.getJsons([moFile], { directory: fs.mkdtempSync(path.join(tmpDir, 'out')), lookup })
+          .map(json => json.fullMoFilePath).filter(file => file !== moFile)
+        as.deepEqual(usedFiles(undefined), [path.join(libDir, 'B.mo')])
+        as.deepEqual(usedFiles(ut.createLookup([moFile])), [path.join(libDir, 'B.mo')])
+        as.deepEqual(usedFiles(ut.createLookup([path.join(tmpDir, 'other', 'MyLib', 'package.mo')])),
+          [path.join(tmpDir, 'other', 'MyLib', 'B.mo')])
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true })
       }
     })
     mo.it('Checking that an error is thrown if the within clause cannot be read without parsing', function () {
@@ -563,7 +643,7 @@ mo.describe('parser.js', function () {
         fs.mkdirSync(path.dirname(moFile), { recursive: true })
         fs.writeFileSync(moFile, 'within A /* comment */ .B;\nblock C\nend C;\n')
         as.throws(
-          () => pa.getJsons([moFile], 'json', path.join(tmpDir, 'out'), false, false, false, 'modelica'),
+          () => pa.getJsons([moFile], { directory: path.join(tmpDir, 'out') }),
           /The 'within' clause of .* is 'A\.B', but the file scan returned ''/)
         // The temporary directory is removed, and no output is written
         as.strictEqual(tempDirs.length, 1)
@@ -572,7 +652,72 @@ mo.describe('parser.js', function () {
       } finally {
         ut.createTempDir = createTempDir
         fs.rmSync(tmpDir, { recursive: true, force: true })
-        ut.resetLibraryRoots()
+      }
+    })
+  })
+  mo.describe('Testing the classes aliased by short class definitions', function () {
+    mo.it('converts the aliased classes wherever the grammar allows a short class definition', function () {
+      // Class definitions, with the classes converted in addition to the class itself
+      const cases = {
+        'record C = MyLib.R1(redeclare MyLib.R2 r)': ['R1', 'R2'],
+        'type C = enumeration(a, b)': [],
+        'record C record R = MyLib.R1; end C': ['R1'],
+        'record C MyLib.R1 r(redeclare record R = MyLib.R2); end C': ['R1', 'R2'],
+        'record C MyLib.R1 r(redeclare replaceable record R = MyLib.R2 constrainedby MyLib.R3); end C': ['R1', 'R2', 'R3'],
+        'record C MyLib.R1 r(s(redeclare record R = MyLib.R2)); end C': ['R1', 'R2'],
+        'record C MyLib.R1 r(redeclare MyLib.R2 s(redeclare record R = MyLib.R3)); end C': ['R1', 'R2', 'R3']
+      }
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'getJsons-'))
+      try {
+        const libDir = path.join(tmpDir, 'MyLib')
+        fs.mkdirSync(libDir)
+        fs.writeFileSync(path.join(libDir, 'package.mo'), 'within ;\npackage MyLib\nend MyLib;\n')
+        ;['R1', 'R2', 'R3'].forEach(name =>
+          fs.writeFileSync(path.join(libDir, `${name}.mo`), `within MyLib;\nrecord ${name}\nend ${name};\n`))
+        const moFile = path.join(libDir, 'C.mo')
+        Object.entries(cases).forEach(([definition, expected], i) => {
+          fs.writeFileSync(moFile, `within MyLib;\n${definition};\n`)
+          const files = pa.getJsons([moFile], { directory: path.join(tmpDir, `out${i}`) }).map(json => json.fullMoFilePath)
+          as.deepEqual(files.filter(file => file !== moFile).map(file => path.basename(file, '.mo')).sort(), expected, definition)
+        })
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true })
+      }
+    })
+  })
+  mo.describe('Testing isModelicaStandardLibraryFile', function () {
+    mo.it('only finds the classes of the top-level package Modelica', function () {
+      const top = name => `within ;\npackage ${name}\nend ${name};\n`
+      const block = within => `within ${within};\nblock C\nend C;\n`
+      // Paths relative to a temporary directory, with the file contents and the expected results
+      const cases = {
+        // Directory, directory with version, and single file
+        'a/Modelica/package.mo': [top('Modelica'), true],
+        'a/Modelica/Any/C.mo': [block('Modelica.Any'), true],
+        'b/Modelica 4.1.0/C.mo': [block('Modelica'), true],
+        'b/Modelica 4.1.0/package.mo': [top('Modelica'), true],
+        'c/Modelica.mo': [top('Modelica'), true],
+        // Not the package Modelica, or not stored as 'Modelica' or 'Modelica <version>'
+        'd/Modelica/package.mo': ['within ;\nmodel Modelica\nend Modelica;\n', false],
+        'e/Modelica_Other/package.mo': [top('Modelica'), false],
+        // Other library, in directories named as the ones of the library
+        'Modelica/Blocks/Lib/package.mo': [top('Lib'), false],
+        'Modelica/Blocks/Lib/Modelica/package.mo': ['within Lib;\npackage Modelica\nend Modelica;\n', false],
+        'Modelica/Blocks/Lib/Modelica/C.mo': [block('Lib.Modelica'), false]
+      }
+      const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'standardLibrary-'))
+      try {
+        for (const [relPath, [content]] of Object.entries(cases)) {
+          fs.mkdirSync(path.dirname(path.join(tmpDir, relPath)), { recursive: true })
+          fs.writeFileSync(path.join(tmpDir, relPath), content)
+        }
+        const topLevelClasses = new Map()
+        for (const [relPath, [, expected]] of Object.entries(cases)) {
+          as.strictEqual(pa.isModelicaStandardLibraryFile(path.join(tmpDir, relPath), topLevelClasses), expected,
+            `Wrong result for ${relPath}`)
+        }
+      } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true })
       }
     })
   })
