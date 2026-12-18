@@ -768,4 +768,48 @@ end Plant;
       })
     })
   })
+
+  mo.describe('String parameter values (S231:value is Modelica expression text)', function () {
+    const moFile = path.join(__dirname, 'FromModelica', 'StringParameters.mo')
+    const cxfFile = path.join(process.cwd(), 'cxf', 'FromModelica', 'StringParameters.jsonld')
+    let graph
+
+    function nodeById (id) {
+      const node = graph.find(n => n['@id'] === id)
+      as.ok(node !== undefined, `node ${id} missing from the CXF graph`)
+      return node
+    }
+
+    mo.before(function () {
+      pa.getJsons([moFile], { outputFormat: 'cxf', prettyPrint: true })
+      graph = JSON.parse(fs.readFileSync(cxfFile, 'utf8'))['@graph']
+    })
+
+    mo.it('keeps the quotes of a string literal', function () {
+      as.strictEqual(nodeById('ex:FromModelica.StringParameters.quantityUnit')['S231:value'], '"W"')
+      as.strictEqual(nodeById('ex:FromModelica.StringParameters.compoundUnit')['S231:value'], '"kg/s"')
+    })
+
+    mo.it('writes a parameter reference as the bare identifier', function () {
+      as.strictEqual(nodeById('ex:FromModelica.StringParameters.unitAlias')['S231:value'], 'quantityUnit')
+    })
+
+    mo.it('keeps the quotes of a string literal in a class modification', function () {
+      const message = nodeById('ex:FromModelica.StringParameters.assMes.message')
+      as.strictEqual(message['S231:value'], '"Amount \'triAmo\' must not be \\"zero\\""')
+      as.strictEqual(message['S231:isFinal'], true)
+    })
+
+    mo.it('writes the literal "true" as a string, and true as a Boolean', function () {
+      as.strictEqual(nodeById('ex:FromModelica.StringParameters.notABoolean')['S231:value'], '"true"')
+      as.strictEqual(nodeById('ex:FromModelica.StringParameters.isBoolean')['S231:value'], true)
+    })
+
+    mo.it('maps a literal unit to QUDT, and not a parameter reference', function () {
+      const uLit = nodeById('ex:FromModelica.StringParameters.uLit')
+      as.deepStrictEqual(uLit['qudt:hasUnit'], { '@id': 'unit:W' })
+      const uRef = nodeById('ex:FromModelica.StringParameters.uRef')
+      as.strictEqual(uRef['qudt:hasUnit'], undefined)
+    })
+  })
 })
