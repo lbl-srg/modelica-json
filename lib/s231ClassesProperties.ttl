@@ -49,7 +49,7 @@ S231:Connector
   sh:property [
     sh:path S231:isOfDataType ;
     sh:class S231:DataType ;
-    sh:message "This Connector must be associated with exactly 1 Datatype." ;
+    sh:message "This Connector must be associated with exactly 1 DataType." ;
     sh:maxCount 1 ;
   ] ;
 .
@@ -286,7 +286,7 @@ S231:Parameter
     sh:path S231:isOfDataType ;
     sh:class S231:DataType ;
     sh:maxCount 1 ;
-    sh:message "This Parameter must be associated with exactly 1 Datatype" ;
+    sh:message "This Parameter must be associated with exactly 1 DataType" ;
     sh:severity sh:Info ;
   ] ;
   sh:property [
@@ -403,7 +403,7 @@ S231:Constant
     sh:path S231:isOfDataType ;
     sh:class S231:DataType ;
     sh:maxCount 1 ;
-    sh:message "This Constant must be associated with exactly 1 Datatype" ;
+    sh:message "This Constant must be associated with exactly 1 DataType" ;
     sh:severity sh:Info ;
   ] ;
   sh:property [
@@ -521,7 +521,7 @@ S231:Boolean a S231:BooleanDataType,
   S231:DataType 
 .
 S231:Real a S231:DataType,
-  S231:RealDatatype 
+  S231:RealDataType 
 .
 S231:Integer a S231:DataType,
   S231:IntegerDataType 
@@ -530,13 +530,13 @@ S231:Analog a S231:AnalogDataType,
   S231:DataType 
 .
 S231:String a S231:DataType,
-  S231:StringDatatype ;
+  S231:StringDataType ;
   rdfs:comment "A data type to represent text";
 .
 S231:BooleanDataType a rdfs:Class ;
   rdfs:subClassOf S231:DataType 
 .
-S231:RealDatatype a rdfs:Class ;
+S231:RealDataType a rdfs:Class ;
   rdfs:subClassOf S231:DataType 
 .
 S231:IntegerDataType a rdfs:Class ;
@@ -545,13 +545,11 @@ S231:IntegerDataType a rdfs:Class ;
 S231:AnalogDataType a rdfs:Class ;
   rdfs:subClassOf S231:DataType 
 .
-S231:StringDatatype a rdfs:Class ;
+S231:StringDataType a rdfs:Class ;
   rdfs:subClassOf S231:DataType 
 .
-S231:EnumerationType a S231:DataType,
-  S231:EnumerationDatatype 
-.
-S231:EnumerationDatatype a rdfs:Class ;
+S231:EnumerationDataType a rdfs:Class ;
+  rdfs:comment "The base class of enumeration types; each element of an enumeration type is an instance of it" ;
   rdfs:subClassOf S231:DataType 
 .
 S231:AnalogInput a rdfs:Class ;
@@ -625,7 +623,7 @@ S231:IntegerOutput a rdfs:Class ;
   sh:targetClass S231:IntegerOutput ;
   sh:property [ 
     a sh:PropertyShape ;
-    sh:class S231:IntegerDatatype ;
+    sh:class S231:IntegerDataType ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:path S231:isOfDataType 
@@ -638,7 +636,7 @@ S231:RealInput a rdfs:Class ;
   sh:targetClass S231:RealInput ;
   sh:property [ 
     a sh:PropertyShape ;
-    sh:class S231:RealDatatype ;
+    sh:class S231:RealDataType ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:path S231:isOfDataType 
@@ -651,7 +649,7 @@ S231:RealOutput a rdfs:Class ;
   sh:targetClass S231:RealOutput ;
   sh:property [ 
     a sh:PropertyShape ;
-    sh:class S231:RealDatatype ;
+    sh:class S231:RealDataType ;
     sh:maxCount 1 ;
     sh:minCount 1 ;
     sh:path S231:isOfDataType 

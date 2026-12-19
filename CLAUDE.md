@@ -47,6 +47,7 @@ npx mocha --timeout 120000 test/test_cxfToModelica.js # requirements of obc#174,
 node app.js -i X.jsonld -d out                    # CXF to CDL, also for a directory of CXF files
 node test/roundtrip/compare.js A.mo B.mo [--profile fidelity] [--canonical]
 node test/roundtrip/simulate.js [--filter REGEX] [--deep]  # simulates G36 in Docker; about 20 minutes
+node test/roundtrip/byteIdentical.js [--g36]     # EQ-1 on Buildings.Controls.OBC; about 40 seconds
 ```
 
 `make test` runs `npm test`. The Makefile includes `.env`, which must exist

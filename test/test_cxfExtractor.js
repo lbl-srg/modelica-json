@@ -434,6 +434,45 @@ mo.describe('cxfExtractor.js', function () {
     })
   })
 
+  mo.describe('Enumerations in the CXF files (obc#175)', function () {
+    // The IRI of a node, with its compact prefix expanded through the @context.
+    const expand = (id, context) => {
+      const i = id.indexOf(':')
+      const prefix = i > 0 ? id.slice(0, i) : undefined
+      return typeof context[prefix] === 'string' ? context[prefix] + id.slice(i + 1) : id
+    }
+    const cxfFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = path.join(dir, e.name)
+      return e.isDirectory() ? cxfFiles(p) : (e.name.endsWith('.jsonld') ? [p] : [])
+    })
+
+    mo.it('references each element by its enumeration type, a period and its name', function () {
+      const files = [...cxfFiles(path.join(__dirname, 'reference', 'cxf')), path.join(__dirname, '..', 'CXF-Core.jsonld')]
+      const misnamed = []
+      let elements = 0
+      for (const file of files) {
+        const cxf = JSON.parse(fs.readFileSync(file, 'utf8'))
+        const context = cxf['@context'] || {}
+        const nodes = cxf['@graph'] || []
+        const typesOf = (n) => [].concat(n['@type'] || []).map((t) => expand(t, context))
+        const enumerations = new Set(nodes
+          .filter((n) => typesOf(n).includes('http://data.ashrae.org/S231#EnumerationDataType'))
+          .map((n) => expand(n['@id'], context)))
+        for (const n of nodes) {
+          const enumeration = typesOf(n).find((t) => enumerations.has(t))
+          if (enumeration !== undefined) {
+            elements++
+            if (expand(n['@id'], context) !== `${enumeration}.${n['S231:label']}`) {
+              misnamed.push(`${path.relative(__dirname, file)}: ${n['@id']}`)
+            }
+          }
+        }
+      }
+      as.ok(elements > 0, 'No enumeration element found in the reference CXF files')
+      as.deepStrictEqual(misnamed, [], `Element(s) not referenced as <enumeration type>.<name>:\n  ${misnamed.join('\n  ')}`)
+    })
+  })
+
   mo.describe('Modelica text in the CXF files', function () {
     // Returns the position of the first bracket that is not matched, or -1 if they all match.
     // Brackets in Modelica string literals, e.g. in a Documentation annotation, are not counted.

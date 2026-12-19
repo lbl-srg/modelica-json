@@ -115,6 +115,25 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       const { warnings } = cxfToModelicaWithWarnings(readCxf('FromModelica/MisplacedInfoWithEquation'))
       as.ok(warnings.some(({ code, message }) => code === 'not-in-s231' && message.includes('An equation of')))
     })
+
+    mo.it('keeps a declaration whose component is in the CXF without an S231 type', function () {
+      // As the `discrete` variables of Buildings.Utilities.Time.CalendarTime, which a CDL block uses
+      const text = 'within P;\nmodel M\n  discrete Integer n "Count";\n  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y;\nend M;\n'
+      const cxf = {
+        '@context': { S231: 'http://data.ashrae.org/S231#', ex: 'http://example.org#' },
+        '@graph': [
+          { '@id': 'ex:P.M', '@type': 'S231:Block', 'S231:label': 'M', 'S231:hasOutput': { '@id': 'ex:P.M.y' } },
+          { '@id': 'ex:P.M.n', 'S231:label': 'n', 'S231:description': 'Count' },
+          { '@id': 'ex:P.M.y', '@type': 'S231:RealOutput', 'S231:label': 'y' }
+        ]
+      }
+      as.ok(layout.addSource(cxf, { text, file: 'P/M.mo' }))
+      const { modelica, warnings } = cxfToModelicaWithWarnings(cxf)
+      as.strictEqual(modelica, text)
+      as.ok(warnings.some(({ code, message }) => code === 'not-in-s231' && message.startsWith('A component declaration of ex:P.M (line 3')), JSON.stringify(warnings))
+      cxf['@graph'].splice(1, 1)
+      as.ok(!cxfToModelica(cxf, { onWarning: () => {} }).includes('discrete'), 'a component that was removed is not written')
+    })
   })
 
   mo.describe('the S231 data is used where it was changed after the export', function () {
@@ -195,6 +214,19 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.strictEqual(cxfToModelica(JSON.parse(text), { onWarning: () => {} }), expected)
       const expandedIris = text.replaceAll('"v:', `"${namespace}`).replaceAll('"s:', '"http://data.ashrae.org/S231#')
       as.strictEqual(cxfToModelica(JSON.parse(expandedIris), { onWarning: () => {} }), expected)
+    })
+
+    mo.it('an enumeration typed with a spelling of an earlier export', function () {
+      // Without LBL:sourceLayout, which is not used once the S231 data has changed.
+      const cxf = readCxf('FromModelica/Enumeration1')
+      cxf['@graph'].forEach((node) => delete node['LBL:sourceLayout'])
+      const expected = cxfToModelica(cxf, { onWarning: () => {} })
+      as.match(expected, /type Enumeration1 = enumeration\(/)
+      for (const old of ['S231:EnumerationDatatype', 'S231:EnumerationType']) {
+        const text = JSON.stringify(cxf).replaceAll('S231:EnumerationDataType', old)
+        as.ok(text.includes(old))
+        as.strictEqual(cxfToModelica(JSON.parse(text), { onWarning: () => {} }), expected)
+      }
     })
 
     mo.it('FR-5: array dimensions from S231:sizeOfDimensions', function () {
@@ -336,6 +368,12 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       both['@graph'].push(...composite('P.B')['@graph'])
       const out = writeFiles({ 'both.jsonld': both })
       as.deepStrictEqual(blocks(translateCxfFiles({ files: [path.join(out, 'both.jsonld')], modelicaDirectory: out })), ['A.mo', 'B.mo'].map((f) => path.join('P', f)))
+    })
+    mo.it('skips a file with an empty graph, as the export writes for the CDL connectors', function () {
+      const out = writeFiles({ 'P/A.jsonld': composite('P.A'), 'P/RealInput.jsonld': { '@graph': [] } })
+      const files = ['A', 'RealInput'].map((name) => path.join(out, 'P', `${name}.jsonld`))
+      as.deepStrictEqual(blocks(translateCxfFiles({ files, modelicaDirectory: out })), [path.join('P', 'A.mo')])
+      as.throws(() => translateCxfFiles({ files: files.slice(1), modelicaDirectory: out }), /only has elementary CDL blocks/)
     })
     mo.it('FR-12: does not translate elementary blocks', function () {
       as.throws(() => translate([path.relative(dir, path.join(referenceDir, 'Buildings/Controls/OBC/CDL/Reals/Add.jsonld'))]), /only has elementary CDL blocks/)

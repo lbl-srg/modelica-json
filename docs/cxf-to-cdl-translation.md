@@ -132,6 +132,8 @@ of the class to a node that is not defined (ER-3).
   as `connect(mul[1].y, y[1])`, until lbl-srg/modelica-json#357 is merged. The
   translator reads such connections.
 - The classes of a file that is not encoded in UTF-8, or that stores several
-  classes, are exported without a source layout, with a warning.
+  classes, are exported without a source layout, with a warning. Neither
+  occurs in `Buildings.Controls.OBC` of Buildings 12.1.0
+  (`test/roundtrip/byteIdentical.js`).
 - All packages of `A.B` have the identifier `ex:A.B.package` in the export, so
   the translator takes the name of a package from its label.

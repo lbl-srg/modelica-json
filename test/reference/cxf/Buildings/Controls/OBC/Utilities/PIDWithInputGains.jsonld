@@ -1,0 +1,1395 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "unit": "http://qudt.org/vocab/unit/",
+    "q": "http://qudt.org/vocab/quantitykind/",
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPD"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPID"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addRes"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinErr"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMeskTd"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMesYMinMax"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.cheYMinMax"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.controlError"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Dzero"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errD"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errIWithGai"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errP"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiI"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiT"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.greThrkTd"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Izero"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.mulkTd"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.P"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uMea_revAct"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uS_revAct"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yResSig"
+        }
+      ],
+      "S231:description": "P, PI, PD, and PID controller with output reset and input gains",
+      "S231:diagram": "coordinateSystem(extent={{-220,-200},{220,200}}),graphics={Rectangle(extent={{-56,180},{-24,-16}},fillColor={215,215,215},pattern=LinePattern.None,fillPattern=FillPattern.Solid),Text(textString=\"PID\",textColor={0,0,0},extent={{-52,184},{-28,156}},fillColor={215,215,215},pattern=LinePattern.None,fillPattern=FillPattern.Solid)}",
+      "S231:documentation": "info=<html>\n<p>\nPID controller in the standard form\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\ny<sub>u</sub> = k/r &nbsp; (e(t) + 1 &frasl; T<sub>i</sub> &nbsp; &int; e(&tau;) d&tau; + T<sub>d</sub> d&frasl;dt e(t)),\n</p>\n<p>\nwith output reset,\nwhere\n<i>y<sub>u</sub></i> is the control signal before output limitation,\n<i>e(t) = u<sub>s</sub>(t) - u<sub>m</sub>(t)</i> is the control error,\nwith <i>u<sub>s</sub></i> being the set point and <i>u<sub>m</sub></i> being\nthe measured quantity,\n<i>k</i> is the gain,\n<i>T<sub>i</sub></i> is the time constant of the integral term,\n<i>T<sub>d</sub></i> is the time constant of the derivative term,\n<i>r</i> is a scaling factor, with default <i>r=1</i>.\nThe scaling factor should be set to the typical order of magnitude of the range of the error <i>e</i>.\nFor example, you may set <i>r=100</i> to <i>r=1000</i>\nif the control input is a pressure of a heating water circulation pump in units of Pascal, or\nleave <i>r=1</i> if the control input is a room temperature.\n</p>\n<p>\nNote that the units of <i>k</i> are the inverse of the units of the control error,\nwhile the units of <i>T<sub>i</sub></i> and <i>T<sub>d</sub></i> are seconds.\n</p>\n<p>\nThe actual control output is\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\ny = min( y<sub>max</sub>, max( y<sub>min</sub>, y)),\n</p>\n<p>\nwhere <i>y<sub>min</sub></i> and <i>y<sub>max</sub></i> are limits for the control signal.\n</p>\n<p>\nThis block is identical to\n<a href=\\\"modelica://Buildings.Controls.OBC.CDL.Reals.PIDWithReset\\\">\nBuildings.Controls.OBC.CDL.Reals.PIDWithReset</a>,\nexcept that the controller gains\n<i>k</i>, <i>T<sub>i</sub></i> and <i>T<sub>d</sub></i> are inputs rather than parameters.\n</p>\n<h4>P, PI, PD, or PID action</h4>\n<p>\nThrough the parameter <code>controllerType</code>, the controller can be configured\nas P, PI, PD or PID controller. The default configuration is PI.\n</p>\n<h4>Reverse or direct action</h4>\n<p>\nThrough the parameter <code>reverseActing</code>, the controller can be configured to\nbe reverse or direct acting.\nThe above standard form is reverse acting, which is the default configuration.\nFor a reverse acting controller, for a constant set point,\nan increase in measurement signal <code>u_m</code> decreases the control output signal <code>y</code>\n(Montgomery and McDowall, 2008).\nThus,\n</p>\n<ul>\n  <li>\n  for a heating coil with a two-way valve, leave <code>reverseActing = true</code>, but\n  </li>\n  <li>\n  for a cooling coil with a two-way valve, set <code>reverseActing = false</code>.\n  </li>\n</ul>\n<p>\nIf <code>reverseAction=false</code>, then the error <i>e</i> above is multiplied by <i>-1</i>.\n</p>\n<h4>Anti-windup compensation</h4>\n<p>\nThe controller anti-windup compensation is as follows:\nInstead of the above basic control law, the implementation is\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\ny<sub>u</sub> = k &nbsp; (e(t) &frasl; r + 1 &frasl; T<sub>i</sub> &nbsp; &int; (-&Delta;y + e(&tau;) &frasl; r) d&tau; + T<sub>d</sub> &frasl; r d&frasl;dt e(t)),\n</p>\n<p>\nwhere the anti-windup compensation <i>&Delta;y</i> is\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\n&Delta;y = (y<sub>u</sub> - y) &frasl; (k N<sub>i</sub>),\n</p>\n<p>\nwhere\n<i>N<sub>i</sub> &gt; 0</i> is the time constant for the anti-windup compensation.\nTo accelerate the anti-windup, decrease <i>N<sub>i</sub></i>.\n</p>\n<p>\nNote that the anti-windup term <i>(-&Delta;y + e(&tau;) &frasl; r)</i> shows that the range of\nthe typical control error <i>r</i> should be set to a reasonable value so that\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\ne(&tau;) &frasl; r = (u<sub>s</sub>(&tau;) - u<sub>m</sub>(&tau;)) &frasl; r\n</p>\n<p>\nhas order of magnitude one, and hence the anti-windup compensation should work well.\n</p>\n<h4>Reset of the controller output</h4>\n<p>\nWhenever the value of boolean input signal <code>trigger</code> changes from\n<code>false</code> to <code>true</code>, the controller output is reset by setting\n<code>y</code> to the value of the parameter <code>y_reset</code>.\n</p>\n<h4>Approximation of the derivative term</h4>\n<p>\nThe derivative of the control error <i>d &frasl; dt e(t)</i> is approximated using\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\nd&frasl;dt x(t) = (e(t)-x(t)) N<sub>d</sub> &frasl; T<sub>d</sub>,\n</p>\n<p>\nand\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\nd&frasl;dt e(t) &asymp; N<sub>d</sub> (e(t)-x(t)),\n</p>\n<p>\nwhere <i>x(t)</i> is an internal state.\n</p>\n<h4>Guidance for tuning the control gains</h4>\n<p>\nThe parameters of the controller can be manually adjusted by performing\nclosed loop tests (= controller + plant connected\ntogether) and using the following strategy:\n</p>\n<ol>\n<li> Set very large limits, e.g., set <i>y<sub>max</sub> = 1000</i>.\n</li>\n<li>\nSelect a <strong>P</strong>-controller and manually enlarge the parameter <code>k</code>\n(the total gain of the controller) until the closed-loop response\ncannot be improved any more.\n</li>\n<li>\nSelect a <strong>PI</strong>-controller and manually adjust the parameters\n<code>k</code> and <code>Ti</code> (the time constant of the integrator).\nThe first value of <code>Ti</code> can be selected such that it is in the\norder of the time constant of the oscillations occurring with\nthe P-controller. If, e.g., oscillations in the order of <i>100</i> seconds\noccur in the previous step, start with <code>Ti=1/100</code> seconds.\n</li>\n<li>\nIf you want to make the reaction of the control loop faster\n(but probably less robust against disturbances and measurement noise)\nselect a <strong>PID</strong>-controller and manually adjust parameters\n<code>k</code>, <code>Ti</code>, <code>Td</code> (time constant of derivative block).\n</li>\n<li>\nSet the limits <code>yMax</code> and <code>yMin</code> according to your specification.\n</li>\n<li>\nPerform simulations such that the output of the PID controller\ngoes in its limits. Tune <code>Ni</code> (<i>N<sub>i</sub> T<sub>i</sub></i> is the time constant of\nthe anti-windup compensation) such that the input to the limiter\nblock (= <code>lim.u</code>) goes quickly enough back to its limits.\nIf <code>Ni</code> is decreased, this happens faster. If <code>Ni</code> is very large, the\nanti-windup compensation is not effective and the controller works bad.\n</li>\n</ol>\n<h4>References</h4>\n<p>\nR. Montgomery and R. McDowall (2008).\n\\\"Fundamentals of HVAC Control Systems.\\\"\nAmerican Society of Heating Refrigerating and Air-Conditioning Engineers Inc. Atlanta, GA.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nJune 5, 2023, by Jianjun Hu:<br/>\nChanged the instance <code>antWinGai2</code> to be conditional.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/3423\\\">Buildings, issue 3423</a>.\n</li>       \n<li>\nMay 17, 2022, by Sen Huang:<br/>\nChanging the gains from parameters to inputs<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2993\\\">Buildings, issue 2993</a>.\n</li>\n<li>\nApril 30, 2021, by Michael Wetter:<br/>\nCorrected error in non-released development version\nwhen reset trigger is <code>true</code>.<br/>\nRefactored implementation to have separate blocks that show the P, I and D contribution,\neach with the control gain applied.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2475\\\">Buildings, issue 2475</a>.\n</li>\n</ul>\n</html>",
+      "S231:hasInput": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Td"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Ti"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.trigger"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.u_m"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.u_s"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.y"
+      },
+      "S231:hasParameter": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.controllerType"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Nd"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Ni"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.r"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.revAct"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.reverseActing"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.with_D"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.with_I"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.xi_start"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.y_reset"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yd_start"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yMax"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yMin"
+        }
+      ],
+      "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}}),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Rectangle(extent={{-6,-20},{66,-66}},lineColor={255,255,255},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"P\",textColor={0,0,0},extent={{-32,-22},{68,-62}},visible=(controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.P),fillColor={175,175,175},fillPattern=FillPattern.Solid),Text(textString=\"PI\",textColor={0,0,0},extent={{-26,-22},{74,-62}},visible=(controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.PI),fillColor={175,175,175},fillPattern=FillPattern.Solid),Text(textString=\"P D\",textColor={0,0,0},extent={{-16,-22},{88,-62}},visible=(controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.PD),fillColor={175,175,175},fillPattern=FillPattern.Solid),Text(textString=\"PID\",textColor={0,0,0},extent={{-14,-22},{86,-62}},visible=(controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.PID),fillColor={175,175,175},fillPattern=FillPattern.Solid),Polygon(points={{-80,82},{-88,60},{-72,60},{-80,82}},lineColor={192,192,192},fillColor={192,192,192},fillPattern=FillPattern.Solid),Line(color={192,192,192},points={{-80,68},{-80,-100}}),Line(color={192,192,192},points={{-90,-80},{70,-80}}),Polygon(points={{74,-80},{52,-72},{52,-88},{74,-80}},lineColor={192,192,192},fillColor={192,192,192},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Line(color={0,0,0},points={{-80,-80},{-80,-22}}),Line(color={0,0,0},points={{-80,-22},{6,56}}),Line(color={0,0,0},points={{6,56},{68,56}}),Rectangle(extent={{100,-100},{84,-100},{100,-100}},lineColor={0,0,0},fillColor={175,175,175},pattern=LinePattern.None,fillPattern=FillPattern.Solid)}",
+      "S231:label": "PIDWithInputGains",
+      "LBL:annotation": "(defaultComponentName=\"conPID\", Icon(\n\tcoordinateSystem(extent={{-100,-100},{100,100}}),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Rectangle(extent={{-6,-20},{66,-66}},lineColor={255,255,255},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"P\",textColor={0,0,0},extent={{-32,-22},{68,-62}},visible=(controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.P),fillColor={175,175,175},fillPattern=FillPattern.Solid),Text(textString=\"PI\",textColor={0,0,0},extent={{-26,-22},{74,-62}},visible=(controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.PI),fillColor={175,175,175},fillPattern=FillPattern.Solid),Text(textString=\"P D\",textColor={0,0,0},extent={{-16,-22},{88,-62}},visible=(controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.PD),fillColor={175,175,175},fillPattern=FillPattern.Solid),Text(textString=\"PID\",textColor={0,0,0},extent={{-14,-22},{86,-62}},visible=(controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.PID),fillColor={175,175,175},fillPattern=FillPattern.Solid),Polygon(points={{-80,82},{-88,60},{-72,60},{-80,82}},lineColor={192,192,192},fillColor={192,192,192},fillPattern=FillPattern.Solid),Line(color={192,192,192},points={{-80,68},{-80,-100}}),Line(color={192,192,192},points={{-90,-80},{70,-80}}),Polygon(points={{74,-80},{52,-72},{52,-88},{74,-80}},lineColor={192,192,192},fillColor={192,192,192},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Line(color={0,0,0},points={{-80,-80},{-80,-22}}),Line(color={0,0,0},points={{-80,-22},{6,56}}),Line(color={0,0,0},points={{6,56},{68,56}}),Rectangle(extent={{100,-100},{84,-100},{100,-100}},lineColor={0,0,0},fillColor={175,175,175},pattern=LinePattern.None,fillPattern=FillPattern.Solid)}), Diagram(\n\tcoordinateSystem(extent={{-220,-200},{220,200}}),\n\tgraphics={Rectangle(extent={{-56,180},{-24,-16}},fillColor={215,215,215},pattern=LinePattern.None,fillPattern=FillPattern.Solid),Text(textString=\"PID\",textColor={0,0,0},extent={{-52,184},{-28,156}},fillColor={215,215,215},pattern=LinePattern.None,fillPattern=FillPattern.Solid)}), Documentation(\n\tinfo=\"<html>\n<p>\nPID controller in the standard form\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\ny<sub>u</sub> = k/r &nbsp; (e(t) + 1 &frasl; T<sub>i</sub> &nbsp; &int; e(&tau;) d&tau; + T<sub>d</sub> d&frasl;dt e(t)),\n</p>\n<p>\nwith output reset,\nwhere\n<i>y<sub>u</sub></i> is the control signal before output limitation,\n<i>e(t) = u<sub>s</sub>(t) - u<sub>m</sub>(t)</i> is the control error,\nwith <i>u<sub>s</sub></i> being the set point and <i>u<sub>m</sub></i> being\nthe measured quantity,\n<i>k</i> is the gain,\n<i>T<sub>i</sub></i> is the time constant of the integral term,\n<i>T<sub>d</sub></i> is the time constant of the derivative term,\n<i>r</i> is a scaling factor, with default <i>r=1</i>.\nThe scaling factor should be set to the typical order of magnitude of the range of the error <i>e</i>.\nFor example, you may set <i>r=100</i> to <i>r=1000</i>\nif the control input is a pressure of a heating water circulation pump in units of Pascal, or\nleave <i>r=1</i> if the control input is a room temperature.\n</p>\n<p>\nNote that the units of <i>k</i> are the inverse of the units of the control error,\nwhile the units of <i>T<sub>i</sub></i> and <i>T<sub>d</sub></i> are seconds.\n</p>\n<p>\nThe actual control output is\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\ny = min( y<sub>max</sub>, max( y<sub>min</sub>, y)),\n</p>\n<p>\nwhere <i>y<sub>min</sub></i> and <i>y<sub>max</sub></i> are limits for the control signal.\n</p>\n<p>\nThis block is identical to\n<a href=\\\"modelica://Buildings.Controls.OBC.CDL.Reals.PIDWithReset\\\">\nBuildings.Controls.OBC.CDL.Reals.PIDWithReset</a>,\nexcept that the controller gains\n<i>k</i>, <i>T<sub>i</sub></i> and <i>T<sub>d</sub></i> are inputs rather than parameters.\n</p>\n<h4>P, PI, PD, or PID action</h4>\n<p>\nThrough the parameter <code>controllerType</code>, the controller can be configured\nas P, PI, PD or PID controller. The default configuration is PI.\n</p>\n<h4>Reverse or direct action</h4>\n<p>\nThrough the parameter <code>reverseActing</code>, the controller can be configured to\nbe reverse or direct acting.\nThe above standard form is reverse acting, which is the default configuration.\nFor a reverse acting controller, for a constant set point,\nan increase in measurement signal <code>u_m</code> decreases the control output signal <code>y</code>\n(Montgomery and McDowall, 2008).\nThus,\n</p>\n<ul>\n  <li>\n  for a heating coil with a two-way valve, leave <code>reverseActing = true</code>, but\n  </li>\n  <li>\n  for a cooling coil with a two-way valve, set <code>reverseActing = false</code>.\n  </li>\n</ul>\n<p>\nIf <code>reverseAction=false</code>, then the error <i>e</i> above is multiplied by <i>-1</i>.\n</p>\n<h4>Anti-windup compensation</h4>\n<p>\nThe controller anti-windup compensation is as follows:\nInstead of the above basic control law, the implementation is\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\ny<sub>u</sub> = k &nbsp; (e(t) &frasl; r + 1 &frasl; T<sub>i</sub> &nbsp; &int; (-&Delta;y + e(&tau;) &frasl; r) d&tau; + T<sub>d</sub> &frasl; r d&frasl;dt e(t)),\n</p>\n<p>\nwhere the anti-windup compensation <i>&Delta;y</i> is\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\n&Delta;y = (y<sub>u</sub> - y) &frasl; (k N<sub>i</sub>),\n</p>\n<p>\nwhere\n<i>N<sub>i</sub> &gt; 0</i> is the time constant for the anti-windup compensation.\nTo accelerate the anti-windup, decrease <i>N<sub>i</sub></i>.\n</p>\n<p>\nNote that the anti-windup term <i>(-&Delta;y + e(&tau;) &frasl; r)</i> shows that the range of\nthe typical control error <i>r</i> should be set to a reasonable value so that\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\ne(&tau;) &frasl; r = (u<sub>s</sub>(&tau;) - u<sub>m</sub>(&tau;)) &frasl; r\n</p>\n<p>\nhas order of magnitude one, and hence the anti-windup compensation should work well.\n</p>\n<h4>Reset of the controller output</h4>\n<p>\nWhenever the value of boolean input signal <code>trigger</code> changes from\n<code>false</code> to <code>true</code>, the controller output is reset by setting\n<code>y</code> to the value of the parameter <code>y_reset</code>.\n</p>\n<h4>Approximation of the derivative term</h4>\n<p>\nThe derivative of the control error <i>d &frasl; dt e(t)</i> is approximated using\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\nd&frasl;dt x(t) = (e(t)-x(t)) N<sub>d</sub> &frasl; T<sub>d</sub>,\n</p>\n<p>\nand\n</p>\n<p align=\\\"center\\\" style=\\\"font-style:italic;\\\">\nd&frasl;dt e(t) &asymp; N<sub>d</sub> (e(t)-x(t)),\n</p>\n<p>\nwhere <i>x(t)</i> is an internal state.\n</p>\n<h4>Guidance for tuning the control gains</h4>\n<p>\nThe parameters of the controller can be manually adjusted by performing\nclosed loop tests (= controller + plant connected\ntogether) and using the following strategy:\n</p>\n<ol>\n<li> Set very large limits, e.g., set <i>y<sub>max</sub> = 1000</i>.\n</li>\n<li>\nSelect a <strong>P</strong>-controller and manually enlarge the parameter <code>k</code>\n(the total gain of the controller) until the closed-loop response\ncannot be improved any more.\n</li>\n<li>\nSelect a <strong>PI</strong>-controller and manually adjust the parameters\n<code>k</code> and <code>Ti</code> (the time constant of the integrator).\nThe first value of <code>Ti</code> can be selected such that it is in the\norder of the time constant of the oscillations occurring with\nthe P-controller. If, e.g., oscillations in the order of <i>100</i> seconds\noccur in the previous step, start with <code>Ti=1/100</code> seconds.\n</li>\n<li>\nIf you want to make the reaction of the control loop faster\n(but probably less robust against disturbances and measurement noise)\nselect a <strong>PID</strong>-controller and manually adjust parameters\n<code>k</code>, <code>Ti</code>, <code>Td</code> (time constant of derivative block).\n</li>\n<li>\nSet the limits <code>yMax</code> and <code>yMin</code> according to your specification.\n</li>\n<li>\nPerform simulations such that the output of the PID controller\ngoes in its limits. Tune <code>Ni</code> (<i>N<sub>i</sub> T<sub>i</sub></i> is the time constant of\nthe anti-windup compensation) such that the input to the limiter\nblock (= <code>lim.u</code>) goes quickly enough back to its limits.\nIf <code>Ni</code> is decreased, this happens faster. If <code>Ni</code> is very large, the\nanti-windup compensation is not effective and the controller works bad.\n</li>\n</ol>\n<h4>References</h4>\n<p>\nR. Montgomery and R. McDowall (2008).\n\\\"Fundamentals of HVAC Control Systems.\\\"\nAmerican Society of Heating Refrigerating and Air-Conditioning Engineers Inc. Atlanta, GA.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nJune 5, 2023, by Jianjun Hu:<br/>\nChanged the instance <code>antWinGai2</code> to be conditional.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/3423\\\">Buildings, issue 3423</a>.\n</li>       \n<li>\nMay 17, 2022, by Sen Huang:<br/>\nChanging the gains from parameters to inputs<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2993\\\">Buildings, issue 2993</a>.\n</li>\n<li>\nApril 30, 2021, by Michael Wetter:<br/>\nCorrected error in non-released development version\nwhen reset trigger is <code>true</code>.<br/>\nRefactored implementation to have separate blocks that show the P, I and D contribution,\neach with the control gain applied.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2475\\\">Buildings, issue 2475</a>.\n</li>\n</ul>\n</html>\"))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"D.u\",\"to\":\"errD.y\",\"annotation\":\"(Line(color={0,0,127},points={{-52,70},{-118,70}}))\"}",
+        "{\"from\":\"D.y\",\"to\":\"addPD.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-28,70},{-10,70},{-10,128},{18,128}}))\"}",
+        "{\"from\":\"Izero.y\",\"to\":\"addPID.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-28,30},{58,30},{58,84},{78,84}}))\"}",
+        "{\"from\":\"P.u1\",\"to\":\"k\",\"annotation\":\"(Line(color={0,0,127},points={{-52,146},{-70,146},{-70,188},{-212,188},{-212,180},{-240,180}}))\"}",
+        "{\"from\":\"Td\",\"to\":\"gaiT.u\",\"annotation\":\"(Line(color={0,0,127},points={{-240,60},{-180,60},{-180,110},{-142,110}}))\"}",
+        "{\"from\":\"addPD.u1\",\"to\":\"P.y\",\"annotation\":\"(Line(color={0,0,127},points={{18,140},{-28,140}}))\"}",
+        "{\"from\":\"addPD.u2\",\"to\":\"Dzero.y\",\"annotation\":\"(Line(color={0,0,127},points={{18,128},{-10,128},{-10,100},{-28,100}}))\"}",
+        "{\"from\":\"addPD.y\",\"to\":\"addRes.u2\",\"annotation\":\"(Line(color={0,0,127},points={{42,134},{50,134},{50,-100},{-110,-100},{-110,-86},{-102,-86}}))\"}",
+        "{\"from\":\"addPID.u1\",\"to\":\"addPD.y\",\"annotation\":\"(Line(color={0,0,127},points={{78,96},{50,96},{50,134},{42,134}}))\"}",
+        "{\"from\":\"addPID.u2\",\"to\":\"I.y\",\"annotation\":\"(Line(color={0,0,127},points={{78,84},{68,84},{68,0},{-28,0}}))\"}",
+        "{\"from\":\"addPID.y\",\"to\":\"antWinErr.u1\",\"annotation\":\"(Line(color={0,0,127},points={{102,90},{114,90},{114,66},{158,66}}))\"}",
+        "{\"from\":\"addPID.y\",\"to\":\"lim.u\",\"annotation\":\"(Line(color={0,0,127},points={{102,90},{118,90}}))\"}",
+        "{\"from\":\"addRes.u1\",\"to\":\"yResSig.y\",\"annotation\":\"(Line(color={0,0,127},points={{-102,-74},{-118,-74}}))\"}",
+        "{\"from\":\"addRes.y\",\"to\":\"I.y_reset_in\",\"annotation\":\"(Line(color={0,0,127},points={{-78,-80},{-60,-80},{-60,-8},{-52,-8}}))\"}",
+        "{\"from\":\"antWinErr.u2\",\"to\":\"lim.y\",\"annotation\":\"(Line(color={0,0,127},points={{158,54},{150,54},{150,90},{142,90}}))\"}",
+        "{\"from\":\"antWinErr.y\",\"to\":\"antWinGai1.u\",\"annotation\":\"(Line(color={0,0,127},points={{182,60},{190,60},{190,-20},{182,-20}}))\"}",
+        "{\"from\":\"antWinGai1.y\",\"to\":\"antWinGai2.u1\",\"annotation\":\"(Line(color={0,0,127},points={{158,-20},{140,-20},{140,-14},{102,-14}}))\"}",
+        "{\"from\":\"antWinGai2.u2\",\"to\":\"k\",\"annotation\":\"(Line(color={0,0,127},points={{102,-26},{108,-26},{108,188},{-212,188},{-212,180},{-240,180}}))\"}",
+        "{\"from\":\"antWinGai2.y\",\"to\":\"errI2.u2\",\"annotation\":\"(Line(color={0,0,127},points={{78,-20},{-110,-20},{-110,-6},{-102,-6}}))\"}",
+        "{\"from\":\"cheYMinMax.y\",\"to\":\"assMesYMinMax.u\",\"annotation\":\"(Line(color={255,0,255},points={{162,130},{178,130}}))\"}",
+        "{\"from\":\"controlError.u1\",\"to\":\"u_s\",\"annotation\":\"(Line(color={0,0,127},points={{-202,0},{-240,0}}))\"}",
+        "{\"from\":\"errD.u1\",\"to\":\"uS_revAct.y\",\"annotation\":\"(Line(color={0,0,127},points={{-142,76},{-170,76},{-170,40},{-178,40}}))\"}",
+        "{\"from\":\"errD.u2\",\"to\":\"uMea_revAct.y\",\"annotation\":\"(Line(color={0,0,127},points={{-142,64},{-150,64},{-150,-40},{-178,-40}}))\"}",
+        "{\"from\":\"errI1.u1\",\"to\":\"uS_revAct.y\",\"annotation\":\"(Line(color={0,0,127},points={{-142,12},{-170,12},{-170,40},{-178,40}}))\"}",
+        "{\"from\":\"errI1.y\",\"to\":\"errI2.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-118,6},{-102,6}}))\"}",
+        "{\"from\":\"errI2.y\",\"to\":\"errIWithGai.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-78,0},{-70,0},{-70,20},{-100,20},{-100,32},{-86,32}}))\"}",
+        "{\"from\":\"errIWithGai.y\",\"to\":\"I.u\",\"annotation\":\"(Line(color={0,0,127},points={{-62,38},{-60,38},{-60,0},{-52,0}}))\"}",
+        "{\"from\":\"errP.u1\",\"to\":\"uS_revAct.y\",\"annotation\":\"(Line(color={0,0,127},points={{-142,146},{-170,146},{-170,40},{-178,40}}))\"}",
+        "{\"from\":\"errP.y\",\"to\":\"P.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-118,140},{-74,140},{-74,134},{-52,134}}))\"}",
+        "{\"from\":\"gaiI.u1\",\"to\":\"k\",\"annotation\":\"(Line(color={0,0,127},points={{-202,132},{-212,132},{-212,180},{-240,180}}))\"}",
+        "{\"from\":\"gaiI.u2\",\"to\":\"Ti\",\"annotation\":\"(Line(color={0,0,127},points={{-202,120},{-240,120}}))\"}",
+        "{\"from\":\"gaiI.y\",\"to\":\"errIWithGai.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-178,126},{-100,126},{-100,44},{-86,44}}))\"}",
+        "{\"from\":\"gaiT.y\",\"to\":\"D.T\",\"annotation\":\"(Line(color={0,0,127},points={{-118,110},{-84,110},{-84,74},{-52,74}}))\"}",
+        "{\"from\":\"greThrkTd.y\",\"to\":\"assMeskTd.u\",\"annotation\":\"(Line(color={255,0,255},points={{162,170},{178,170}}))\"}",
+        "{\"from\":\"lim.y\",\"to\":\"y\",\"annotation\":\"(Line(color={0,0,127},points={{142,90},{200,90},{200,0},{240,0}}))\"}",
+        "{\"from\":\"mulkTd.u1\",\"to\":\"k\",\"annotation\":\"(Line(color={0,0,127},points={{-202,166},{-212,166},{-212,180},{-240,180}}))\"}",
+        "{\"from\":\"mulkTd.u2\",\"to\":\"Td\",\"annotation\":\"(Line(color={0,0,127},points={{-202,154},{-206,154},{-206,60},{-240,60}}))\"}",
+        "{\"from\":\"mulkTd.y\",\"to\":\"D.k\",\"annotation\":\"(Line(color={0,0,127},points={{-178,160},{-168,160},{-168,184},{-80,184},{-80,78},{-52,78}}))\"}",
+        "{\"from\":\"mulkTd.y\",\"to\":\"greThrkTd.u\",\"annotation\":\"(Line(color={0,0,127},points={{-178,160},{-168,160},{-168,184},{132,184},{132,170},{138,170}}))\"}",
+        "{\"from\":\"trigger\",\"to\":\"I.trigger\",\"annotation\":\"(Line(color={255,0,255},points={{-160,-220},{-160,-140},{-40,-140},{-40,-12}}))\"}",
+        "{\"from\":\"uMea_revAct.y\",\"to\":\"errI1.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-178,-40},{-150,-40},{-150,0},{-142,0}}))\"}",
+        "{\"from\":\"uMea_revAct.y\",\"to\":\"errP.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-178,-40},{-150,-40},{-150,134},{-142,134}}))\"}",
+        "{\"from\":\"u_m\",\"to\":\"controlError.u2\",\"annotation\":\"(Line(color={0,0,127},points={{0,-220},{0,-160},{-210,-160},{-210,-12},{-202,-12}}))\"}",
+        "{\"from\":\"u_m\",\"to\":\"uMea_revAct.u\",\"annotation\":\"(Line(color={0,0,127},points={{0,-220},{0,-160},{-210,-160},{-210,-40},{-202,-40}}))\"}",
+        "{\"from\":\"u_s\",\"to\":\"uS_revAct.u\",\"annotation\":\"(Line(color={0,0,127},points={{-240,0},{-210,0},{-210,40},{-202,40}}))\"}"
+      ]
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPD",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Add",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Outputs P and D gains added",
+      "S231:graphics": "Placement(transformation(extent={{20,124},{40,144}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPD.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPD.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPD.y"
+        }
+      ],
+      "S231:label": "addPD",
+      "LBL:annotation": "(Placement(transformation(extent={{20,124},{40,144}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPD.u1",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.P.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPD.u2",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Dzero.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPD.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addRes.u2"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPID",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Add",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Outputs P, I and D gains added",
+      "S231:graphics": "Placement(transformation(extent={{80,80},{100,100}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPID.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPID.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPID.y"
+        }
+      ],
+      "S231:label": "addPID",
+      "LBL:annotation": "(Placement(transformation(extent={{80,80},{100,100}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPID.u1",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPD.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPID.u2",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPID.y",
+      "S231:isConnectedTo": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinErr.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim.u"
+        }
+      ]
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addRes",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:accessSpecifier": "protected",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "Adder for integrator reset",
+      "S231:graphics": "Placement(transformation(extent={{-100,-90},{-80,-70}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addRes.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addRes.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addRes.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "addRes",
+      "LBL:annotation": "(Placement(transformation(extent={{-100,-90},{-80,-70}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addRes.u1",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yResSig.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addRes.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.y_reset_in"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinErr",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:accessSpecifier": "protected",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "Error for anti-windup compensation",
+      "S231:graphics": "Placement(transformation(extent={{160,50},{180,70}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinErr.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinErr.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinErr.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "antWinErr",
+      "LBL:annotation": "(Placement(transformation(extent={{160,50},{180,70}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinErr.u2",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinErr.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai1.u"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai1",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:accessSpecifier": "protected",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "Gain for anti-windup compensation without the proportional gain",
+      "S231:graphics": "Placement(transformation(extent={{180,-30},{160,-10}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai1.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai1.u"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai1.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "antWinGai1",
+      "LBL:annotation": "(Placement(transformation(extent={{180,-30},{160,-10}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai1.k",
+      "S231:value": "1/Ni"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai1.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai2.u1"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai2",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Divide",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "Outputs of anti-windup compensation",
+      "S231:graphics": "Placement(transformation(extent={{100,-30},{80,-10}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai2.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai2.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai2.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "antWinGai2",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-30},{80,-10}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai2.u2",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.k"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.antWinGai2.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI2.u2"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMeskTd",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Utilities.Assert",
+      "S231:accessSpecifier": "protected",
+      "S231:conditionalExpression": "with_D",
+      "S231:description": "Assertion on k and Td",
+      "S231:graphics": "Placement(transformation(extent={{180,160},{200,180}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMeskTd.message"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMeskTd.u"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "assMeskTd",
+      "LBL:annotation": "(Placement(transformation(extent={{180,160},{200,180}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMeskTd.message",
+      "S231:value": "LimPIDWithInputGains: Limits must be k*Td > 0"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMesYMinMax",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Utilities.Assert",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Assertion on yMin and yMax",
+      "S231:graphics": "Placement(transformation(extent={{180,120},{200,140}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMesYMinMax.message"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMesYMinMax.u"
+        }
+      ],
+      "S231:label": "assMesYMinMax",
+      "LBL:annotation": "(Placement(transformation(extent={{180,120},{200,140}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMesYMinMax.message",
+      "S231:value": "LimPID: Limits must be yMin < yMax"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.cheYMinMax",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Check for values of yMin and yMax",
+      "S231:graphics": "Placement(transformation(extent={{140,120},{160,140}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.cheYMinMax.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.cheYMinMax.y"
+        }
+      ],
+      "S231:label": "cheYMinMax",
+      "LBL:annotation": "(Placement(transformation(extent={{140,120},{160,140}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.cheYMinMax.k",
+      "S231:isFinal": true,
+      "S231:value": "yMin < yMax"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.cheYMinMax.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMesYMinMax.u"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.controlError",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Control error (set point - measurement)",
+      "S231:graphics": "Placement(transformation(extent={{-200,-16},{-180,4}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.controlError.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.controlError.u2"
+        }
+      ],
+      "S231:label": "controlError",
+      "LBL:annotation": "(Placement(transformation(extent={{-200,-16},{-180,4}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.controlError.u1",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.u_s"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.controllerType",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Type of controller",
+      "S231:isOfDataType": {
+        "@id": "ex:Buildings.Controls.OBC.CDL.Types.SimpleController"
+      },
+      "S231:label": "controllerType",
+      "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Derivative",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_D",
+      "S231:description": "Derivative term",
+      "S231:graphics": "Placement(transformation(extent={{-50,60},{-30,80}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D.T"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D.u"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D.y"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D.y_start"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "D",
+      "LBL:annotation": "(Placement(transformation(extent={{-50,60},{-30,80}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D.u",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errD.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPD.u2"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D.y_start",
+      "S231:isFinal": true,
+      "S231:value": "yd_start"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Dzero",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:accessSpecifier": "protected",
+      "S231:conditionalExpression": "not with_D",
+      "S231:description": "Zero input signal",
+      "S231:graphics": "Placement(transformation(extent={{-50,90},{-30,110}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Dzero.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Dzero.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "Dzero",
+      "LBL:annotation": "(Evaluate=true, HideResult=true, Placement(transformation(extent={{-50,90},{-30,110}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Dzero.k",
+      "S231:isFinal": true,
+      "S231:value": 0
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errD",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_D",
+      "S231:description": "D error",
+      "S231:graphics": "Placement(transformation(extent={{-140,60},{-120,80}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errD.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errD.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errD.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "errD",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,60},{-120,80}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errD.u1",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uS_revAct.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errD.u2",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uMea_revAct.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI1",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "I error (before anti-windup compensation)",
+      "S231:graphics": "Placement(transformation(extent={{-140,-4},{-120,16}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI1.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI1.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI1.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "errI1",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-4},{-120,16}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI1.u1",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uS_revAct.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI1.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI2.u1"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI2",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "I error (after anti-windup compensation)",
+      "S231:graphics": "Placement(transformation(extent={{-100,-10},{-80,10}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI2.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI2.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI2.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "errI2",
+      "LBL:annotation": "(Placement(transformation(extent={{-100,-10},{-80,10}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI2.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errIWithGai.u2"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errIWithGai",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Multiply",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "I error (after multiplying with the gain of the integral term)",
+      "S231:graphics": "Placement(transformation(extent={{-84,28},{-64,48}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errIWithGai.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errIWithGai.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errIWithGai.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "errIWithGai",
+      "LBL:annotation": "(Placement(transformation(extent={{-84,28},{-64,48}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errIWithGai.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.u"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errP",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Subtract",
+      "S231:accessSpecifier": "public",
+      "S231:description": "P error",
+      "S231:graphics": "Placement(transformation(extent={{-140,130},{-120,150}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errP.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errP.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errP.y"
+        }
+      ],
+      "S231:label": "errP",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,130},{-120,150}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errP.u1",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uS_revAct.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errP.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.P.u2"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiI",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Divide",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "Gain of the integral term",
+      "S231:graphics": "Placement(transformation(extent={{-200,116},{-180,136}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiI.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiI.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiI.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "gaiI",
+      "LBL:annotation": "(Placement(transformation(extent={{-200,116},{-180,136}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiI.u1",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.k"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiI.u2",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Ti"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiI.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errIWithGai.u1"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiT",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:accessSpecifier": "protected",
+      "S231:conditionalExpression": "with_D",
+      "S231:description": "Gain to compute time constant for derivative action",
+      "S231:graphics": "Placement(transformation(extent={{-140,100},{-120,120}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiT.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiT.u"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiT.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "gaiT",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,100},{-120,120}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiT.k",
+      "S231:isFinal": true,
+      "S231:value": "1/Nd"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiT.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D.T"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.greThrkTd",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.GreaterThreshold",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_D",
+      "S231:description": "Check if k*Td is larger than 0",
+      "S231:graphics": "Placement(transformation(extent={{140,160},{160,180}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.greThrkTd.h"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.greThrkTd.t"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.greThrkTd.u"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.greThrkTd.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "greThrkTd",
+      "LBL:annotation": "(Placement(transformation(extent={{140,160},{160,180}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.greThrkTd.h",
+      "S231:value": "0.000001/2"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.greThrkTd.t",
+      "S231:value": {
+        "@value": "0.000001",
+        "@type": "http://www.w3.org/2001/XMLSchema#decimal"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.greThrkTd.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.assMeskTd.u"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.IntegratorWithReset",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "Integral term",
+      "S231:graphics": "Placement(transformation(extent={{-50,-10},{-30,10}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.trigger"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.u"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.y"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.y_reset_in"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.y_start"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "I",
+      "LBL:annotation": "(Placement(transformation(extent={{-50,-10},{-30,10}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.k",
+      "S231:isFinal": true,
+      "S231:value": 1
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.y_start",
+      "S231:isFinal": true,
+      "S231:value": "xi_start"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Izero",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:accessSpecifier": "protected",
+      "S231:conditionalExpression": "not with_I",
+      "S231:description": "Zero input signal",
+      "S231:graphics": "Placement(transformation(extent={{-50,20},{-30,40}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Izero.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Izero.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "Izero",
+      "LBL:annotation": "(Placement(transformation(extent={{-50,20},{-30,40}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Izero.k",
+      "S231:isFinal": true,
+      "S231:value": 0
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Izero.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.addPID.u2"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.k",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Connector for control gain signal",
+      "S231:graphics": "Placement(transformation(extent={{-260,160},{-220,200}}),iconTransformation(extent={{-140,60},{-100,100}}))",
+      "S231:label": "k",
+      "S231:min": "100*Buildings.Controls.OBC.CDL.Constants.eps",
+      "LBL:annotation": "(Placement(transformation(extent={{-260,160},{-220,200}}),iconTransformation(extent={{-140,60},{-100,100}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Limiter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Limiter",
+      "S231:graphics": "Placement(transformation(extent={{120,80},{140,100}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim.u"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim.uMax"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim.uMin"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim.y"
+        }
+      ],
+      "S231:label": "lim",
+      "LBL:annotation": "(Placement(transformation(extent={{120,80},{140,100}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim.uMax",
+      "S231:isFinal": true,
+      "S231:value": "yMax"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim.uMin",
+      "S231:isFinal": true,
+      "S231:value": "yMin"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.lim.y",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.y"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.mulkTd",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Multiply",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_D",
+      "S231:description": "Product of k and Td",
+      "S231:graphics": "Placement(transformation(extent={{-200,150},{-180,170}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.mulkTd.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.mulkTd.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.mulkTd.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "mulkTd",
+      "LBL:annotation": "(Placement(transformation(extent={{-200,150},{-180,170}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.mulkTd.u1",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.k"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.mulkTd.u2",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Td"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.mulkTd.y",
+      "S231:isConnectedTo": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.D.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.greThrkTd.u"
+        }
+      ]
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Nd",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "The higher Nd, the more ideal the derivative block",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "Nd",
+      "S231:min": "100*CDL.Constants.eps",
+      "S231:value": 10,
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Derivative block\",\n\tenable=controllerType == CDL.Types.SimpleController.PD or controllerType == CDL.Types.SimpleController.PID))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Ni",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Ni*Ti is time constant of anti-windup compensation",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "Ni",
+      "S231:min": "100*CDL.Constants.eps",
+      "S231:value": {
+        "@value": "0.9",
+        "@type": "http://www.w3.org/2001/XMLSchema#decimal"
+      },
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Integrator anti-windup\",\n\tenable=controllerType == CDL.Types.SimpleController.PI or controllerType == CDL.Types.SimpleController.PID))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.P",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Multiply",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Proportional action",
+      "S231:graphics": "Placement(transformation(extent={{-50,130},{-30,150}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.P.u1"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.P.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.P.y"
+        }
+      ],
+      "S231:label": "P",
+      "LBL:annotation": "(Placement(transformation(extent={{-50,130},{-30,150}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.P.u1",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.k"
+      }
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.r",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Typical range of control error, used for scaling the control error",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "r",
+      "S231:min": "100*CDL.Constants.eps",
+      "S231:value": 1
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.revAct",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Switch for sign for reverse or direct acting controller",
+      "S231:isFinal": true,
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "revAct",
+      "S231:value": " if reverseActing then 1 else -1"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.reverseActing",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Set to true for reverse acting, or false for direct acting control action",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:label": "reverseActing",
+      "S231:value": true
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Td",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_D",
+      "S231:description": "Connector for time constant signal for the derivative term",
+      "S231:graphics": "Placement(transformation(extent={{-260,40},{-220,80}}),iconTransformation(extent={{-140,-60},{-100,-20}}))",
+      "S231:isConditionalComponent": true,
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.gaiT.u"
+      },
+      "S231:label": "Td",
+      "S231:min": "100*Buildings.Controls.OBC.CDL.Constants.eps",
+      "qudt:hasQuantityKind": {
+        "@id": "q:Time"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:SEC"
+      },
+      "LBL:annotation": "(Placement(transformation(extent={{-260,40},{-220,80}}),iconTransformation(extent={{-140,-60},{-100,-20}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.Ti",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "Connector for time constant signal for the integral term",
+      "S231:graphics": "Placement(transformation(extent={{-260,100},{-220,140}}),iconTransformation(extent={{-140,20},{-100,60}}))",
+      "S231:isConditionalComponent": true,
+      "S231:label": "Ti",
+      "S231:min": "100*Buildings.Controls.OBC.CDL.Constants.eps",
+      "qudt:hasQuantityKind": {
+        "@id": "q:Time"
+      },
+      "qudt:hasUnit": {
+        "@id": "unit:SEC"
+      },
+      "LBL:annotation": "(Placement(transformation(extent={{-260,100},{-220,140}}),iconTransformation(extent={{-140,20},{-100,60}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.trigger",
+      "@type": "S231:BooleanInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Resets the controller output when trigger becomes true",
+      "S231:graphics": "Placement(transformation(origin={-160,-220},extent={{-20,-20},{20,20}},rotation=90),iconTransformation(origin={-60,-120},extent={{-20,-20},{20,20}},rotation=90))",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.I.trigger"
+      },
+      "S231:label": "trigger",
+      "LBL:annotation": "(Placement(transformation(origin={-160,-220},extent={{-20,-20},{20,20}},rotation=90),iconTransformation(origin={-60,-120},extent={{-20,-20},{20,20}},rotation=90)))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.u_m",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Connector for measurement input signal",
+      "S231:graphics": "Placement(transformation(origin={0,-220},extent={{20,-20},{-20,20}},rotation=270),iconTransformation(origin={0,-120},extent={{20,-20},{-20,20}},rotation=270))",
+      "S231:isConnectedTo": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.controlError.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uMea_revAct.u"
+        }
+      ],
+      "S231:label": "u_m",
+      "LBL:annotation": "(Placement(transformation(origin={0,-220},extent={{20,-20},{-20,20}},rotation=270),iconTransformation(origin={0,-120},extent={{20,-20},{-20,20}},rotation=270)))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.u_s",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Connector for setpoint input signal",
+      "S231:graphics": "Placement(transformation(extent={{-260,-20},{-220,20}}),iconTransformation(extent={{-140,-20},{-100,20}}))",
+      "S231:isConnectedTo": {
+        "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uS_revAct.u"
+      },
+      "S231:label": "u_s",
+      "LBL:annotation": "(Placement(transformation(extent={{-260,-20},{-220,20}}),iconTransformation(extent={{-140,-20},{-100,20}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uMea_revAct",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Set point multiplied by reverse action sign",
+      "S231:graphics": "Placement(transformation(extent={{-200,-50},{-180,-30}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uMea_revAct.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uMea_revAct.u"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uMea_revAct.y"
+        }
+      ],
+      "S231:label": "uMea_revAct",
+      "LBL:annotation": "(Placement(transformation(extent={{-200,-50},{-180,-30}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uMea_revAct.k",
+      "S231:isFinal": true,
+      "S231:value": "revAct/r"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uMea_revAct.y",
+      "S231:isConnectedTo": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errI1.u2"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.errP.u2"
+        }
+      ]
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uS_revAct",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Set point multiplied by reverse action sign",
+      "S231:graphics": "Placement(transformation(extent={{-200,30},{-180,50}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uS_revAct.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uS_revAct.u"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uS_revAct.y"
+        }
+      ],
+      "S231:label": "uS_revAct",
+      "LBL:annotation": "(Placement(transformation(extent={{-200,30},{-180,50}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.uS_revAct.k",
+      "S231:isFinal": true,
+      "S231:value": "revAct/r"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.with_D",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Boolean flag to enable derivative action",
+      "S231:isFinal": true,
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:label": "with_D",
+      "S231:value": "controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.PD or controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.PID",
+      "LBL:annotation": "(Evaluate=true, HideResult=true)"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.with_I",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "protected",
+      "S231:description": "Boolean flag to enable integral action",
+      "S231:isFinal": true,
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:label": "with_I",
+      "S231:value": "controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.PI or controllerType == Buildings.Controls.OBC.CDL.Types.SimpleController.PID",
+      "LBL:annotation": "(Evaluate=true, HideResult=true)"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.xi_start",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Initial value of integrator state",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "xi_start",
+      "S231:value": 0,
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Initialization\",\n\tenable=controllerType == CDL.Types.SimpleController.PI or controllerType == CDL.Types.SimpleController.PID))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.y",
+      "@type": "S231:RealOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Connector for actuator output signal",
+      "S231:graphics": "Placement(transformation(extent={{220,-20},{260,20}}),iconTransformation(extent={{100,-20},{140,20}}))",
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{220,-20},{260,20}}),iconTransformation(extent={{100,-20},{140,20}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.y_reset",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Value to which the controller output is reset if the boolean trigger has a rising edge",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "y_reset",
+      "S231:value": "xi_start",
+      "LBL:annotation": "(Dialog(\n\tenable=controllerType == CDL.Types.SimpleController.PI or controllerType == CDL.Types.SimpleController.PID,\n\tgroup=\"Integrator reset\"))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yd_start",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Initial value of derivative output",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "yd_start",
+      "S231:value": 0,
+      "LBL:annotation": "(Dialog(\n\ttab=\"Advanced\",\n\tgroup=\"Initialization\",\n\tenable=controllerType == CDL.Types.SimpleController.PD or controllerType == CDL.Types.SimpleController.PID))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yMax",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Upper limit of output",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "yMax",
+      "S231:value": 1,
+      "LBL:annotation": "(Dialog(\n\tgroup=\"Limits\"))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yMin",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Lower limit of output",
+      "S231:isOfDataType": {
+        "@id": "S231:Real"
+      },
+      "S231:label": "yMin",
+      "S231:value": 0,
+      "LBL:annotation": "(Dialog(\n\tgroup=\"Limits\"))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yResSig",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
+      "S231:accessSpecifier": "protected",
+      "S231:conditionalExpression": "with_I",
+      "S231:description": "Signal for y_reset",
+      "S231:graphics": "Placement(transformation(extent={{-140,-84},{-120,-64}}))",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yResSig.k"
+        },
+        {
+          "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yResSig.y"
+        }
+      ],
+      "S231:isConditionalComponent": true,
+      "S231:label": "yResSig",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-84},{-120,-64}})))"
+    },
+    {
+      "@id": "ex:Buildings.Controls.OBC.Utilities.PIDWithInputGains.yResSig.k",
+      "S231:isFinal": true,
+      "S231:value": "y_reset"
+    }
+  ]
+}

@@ -3,7 +3,11 @@
 The translator from CXF back to CDL must restore the original files byte for
 byte (EQ-1 of lbl-srg/obc#174), which `../test_cxfToModelica.js` tests. It
 relies on the source layout that the export adds (`LBL:sourceLayout`, see
-`../../docs/cxf-namespaces.md`).
+`../../docs/cxf-namespaces.md`). `byteIdentical.js` checks it on library
+code: it exports a package of the Modelica Buildings Library (by default
+`Buildings.Controls.OBC`), translates it back, and compares every file. It
+needs `MODELICAPATH`, so it is run by hand, not by `npm test`; see
+`../../docs/roundtrip-testing.md` for its options and the recorded results.
 
 CXF of other tools, and CXF that was changed, is translated from its S231 data.
 The controls must then be the same as those of the original CDL, but not the
