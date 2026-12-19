@@ -63,6 +63,13 @@ declaration from the S231 data, with a `source-changed` warning. So a tool
 that changes a CXF doesn't have to know these properties, and can drop them.
 The digest depends neither on the order of the nodes nor on the prefixes.
 
+CXF has one `S231:isConnectedTo` for each pair of elements of a connection
+between arrays. A connect clause that stands for other connections than the one
+it spells out has them as `pairs`, such as
+`"pairs":[["con[1,1].y","y[1]"],["con[1,2].y","y[2]"]]` for
+`connect(con[1, :].y, y)`. Its text is used if the S231 data has all of them.
+Otherwise, those that are left are written one by one.
+
 The layout contains the whole text of the source, including its comments, so
 whoever gets the CXF can also read these. Removing the `LBL:` properties
 removes them, and the translator then works from the S231 data.
@@ -88,6 +95,6 @@ becomes `parameter Real len(quantity="Length", unit="m")`, which is equivalent
 
 ## QUDT Quantities & `qudt:isDeltaQuantity`
 
-Modelica/CDL `quantity="..."` attributes are translated to standardized QUDT `qudt:hasQuantityKind` IRIs (with unmapped custom strings falling back to `S231:quantity`). Because quantities are canonicalized through QUDT, round-tripping back to CDL may replace non-canonical alias spellings (for example, `"AbsolutePressure"` → `"Pressure"`, `"Duration"` → `"Time"`) with the standardized QUDT quantity name.
+Modelica/CDL `quantity="..."` attributes are translated to standardized QUDT `qudt:hasQuantityKind` IRIs (with unmapped custom strings falling back to `S231:hasQuantityKind`). Because quantities are canonicalized through QUDT, round-tripping back to CDL may replace non-canonical alias spellings (for example, `"AbsolutePressure"` → `"Pressure"`, `"Duration"` → `"Time"`) with the standardized QUDT quantity name.
 
 When a variable or connector has `quantity="PressureDifference"`, `lib/qudt.js` and `lib/cxfExtractor.js` emit `qudt:isDeltaQuantity true` alongside `qudt:hasQuantityKind q:Pressure`. This preserves the distinction between `PressureDifference` and `AbsolutePressure`, which is required by CDL §7.7.4 (removed `RealInput` defaults: `0 Pa` vs. `101325 Pa`) and §7.17.1.

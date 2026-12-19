@@ -174,6 +174,21 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.ok(!modelica.includes('subCon2') && modelica.includes('connect(u2, subCon1.u)'))
     })
 
+    mo.it('one of the connections that a connect clause between arrays stands for', function () {
+      const source = readSource('FromModelica/IndexedArrayConnections.mo')
+      const translateWithout = (...targets) => {
+        const cxf = readCxf('FromModelica/IndexedArrayConnections')
+        for (const node of cxf['@graph']) {
+          const isRemoved = (ref) => targets.some((target) => decodeURIComponent(ref['@id']).endsWith(`IndexedArrayConnections.${target}`))
+          if (isRemoved([].concat(node['S231:isConnectedTo'] ?? { '@id': '' })[0])) delete node['S231:isConnectedTo']
+        }
+        return cxfToModelica(cxf, { connectionLines: false, onWarning: () => {} })
+      }
+      as.strictEqual(translateWithout(), source)
+      as.strictEqual(translateWithout('y[2]'), source.replace('connect(con[1, :].y, y);', 'connect(con[1,1].y, y[1]);\n  connect(con[1,3].y, y[3]);'))
+      as.strictEqual(translateWithout('y[1]', 'y[2]', 'y[3]'), source.replace('  connect(con[1, :].y, y);\n', ''))
+    })
+
     mo.it('an added component and connection, next to the others of their section', function () {
       const { added, removed } = translateChanged((get, graph) => {
         const id = 'ex:FromModelica.MyController.gai'
@@ -227,6 +242,18 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
         as.ok(text.includes(old))
         as.strictEqual(cxfToModelica(JSON.parse(text), { onWarning: () => {} }), expected)
       }
+    })
+
+    mo.it('units and quantities with the property names of an earlier export', function () {
+      const translate = (unit, quantity) => {
+        const cxf = composite('P.B')
+        Object.assign(cxf['@graph'][2], { [unit]: 'customUnit', [quantity]: 'CustomQuantity' })
+        return cxfToModelicaWithWarnings(cxf)
+      }
+      const { modelica, warnings } = translate('S231:hasUnit', 'S231:hasQuantityKind')
+      as.ok(modelica.includes('quantity = "CustomQuantity", unit = "customUnit"'), modelica)
+      as.ok(!warnings.some(({ code }) => code === 'lost-property'), JSON.stringify(warnings))
+      as.strictEqual(translate('S231:unit', 'S231:quantity').modelica, modelica)
     })
 
     mo.it('FR-5: array dimensions from S231:sizeOfDimensions', function () {
