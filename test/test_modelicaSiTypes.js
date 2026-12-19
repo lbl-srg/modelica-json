@@ -3,7 +3,7 @@
 const as = require('assert')
 const mo = require('mocha')
 const qudt = require('../lib/qudt.js')
-const { SI_TYPES, isSiType, siTypeToQudt } = require('../lib/modelicaSiTypes.js')
+const { SI_TYPES, isSiType, siTypeAttributes, siTypeToQudt } = require('../lib/modelicaSiTypes.js')
 
 mo.describe('modelicaSiTypes.js', function () {
   mo.it('has a QUDT unit and quantity kind for every type', function () {
@@ -17,6 +17,8 @@ mo.describe('modelicaSiTypes.js', function () {
   mo.it('returns the attributes of a type', function () {
     as.deepStrictEqual(siTypeToQudt('Modelica.Units.SI.PressureDifference'),
       { unit: 'PA', quantityKind: 'Pressure', isDelta: true, displayUnit: SI_TYPES.PressureDifference[2] })
+    as.deepStrictEqual(siTypeAttributes('Modelica.Units.SI.PressureDifference'),
+      { unit: 'Pa', quantity: 'PressureDifference', displayUnit: SI_TYPES.PressureDifference[2] })
     as.deepStrictEqual(siTypeToQudt('Modelica.Units.SI.Duration'), { unit: 'SEC', quantityKind: 'Time', isDelta: false, displayUnit: null })
     as.deepStrictEqual(siTypeToQudt('Modelica.Units.SI.toString'), { unit: null, quantityKind: null, isDelta: false, displayUnit: null })
   })
