@@ -111,6 +111,8 @@ mo.describe('lib/cdlEquivalence.js', function () {
       assertEquivalent(
         block('  parameter Real k = 1e3*(x +1);\n  parameter Real x = 0.50;'),
         block('  parameter Real k=1000.0 * ( x+1 );\n  parameter Real x=5e-1;'))
+      assertEquivalent(block('  parameter Real k = +0.25;'), block('  parameter Real k = 0.25;'))
+      assertDifferent(block('  parameter Real k = -0.25;'), block('  parameter Real k = 0.25;'), /k\//)
     })
   })
 
@@ -197,8 +199,16 @@ mo.describe('lib/cdlEquivalence.js', function () {
         /TOutHigLimCutHig\/final/],
       siTypes: [
         read('FromModelica/Parameter3.mo'),
-        (t) => mutate(t, /Modelica\.SIunits\.Temperature myParUnit/, 'Real myParUnit'),
+        (t) => mutate(t, /Modelica\.SIunits\.Temperature myParUnit/, 'Real myParUnit(unit="K", displayUnit="degC", quantity="Temperature")'),
         /myParUnit\/component_clause\/type_specifier/],
+      arrayAttributes: [
+        block('  parameter Integer n = 2;\n  Buildings.Controls.OBC.CDL.Interfaces.RealInput u[n](unit=fill("K", n), each min=0);'),
+        (t) => mutate(t, /unit=fill\("K", n\), /, ''),
+        /\/u\/.*\/unit/],
+      enumerationDocumentation: [
+        'within P;\ntype E = enumeration(a, b) "E" annotation (Documentation(info="<html></html>"));\n',
+        (t) => mutate(t, / annotation \(.*\)\)/, ''),
+        /value\/description\/annotation/],
       classDescriptions: [
         read('FromModelica/Block1.mo'),
         (t) => mutate(t, / "A block that instantiates nothing"/, ''),

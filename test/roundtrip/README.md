@@ -21,6 +21,8 @@ layout out (`sourceLayout: false`):
 | `known-gaps.json` | Fixtures whose round trip is known not to be equivalent yet, and why. |
 | `cases/` | Handwritten sources used by the tests of the equivalence check. |
 | `compare.js` | Compares two files from the command line. |
+| `withoutLbl.js` | Compares the classes of a library after a round trip without any `LBL:` property. Run by hand. |
+| `../test_cxfOtherTools.js` | Translates CXF as another tool writes it: other forms of JSON-LD, and S231 data that this package doesn't export. |
 
 ## Levels
 
@@ -48,7 +50,7 @@ the repository.
 - the direction of `connect`,
 - `Real a, b;` written as two declarations,
 - `x(u.unit="K")` written as `x(u(unit="K"))`,
-- whitespace and the spelling of numbers,
+- whitespace and the spelling of numbers (`+1` is `1`),
 - unit spellings that map to the same QUDT unit (`1/s` and `s-1`),
 - whether a class name is written relative to its package or fully qualified,
 - what CXF doesn't record (see below).
@@ -74,7 +76,9 @@ what a controller computes:
 |---|---|---|
 | `finalOnAttributes` | `final` on attributes (`unit`, `min`, ...). CXF keeps `final` on values (`gain(final k=k)` gives `S231:isFinal`), and that one is still compared. | `abs(u(final unit="K"))` in VariableModification |
 | `finalOnDeclarations` | `final` on declarations | `final parameter Real TOutHigLimCutHig` in Enable |
-| `siTypes` | the type of a `Modelica.SIunits.*` parameter, which is compared as `Real` | `parameter Modelica.SIunits.Area ARound` in ExtendsClause_1 |
+| `siTypes` | the type of a `Modelica.SIunits.*` parameter, which is compared as `Real` with the unit, quantity and display unit of the type | `parameter Modelica.SIunits.Area ARound` in ExtendsClause_1 |
+| `arrayAttributes` | the attributes `unit`, `quantity`, `displayUnit`, `min`, `max` and `nominal` whose value is `fill(...)` | `uCO2[nZon](final unit=fill("1", nZon))` in Title24.SumZone of G36 |
+| `enumerationDocumentation` | the annotation of an enumeration type | `Documentation` of `G36.Types.CoolingCoil` |
 | `classDescriptions` | the description of a class (not of an enumeration type) | `block Block1 "A block that instantiates nothing"` |
 | `constrainedComments` | the description and annotation of a declaration with `constrainedby` | `con ... constrainedby ...CivilTime "Replaceable block, ..."` in ReplaceableBlock |
 | `quantityKinds` | the `quantity`, of which only the QUDT quantity kind is kept, so it is compared by that kind | `quantity="PressureDifference"` becomes `quantitykind:Pressure` in ParameterWithAttributes |

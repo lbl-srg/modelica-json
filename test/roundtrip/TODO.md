@@ -27,12 +27,23 @@ limits"). Neither occurs in `Buildings.Controls.OBC` of Buildings 12.1.0
 (item 1), so the warning stays, and the docs say so. Open only if another
 package that is to be exported has such a file: `byteIdentical.js` lists them.
 
-### 3. Connections to one element of an array of blocks (#357)
+### 3. ~~Connections to one element of an array of blocks (#357)~~ Done 2026-12-18, to be merged back
 
-`connect(mul[1].y, y[1])` can't be exported until
-lbl-srg/modelica-json#357 is merged. The translator already reads such
-connections. When #357 is merged: merge it here, add a fixture with such a
-connection to the EQ-1 test, and remove the item from "Known limits".
+Done on the local branch `cxf2cdl_roundtrip_357` (worktree
+`../modelica-json-357`), which has upstream master with #357 and #342. It
+isn't in this working tree yet. To bring it back, once the other sessions are
+finished:
+
+1. `git reset --soft d692aced`. This is the branch's snapshot of the
+   uncommitted work of 2026-12-18. It moves only the branch pointer, not the files.
+2. Commit the work, then `git merge cxf2cdl_roundtrip_357`, and `npm install`.
+3. In `lib/cxfToModelica.js`, which conflicts: take the branch's two lists of
+   properties, keep both `unitAttributes()` and `valueOf()`/`checkValues()`, and
+   call `unitAttributes(node, context.jsonld)` in `checkValues()`.
+4. In `lib/cdlEquivalence.js`, which doesn't conflict but fails otherwise:
+   `addSiAttributes()` must use `siTypeAttributes(type)` of
+   `lib/modelicaSiTypes.js`, as `qudt.convertToQudt()` is gone.
+5. `npm test`, and `node test/roundtrip/byteIdentical.js`.
 
 ### 4. Open the PR for the extra `)` in `S231:graphics` (open question 4)
 
@@ -42,30 +53,64 @@ with no PR yet. Master's CXF can't be translated and parsed without it. Open
 the PR against master, and answer open question 4 in obc#174 with its link.
 Also open the PR for `fix/getjsons-options` (see `NEXT_STEPS.md`).
 
-### 5. Test with CXF from another tool
+Prepared 2026-12-18, not pushed. Both branches are rebased onto upstream
+master (834ef257), one commit each, and `npm test` passes on both:
 
-The issue puts any S231-conforming CXF in scope. So far only synthetic
-examples have been tested (other prefixes and namespaces, expanded IRIs,
-`rdflib` re-serialization, no `LBL:` properties). Find or write CXF the way
-another tool would (another JSON-LD form: compacted differently, `@graph`
-nested, `@list`, typed literals, blank nodes; a CXF produced by a non-Modelica
-tool if one exists), and add tests. Check also the CXF of the G36 classes with
-every `LBL:` property removed, translated, and compared with
-`cdlEquivalence.js` (`behavior` profile).
+| Local branch | Commit | Worktree | To be pushed to |
+|---|---|---|---|
+| `fix/placement-parentheses-rebased` | 1b3cf596 | `.claude/worktrees/fix-placement` | `fix/placement-parentheses` |
+| `fix/getjsons-options-rebased` | a4c50a15 | `.claude/worktrees/fix-getjsons` | `fix/getjsons-options` |
+
+Remaining: force-push both (`--force-with-lease`), open the PRs, and post the
+answer to open question 4 with the link. All three need Lazlo's go-ahead.
+
+### 5. ~~Test with CXF from another tool~~ Done 2026-12-18
+
+- **Forms of JSON-LD:** `test/test_cxfOtherTools.js` writes every fixture in six
+  forms with the `jsonld` library (a new devDependency, already installed by
+  `rdflib`). CDL -> CXF -> CDL stays byte-identical in all of them. The
+  translator reads them with `lib/jsonld.js`. Before, it only read the compact
+  form with prefixes.
+- **A non-Modelica tool:** https://github.com/jscott3201/open-control-engine
+  (Rust, Apache-2.0). Of the 302 CXF files in its repository, 241 are translated
+  to CDL that parses. The others are mostly its invalid test cases, names that
+  are reserved words, nested blocks without a class, and conditions with `!`,
+  which is not Modelica. Of its 43 G36 sequences that are translated, 16 have
+  exactly the components and connections of the class in Buildings. The others
+  that were looked at are specialized or have their vectors flattened. Its files
+  are not copied here: the tests write the same cases.
+- **G36 without any `LBL:` property** (`withoutLbl.js`): 160 of 166 classes are
+  equivalent (`behavior` and `fidelity`), and 6 enumerations differ by the order of
+  their literals.
+- What another tool can write, and how it is read, is in "CXF of other tools" in
+  `docs/cxf-to-cdl-translation.md`.
+
+Open, for the comment of item 10, as S231 doesn't record it and it can change
+what a controller computes:
+
+- **The order of the literals of an enumeration.** `Integer(x)` and `x < y` depend
+  on it. No class of G36 in Buildings 12.1.0 uses `Integer()` on its enumerations.
+  The translator warns (`literal-order`).
+- **A String parameter bound to another one:** `message=msg` and `message="msg"`
+  both become `S231:value "msg"`. It only changes the text of a message.
 
 ## Decisions for the maintainers
 
-### 6. G36 sequences that can't be exported (CDL spec 7.10)
+### 6. ~~G36 sequences that can't be exported (CDL spec 7.10 and 7.4.3)~~ Resolved in Buildings master, checked 2026-12-18
 
-`Controller`, `Economizers.Controller` and
-`Economizers.Subsequences.Modulation` of `G36.AHUs.SingleZone.VAV` connect
-input connectors of instances together, and so do 3 classes of
-`Utilities.PIDWithAutotuning` (`AutoTuner.AMIGO.PI`, `.PID`,
-`TimeConstantDelay`), which `byteIdentical.js` found; `Relay.BaseClasses.TuningMonitor`
-has a constant of type `Modelica.Units.SI.Time` (7.4.3). The CDL compliance check, merged from
-master, rejects this (spec 7.10), so they can't be exported, and
-`simulate.js` can't compare 4 of the 119 models. Either the library or the
-rule has to change.
+No decision is needed: the library was wrong, and it is fixed.
+lbl-srg/modelica-buildings#4907 reported these classes, and
+lbl-srg/modelica-buildings#4947 fixed them (merged 2026-12-09, `8646cbec`).
+With that commit, the 10 classes that Buildings 12.1.0 can't export are
+exported and come back byte-identical (`docs/roundtrip-testing.md`).
+
+- The fix is not in a release yet (the latest is 14.0.0). With 12.1.0, which
+  this repository tests against, the 10 classes are still rejected, and
+  `simulate.js` still can't compare 4 of the 119 models. They have not been
+  simulated with the fixed library.
+- To do when a release has the fix: update the version in `CLAUDE.md` and
+  `.travis.yml`. The newer library also has `G36.Plants.Chillers`, which this
+  branch can't export without lbl-srg/modelica-json#357 (item 3).
 
 ### 7. `S231:cdlLineNumStart` / `S231:cdlLineNumEnd` versus `LBL:sourceLine`
 
@@ -91,6 +136,10 @@ doesn't take it for a shortcut.
 
 Draft one comment with items 6 to 9, the status of each requirement, and the
 question of EQ-2 and EQ-3 (item 11). Show it to Lazlo before posting.
+
+Drafted 2026-12-18 in `/home/lazlo/Desktop/semantics/obc174-comment-draft.md`,
+not posted. Before posting: push the branch, and update the draft with the
+results of items 3 and 6.
 
 ## Dropped requirements, if they come back
 

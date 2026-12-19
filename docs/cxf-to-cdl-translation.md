@@ -109,6 +109,11 @@ of the class to a node that is not defined (ER-3).
 | `stale-annotation` | `LBL:annotation` differs from the S231 properties, which are used. |
 | `invalid-layout` | `LBL:sourceLayout` or `LBL:connectionDetail` can't be read, and is ignored. |
 | `not-in-s231` | The source has code that S231 doesn't record, such as an equation. It is copied from the source layout. |
+| `label-not-name` | The label of a component is not the name in its id, which is used. |
+| `inner-block` | The blocks inside of an instance of a composite block are not written. |
+| `unordered-values` | A parameter has several values, whose order JSON-LD doesn't define. |
+| `lost-attribute` | `S231_SSPC:finalAttribute` names an attribute whose value is not in the CXF. |
+| `literal-order` | The order of the literals of an enumeration is not in the S231 data. |
 | `missing-condition` | A conditional component has no condition. |
 | `inferred-type`, `unquoted-modification` | The type of a parameter is not recorded, so it is inferred, or a string may lack its quotes. |
 
@@ -123,8 +128,30 @@ of the class to a node that is not defined (ER-3).
   CXF, such as `CDL.Reals.Add`, is looked up in the library.
 - **Annotations:** the S231 properties, and from `LBL:annotation` those that
   S231 doesn't record.
-- **Namespaces:** any prefix and any namespace of the classes is accepted. A
-  remote `@context` is rejected.
+- **Namespaces:** any prefix and any namespace of the classes is accepted.
+
+## CXF of other tools
+
+`lib/jsonld.js` reads any form of JSON-LD: expanded, compacted with terms,
+`@vocab`, `@base`, coerced types or aliases of `@id` and `@type`, nodes
+embedded in each other, nested graphs, `@reverse`, `@list`, `@set`, and typed
+literals. A remote `@context`, and the containers `@language`, `@index`, `@id`,
+`@type` and `@graph`, are rejected.
+
+What another tool can write differently from this package:
+
+| In the CXF | Is written as |
+|---|---|
+| A component that is a blank node, or whose id is not `<class>.<name>`, such as a UUID | `<class>.<label>`. The class is the node that has it (`S231:hasInput`, `S231:containsBlock`, ...). Without a label, it is an error. |
+| No `S231:label`, or one that is not the name in the id | The name in the id |
+| A name that Modelica doesn't allow, such as `outer` or `ahu.T` | An error |
+| A connector with only `S231:isOfDataType` | `RealInput`, ..., as `S231:hasInput` and `S231:hasOutput` tell the direction |
+| A class without `S231:Block`, or with the type of the block that it is an instance of | A block, if it is the only node that has components and is not one itself |
+| The blocks inside of a composite block, at its instance | Not written: they are in its class |
+| `u2` or `u_2` for an element of the input `u[nin]` of a block | `u[2]` |
+| Several values of a parameter | A vector, in the order of the file, with a warning. Use a `@list`, or a string such as `"{1, 2}"`. |
+| A string with the quotes of Modelica | The same string |
+| `S231:graphics` with a parenthesis too many (earlier versions of this package) | The balanced annotation |
 
 ## Known limits
 
@@ -135,5 +162,11 @@ of the class to a node that is not defined (ER-3).
   classes, are exported without a source layout, with a warning. Neither
   occurs in `Buildings.Controls.OBC` of Buildings 12.1.0
   (`test/roundtrip/byteIdentical.js`).
+- S231 doesn't record the order of the literals of an enumeration. Without
+  `LBL:sourceLayout`, they are written in the order of the nodes in the file,
+  which is alphabetical in the export of this package. This changes
+  `Integer(x)` and `x < y`.
+- The export writes `message=msg`, with `msg` a String parameter, as it writes
+  `message="msg"`. Without `LBL:sourceLayout`, both are the string `"msg"`.
 - All packages of `A.B` have the identifier `ex:A.B.package` in the export, so
   the translator takes the name of a package from its label.

@@ -41,10 +41,29 @@ node test/roundtrip/byteIdentical.js --package Buildings.Controls.OBC.CDL --json
 
 `Buildings.Controls.OBC.ASHRAE.G36`: 117 class files, 49 `package.mo` and 49 `package.order` are identical (3 classes can't be exported, see above). The earlier count of 166 (2026-12-14) was these 117 classes and 49 packages.
 
+#### Recorded results (2026-12-18, Buildings master at `8646cbec`)
+
+The 10 classes above were reported in [modelica-buildings#4907](https://github.com/lbl-srg/modelica-buildings/issues/4907) and fixed in [modelica-buildings#4947](https://github.com/lbl-srg/modelica-buildings/pull/4947) (merged 2026-12-09 as `8646cbec`, not in a release yet). At that commit, **all 10 are exported and byte-identical**.
+
+The script was run once for each subpackage of `Buildings.Controls.OBC` and of `ASHRAE.G36`, as the export of the whole package stops at `G36.Plants.Chillers` (below). Without `Plants`: 182 class files, 69 `package.mo` and 69 `package.order` are identical, none differ, and no class is rejected.
+
+`G36.Plants.Chillers`, which 12.1.0 doesn't have, can't be exported on this branch: it connects single elements of arrays of blocks (`Cannot find instance halRes[1].y`), which needs [modelica-json#357](https://github.com/lbl-srg/modelica-json/pull/357). modelica-json master (`834ef25`), which has #357, exports its 103 files and rejects none. Their round trip has not been tested.
+
 The first run on `Buildings.Controls.OBC` found two problems of the translator, which are fixed:
 
 - It rejected the empty CXF of the CDL connectors, so that nothing could be translated. A file with an empty `@graph` now defines no class.
 - It dropped the `discrete` variables of `Buildings.Utilities.Time.CalendarTime`, which the export writes as nodes without an S231 type, so the translator took them for removed components. Their declaration is now copied from the source layout, with a warning, as the equations that have no S231 equivalent.
+
+### Without any `LBL:` property (`test/roundtrip/withoutLbl.js`)
+
+The CXF of another tool has no `LBL:` property. This script removes them all from the CXF that `byteIdentical.js` exported, translates it, and compares each class with the library using `lib/cdlEquivalence.js`:
+
+```bash
+node test/roundtrip/byteIdentical.js --g36 --work DIR
+node test/roundtrip/withoutLbl.js DIR/cxf            # --profile fidelity also compares descriptions and annotations; about 20 s
+```
+
+Recorded results (2026-12-18, Buildings 12.1.0, `G36`, 166 CXF files): 160 are equivalent, under `behavior` and under `fidelity`. The other 6 are enumerations in `G36.Types` (`ControlEconomizer`, `CoolingCoil`, `FreezeStat`, `HeatingCoil`, `PressureControl`, `Title24ClimateZone`) whose literals are in another order, which S231 doesn't record. `npm test` does the same comparison for the fixtures, in `test/test_cxfOtherTools.js`.
 
 The tests below check the translation of the S231 data itself. They don't use the source layout, which would give the original text whatever the translator does.
 
@@ -99,7 +118,7 @@ node test/roundtrip/simulate.js --dry
 
 ### Recorded G36 Results (2026-12-14, OpenModelica 1.27.1)
 
-- **Top-level sequences:** 115 of 119 validation models matched. The other 4 were not simulated, as the check of CDL compliance rejects the export of 3 sequences: `AHUs.SingleZone.VAV.Controller`, `AHUs.SingleZone.VAV.Economizers.Controller` and `AHUs.SingleZone.VAV.Economizers.Subsequences.Modulation`, where input connectors of instances are connected together (7.10).
+- **Top-level sequences:** 115 of 119 validation models matched. The other 4 were not simulated, as the check of CDL compliance rejects the export of 3 sequences: `AHUs.SingleZone.VAV.Controller`, `AHUs.SingleZone.VAV.Economizers.Controller` and `AHUs.SingleZone.VAV.Economizers.Subsequences.Modulation`, where input connectors of instances are connected together (7.10). Buildings master has fixed these sequences (modelica-buildings#4947, see above), but they have not been simulated with it.
 - **`--deep`:** not run.
 
 ### Recorded G36 Results (2026-11-23, OpenModelica 1.27.1)

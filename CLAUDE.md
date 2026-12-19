@@ -48,6 +48,7 @@ node app.js -i X.jsonld -d out                    # CXF to CDL, also for a direc
 node test/roundtrip/compare.js A.mo B.mo [--profile fidelity] [--canonical]
 node test/roundtrip/simulate.js [--filter REGEX] [--deep]  # simulates G36 in Docker; about 20 minutes
 node test/roundtrip/byteIdentical.js [--g36]     # EQ-1 on Buildings.Controls.OBC; about 40 seconds
+node test/roundtrip/withoutLbl.js DIR/cxf         # the same from S231 data only; DIR is --work of byteIdentical.js
 ```
 
 `make test` runs `npm test`. The Makefile includes `.env`, which must exist
