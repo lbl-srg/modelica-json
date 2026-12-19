@@ -245,15 +245,15 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
     })
 
     mo.it('units and quantities with the property names of an earlier export', function () {
-      const translate = (unit, quantity) => {
+      const translate = (unit, quantity, displayUnit) => {
         const cxf = composite('P.B')
-        Object.assign(cxf['@graph'][2], { [unit]: 'customUnit', [quantity]: 'CustomQuantity' })
+        Object.assign(cxf['@graph'][2], { [unit]: 'customUnit', [quantity]: 'CustomQuantity' }, displayUnit)
         return cxfToModelicaWithWarnings(cxf)
       }
-      const { modelica, warnings } = translate('S231:hasUnit', 'S231:hasQuantityKind')
-      as.ok(modelica.includes('quantity = "CustomQuantity", unit = "customUnit"'), modelica)
+      const { modelica, warnings } = translate('S231:hasUnit', 'S231:hasQuantityKind', { 'S231:displayUnit': 'degC' })
+      as.ok(modelica.includes('quantity = "CustomQuantity", unit = "customUnit", displayUnit = "degC"'), modelica)
       as.ok(!warnings.some(({ code }) => code === 'lost-property'), JSON.stringify(warnings))
-      as.strictEqual(translate('S231:unit', 'S231:quantity').modelica, modelica)
+      as.strictEqual(translate('S231:unit', 'S231:quantity', { 'S231:hasDisplayUnit': { '@id': 'http://qudt.org/vocab/unit/DEG_C' } }).modelica, modelica)
     })
 
     mo.it('FR-5: array dimensions from S231:sizeOfDimensions', function () {
