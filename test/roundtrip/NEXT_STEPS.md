@@ -46,9 +46,9 @@ them with this branch.
 
 | PR | State | What it means here |
 |---|---|---|
-| `#342` QUDT mapping (ours) | Rebased onto master, waiting for review | Renames the literal fallbacks `S231:unit` and `S231:quantity` to `S231:hasUnit` and `S231:hasQuantityKind`. `lib/qudt.js` and the ttl here still use the old names, so take `#342`'s versions when rebasing. |
+| `#342` QUDT mapping (ours) | Merged (2026-12) | Renames the literal fallbacks `S231:unit` and `S231:quantity` to `S231:hasUnit` and `S231:hasQuantityKind`. This branch uses `#342`'s `lib/qudt.js` and ttl. The translator still reads the old names. The attributes of the Modelica SI types are in `lib/modelicaSiTypes.js`. |
 | `#349` class description and `final` (merged) | In master | Master writes `S231:description` on a class and `S231:isFinal` on declarations, so `S231_SSPC:description` and `S231_SSPC:isFinal` in `lib/s231ClassesProperties-ext.ttl` are redundant. The translator already reads both. |
-| `#357` indexed and sliced array connections | Open | Works with the translator; see below. |
+| `#357` indexed and sliced array connections | Merged (2026-12-14) | Merged here; see below. |
 | `#320` data type of enumeration parameters | Open | Its export writes `S231:isOfDataType ex:<enumeration>` for a parameter without a value, and the translator reads it, so the type no longer needs to be guessed. Checked with `parameter ...G36.Types.VentilationStandard venStd;`. |
 | `fix/placement-parentheses` (ours, to open) | Branch pushed | The `json2mo/graphic.js` fix (one `)` too many after each `transformation(...)`) and the bracket test, split out of this PR. Master's CXF can't be translated and parsed without it. |
 | `fix/getjsons-options` (ours, to open) | Branch pushed | `getJsons` throws on the former positional arguments. Any `getJsons(moFiles, 'cxf', ...)` left here must become `getJsons(moFiles, { outputFormat: 'cxf', ... })`. |
@@ -124,7 +124,7 @@ decision from the user.
 
 ### Rebase checklist, once `#342` is merged
 
-- [ ] Rebase onto master. Take `#342`'s `lib/qudt.js`, `lib/qudtVocab.js`
+- [x] Rebase onto master (merged instead). Take `#342`'s `lib/qudt.js`, `lib/qudtVocab.js`
       and ttl, so that the translator reads `S231:hasUnit` and
       `S231:hasQuantityKind`.
 - [ ] Use the options object in every `getJsons` call.
@@ -134,7 +134,7 @@ decision from the user.
 - [ ] Copy `test/reference/cxf-core/CXF-Core.jsonld` over the root
       `CXF-Core.jsonld`.
 - [ ] Decide whether `CLAUDE.md` belongs in the upstream PR.
-- [ ] If `#357` is merged first, check that `lib/connectReference.js` is
+- [x] If `#357` is merged first, check that `lib/connectReference.js` is
       identical, and add `IndexedArrayConnections` to the round trip.
 
 ## Audit against the CDL specification

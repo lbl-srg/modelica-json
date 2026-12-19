@@ -78,7 +78,7 @@ The tests below check the translation of the S231 data itself. They don't use th
 | `behavior` | `graphics`, `documentation`, `dialog`, `toolHints`, `cdl` | Yes | All | Verifies control logic and computation only |
 | `fidelity` | `graphics` | No | All | Verifies non-graphical CDL content carried by `S231:` |
 | `graphics` | None | No | All | Verifies `Placement`, `Icon`, `Diagram` in addition to `fidelity` |
-| `lossless` | None | No | None (`[]`) | Verifies full lossless round-trip using `S231:`, `S231_SSPC:`, and `LBL:` |
+| `lossless` | None | No | `arrayConnections` only | Verifies full lossless round-trip using `S231:`, `S231_SSPC:`, and `LBL:` |
 
 Fixtures that are intentionally invalid CDL (such as `FromModelica/MisplacedInfoWithEquation`, which contains a non-connect equation) are listed in `test/roundtrip/known-gaps.json`.
 

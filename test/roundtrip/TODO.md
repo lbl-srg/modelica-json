@@ -27,23 +27,15 @@ limits"). Neither occurs in `Buildings.Controls.OBC` of Buildings 12.1.0
 (item 1), so the warning stays, and the docs say so. Open only if another
 package that is to be exported has such a file: `byteIdentical.js` lists them.
 
-### 3. ~~Connections to one element of an array of blocks (#357)~~ Done 2026-12-18, to be merged back
+### 3. ~~Connections to one element of an array of blocks (#357)~~ Done 2026-12-18, merged 2026-12-19
 
-Done on the local branch `cxf2cdl_roundtrip_357` (worktree
-`../modelica-json-357`), which has upstream master with #357 and #342. It
-isn't in this working tree yet. To bring it back, once the other sessions are
-finished:
-
-1. `git reset --soft d692aced`. This is the branch's snapshot of the
-   uncommitted work of 2026-12-18. It moves only the branch pointer, not the files.
-2. Commit the work, then `git merge cxf2cdl_roundtrip_357`, and `npm install`.
-3. In `lib/cxfToModelica.js`, which conflicts: take the branch's two lists of
-   properties, keep both `unitAttributes()` and `valueOf()`/`checkValues()`, and
-   call `unitAttributes(node, context.jsonld)` in `checkValues()`.
-4. In `lib/cdlEquivalence.js`, which doesn't conflict but fails otherwise:
-   `addSiAttributes()` must use `siTypeAttributes(type)` of
-   `lib/modelicaSiTypes.js`, as `qudt.convertToQudt()` is gone.
-5. `npm test`, and `node test/roundtrip/byteIdentical.js`.
+`connect(mul[1].y, y[1])`, and slices such as `connect(con[1, :].y, y)`, come
+back byte-identical. The local branch `cxf2cdl_roundtrip_357` is merged into
+`cxf2cdl_roundtrip`, with upstream master (#357 and #342, among others). Not
+pushed. After the merge, `npm test` passes (1536 passing, 8 pending), and
+`byteIdentical.js` gives the same result as in item 1. `withoutLbl.js` and
+`simulate.js` have not been run since the merge. What CXF records of these
+connections is in `docs/cxf-to-cdl-translation.md`, "Known limits".
 
 ### 4. Open the PR for the extra `)` in `S231:graphics` (open question 4)
 

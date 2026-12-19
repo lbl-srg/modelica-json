@@ -155,9 +155,9 @@ What another tool can write differently from this package:
 
 ## Known limits
 
-- The export fails for a connection of one element of an array of blocks, such
-  as `connect(mul[1].y, y[1])`, until lbl-srg/modelica-json#357 is merged. The
-  translator reads such connections.
+- CXF records a connection between arrays, such as `connect(con[1, :].y, y)`,
+  as one connection per pair of elements. Only `LBL:sourceLayout` has the
+  original clause, so without it, one `connect` clause per pair is written.
 - The classes of a file that is not encoded in UTF-8, or that stores several
   classes, are exported without a source layout, with a warning. Neither
   occurs in `Buildings.Controls.OBC` of Buildings 12.1.0

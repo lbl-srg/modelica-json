@@ -12171,7 +12171,7 @@
         {
           "rdfs:comment": "A default value associated with the constant",
           "sh:path": {
-            "@id": "S231:default"
+            "@id": "S231:defaultValue"
           }
         },
         {
@@ -12280,12 +12280,12 @@
           }
         },
         {
-          "rdfs:comment": "The quantity of the constant as written in CDL, used when it has no QUDT QuantityKind",
+          "rdfs:comment": "The quantity of the constant as written in CDL, used when quantity could not be mapped to QUDT",
           "sh:datatype": {
             "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:quantity"
+            "@id": "S231:hasQuantityKind"
           }
         },
         {
@@ -12307,12 +12307,12 @@
           }
         },
         {
-          "rdfs:comment": "The unit of the constant used for controls and calculations as written in CDL, used when unit can not be mapped to QUDT",
+          "rdfs:comment": "The unit of the constant used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT",
           "sh:datatype": {
             "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:unit"
+            "@id": "S231:hasUnit"
           }
         },
         {
@@ -12322,6 +12322,15 @@
           },
           "sh:path": {
             "@id": "S231:displayUnit"
+          }
+        },
+        {
+          "rdfs:comment": "True if the constant is a difference that its QuantityKind does not record, such as a CDL PressureDifference",
+          "sh:datatype": {
+            "@id": "xsd:boolean"
+          },
+          "sh:path": {
+            "@id": "qudt:isDeltaQuantity"
           }
         },
         {
@@ -12511,6 +12520,14 @@
       }
     },
     {
+      "@id": "S231:hasQuantityKind",
+      "@type": "rdf:Property"
+    },
+    {
+      "@id": "S231:hasUnit",
+      "@type": "rdf:Property"
+    },
+    {
       "@id": "S231:icon",
       "@type": "rdf:Property"
     },
@@ -12653,12 +12670,12 @@
           }
         },
         {
-          "rdfs:comment": "The quantity of the input connector as written in CDL, used when it has no QUDT QuantityKind",
+          "rdfs:comment": "The quantity of the input connector as written in CDL, used when quantity could not be mapped to QUDT",
           "sh:datatype": {
             "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:quantity"
+            "@id": "S231:hasQuantityKind"
           }
         },
         {
@@ -12680,12 +12697,12 @@
           }
         },
         {
-          "rdfs:comment": "The unit of the input connector used for controls and calculations as written in CDL, used when unit can not be mapped to QUDT",
+          "rdfs:comment": "The unit of the input connector used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT",
           "sh:datatype": {
             "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:unit"
+            "@id": "S231:hasUnit"
           }
         },
         {
@@ -12695,6 +12712,15 @@
           },
           "sh:path": {
             "@id": "S231:displayUnit"
+          }
+        },
+        {
+          "rdfs:comment": "True if the input connector is a difference that its QuantityKind does not record, such as a CDL PressureDifference",
+          "sh:datatype": {
+            "@id": "xsd:boolean"
+          },
+          "sh:path": {
+            "@id": "qudt:isDeltaQuantity"
           }
         },
         {
@@ -13004,12 +13030,12 @@
           }
         },
         {
-          "rdfs:comment": "The quantity of the output connector as written in CDL, used when it has no QUDT QuantityKind",
+          "rdfs:comment": "The quantity of the output connector as written in CDL, used when quantity could not be mapped to QUDT",
           "sh:datatype": {
             "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:quantity"
+            "@id": "S231:hasQuantityKind"
           }
         },
         {
@@ -13031,12 +13057,12 @@
           }
         },
         {
-          "rdfs:comment": "The unit of the output connector used for controls and calculations as written in CDL, used when unit can not be mapped to QUDT",
+          "rdfs:comment": "The unit of the output connector used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT",
           "sh:datatype": {
             "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:unit"
+            "@id": "S231:hasUnit"
           }
         },
         {
@@ -13046,6 +13072,15 @@
           },
           "sh:path": {
             "@id": "S231:displayUnit"
+          }
+        },
+        {
+          "rdfs:comment": "True if the output connector is a difference that its QuantityKind does not record, such as a CDL PressureDifference",
+          "sh:datatype": {
+            "@id": "xsd:boolean"
+          },
+          "sh:path": {
+            "@id": "qudt:isDeltaQuantity"
           }
         },
         {
@@ -13208,12 +13243,12 @@
           }
         },
         {
-          "rdfs:comment": "The quantity of the parameter as written in CDL, used when it has no QUDT QuantityKind",
+          "rdfs:comment": "The quantity of the parameter as written in CDL, used when quantity could not be mapped to QUDT",
           "sh:datatype": {
             "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:quantity"
+            "@id": "S231:hasQuantityKind"
           }
         },
         {
@@ -13235,12 +13270,12 @@
           }
         },
         {
-          "rdfs:comment": "The unit of the parameter used for controls and calculations as written in CDL, used when unit can not be mapped to QUDT",
+          "rdfs:comment": "The unit of the parameter used for controls and calculations as written in CDL, used when unit could not be mapped to QUDT",
           "sh:datatype": {
             "@id": "xsd:string"
           },
           "sh:path": {
-            "@id": "S231:unit"
+            "@id": "S231:hasUnit"
           }
         },
         {
@@ -13250,6 +13285,15 @@
           },
           "sh:path": {
             "@id": "S231:displayUnit"
+          }
+        },
+        {
+          "rdfs:comment": "True if the parameter is a difference that its QuantityKind does not record, such as a CDL PressureDifference",
+          "sh:datatype": {
+            "@id": "xsd:boolean"
+          },
+          "sh:path": {
+            "@id": "qudt:isDeltaQuantity"
           }
         },
         {
@@ -13282,10 +13326,6 @@
       "sh:targetClass": {
         "@id": "S231:Parameter"
       }
-    },
-    {
-      "@id": "S231:quantity",
-      "@type": "rdf:Property"
     },
     {
       "@id": "S231:Real",
@@ -13403,10 +13443,6 @@
       "rdfs:range": {
         "@id": "S231:String"
       }
-    },
-    {
-      "@id": "S231:unit",
-      "@type": "rdf:Property"
     },
     {
       "@id": "S231:value",

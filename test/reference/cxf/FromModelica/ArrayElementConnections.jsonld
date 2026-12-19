@@ -1,0 +1,246 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#",
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:FromModelica.ArrayElementConnections",
+      "@type": "S231:Block",
+      "S231:containsBlock": [
+        {
+          "@id": "ex:FromModelica.ArrayElementConnections.mul"
+        },
+        {
+          "@id": "ex:FromModelica.ArrayElementConnections.mulSum"
+        }
+      ],
+      "S231:description": "Connections of single elements of arrays of blocks",
+      "S231:hasInput": {
+        "@id": "ex:FromModelica.ArrayElementConnections.u"
+      },
+      "S231:hasOutput": [
+        {
+          "@id": "ex:FromModelica.ArrayElementConnections.y"
+        },
+        {
+          "@id": "ex:FromModelica.ArrayElementConnections.ySum"
+        }
+      ],
+      "S231:label": "ArrayElementConnections",
+      "LBL:sourceFile": "FromModelica/ArrayElementConnections.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "LBL:sourceLine": 2,
+      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block ArrayElementConnections\\n  \\\"Connections of single elements of arrays of blocks\\\"\",\"digest\":\"2d94d72c08167676\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"u\"],\"line\":4,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput u[2] \\\"Vector input\\\";\",\"digest\":\"04de2e4cbef75cee\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"y\"],\"line\":5,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y[2] \\\"Vector output\\\";\",\"digest\":\"bf888e3cd7bb27a3\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"ySum\"],\"line\":6,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput ySum \\\"Sum of the elements\\\";\",\"digest\":\"1ef0effc228971e0\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"mul\"],\"line\":7,\"text\":\"Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter mul[2](k={2,3})\\n    \\\"Array of gains\\\";\",\"digest\":\"2f4a0d1b56ae3a6d\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"mulSum\"],\"line\":9,\"text\":\"Buildings.Controls.OBC.CDL.Reals.MultiSum mulSum[1](each nin=2)\\n    \\\"Array of blocks with a vector input\\\";\",\"digest\":\"be2cd1e87ef4dea9\"},{\"text\":\"\\n\"},{\"part\":\"section\",\"name\":\"equation\",\"line\":11,\"text\":\"equation\"},{\"text\":\"\\n  // The elements of an array of blocks, one by one\\n  \"},{\"part\":\"connect\",\"from\":\"u[1]\",\"to\":\"mul[1].u\",\"line\":13,\"text\":\"connect(u[1], mul[1].u);\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u[2]\",\"to\":\"mul[2].u\",\"line\":14,\"text\":\"connect(u[2], mul[2].u);\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"mul[1].y\",\"to\":\"y[1]\",\"line\":15,\"text\":\"connect(mul[1].y, y[1]);\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"y[2]\",\"to\":\"mul[2].y\",\"line\":16,\"text\":\"connect(y[2], mul[2].y);\"},{\"text\":\" // from the output to the block\\n  // An element of the input of an element of an array of blocks\\n  \"},{\"part\":\"connect\",\"from\":\"mul[1].y\",\"to\":\"mulSum[1].u[1]\",\"line\":18,\"text\":\"connect(mul[1].y, mulSum[1].u[1]);\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"mul[2].y\",\"to\":\"mulSum[1].u[2]\",\"line\":19,\"text\":\"connect(mul[2].y, mulSum[1].u[2]);\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"mulSum[1].y\",\"to\":\"ySum\",\"line\":20,\"text\":\"connect(mulSum[1].y, ySum);\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":21,\"text\":\"end ArrayElementConnections;\"},{\"text\":\"\\n\"}]"
+    },
+    {
+      "@id": "ex:FromModelica.ArrayElementConnections.mul",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Array of gains",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.ArrayElementConnections.mul.k"
+        },
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B1%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B2%5D"
+        }
+      ],
+      "S231:isArray": true,
+      "S231:label": "mul[2]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(2)",
+      "LBL:sourceLine": 7
+    },
+    {
+      "@id": "ex:FromModelica.ArrayElementConnections.mul.k",
+      "S231:value": "{2,3}"
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B1%5D",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:hasInstance": [
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B1%5D.u"
+        },
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B1%5D.y"
+        }
+      ],
+      "S231:label": "mul[1]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B1%5D.u",
+      "@type": "S231:RealInput"
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B1%5D.y",
+      "@type": "S231:RealOutput",
+      "S231:isConnectedTo": [
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mulSum%5B1%5D.u%5B1%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.y%5B1%5D"
+        }
+      ]
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B2%5D",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "S231:hasInstance": [
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B2%5D.u"
+        },
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B2%5D.y"
+        }
+      ],
+      "S231:label": "mul[2]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B2%5D.u",
+      "@type": "S231:RealInput"
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B2%5D.y",
+      "@type": "S231:RealOutput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.ArrayElementConnections.mulSum%5B1%5D.u%5B2%5D"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.ArrayElementConnections.mulSum",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiSum",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Array of blocks with a vector input",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.ArrayElementConnections.mulSum.nin"
+        },
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mulSum%5B1%5D"
+        }
+      ],
+      "S231:isArray": true,
+      "S231:label": "mulSum[1]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(1)",
+      "LBL:sourceLine": 9
+    },
+    {
+      "@id": "ex:FromModelica.ArrayElementConnections.mulSum.nin",
+      "S231:value": 2
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.mulSum%5B1%5D",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiSum",
+      "S231:hasInstance": [
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mulSum%5B1%5D.u%5B1%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mulSum%5B1%5D.u%5B2%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.mulSum%5B1%5D.y"
+        }
+      ],
+      "S231:label": "mulSum[1]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.mulSum%5B1%5D.u%5B1%5D",
+      "@type": "S231:RealInput"
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.mulSum%5B1%5D.u%5B2%5D",
+      "@type": "S231:RealInput"
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.mulSum%5B1%5D.y",
+      "@type": "S231:RealOutput",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.ArrayElementConnections.ySum"
+      }
+    },
+    {
+      "@id": "ex:FromModelica.ArrayElementConnections.u",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Vector input",
+      "S231:hasInstance": [
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.u%5B1%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.u%5B2%5D"
+        }
+      ],
+      "S231:isArray": true,
+      "S231:label": "u[2]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(2)",
+      "LBL:sourceLine": 4
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.u%5B1%5D",
+      "@type": "S231:RealInput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B1%5D.u"
+      },
+      "S231:label": "u[1]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.u%5B2%5D",
+      "@type": "S231:RealInput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B2%5D.u"
+      },
+      "S231:label": "u[2]"
+    },
+    {
+      "@id": "ex:FromModelica.ArrayElementConnections.y",
+      "@type": "S231:RealOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Vector output",
+      "S231:hasInstance": [
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.y%5B1%5D"
+        },
+        {
+          "@id": "http://example.org#FromModelica.ArrayElementConnections.y%5B2%5D"
+        }
+      ],
+      "S231:isArray": true,
+      "S231:label": "y[2]",
+      "S231:numberDimensions": 1,
+      "S231:sizeOfDimensions": "(2)",
+      "LBL:sourceLine": 5
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.y%5B1%5D",
+      "@type": "S231:RealOutput",
+      "S231:label": "y[1]"
+    },
+    {
+      "@id": "http://example.org#FromModelica.ArrayElementConnections.y%5B2%5D",
+      "@type": "S231:RealOutput",
+      "S231:isConnectedTo": {
+        "@id": "http://example.org#FromModelica.ArrayElementConnections.mul%5B2%5D.y"
+      },
+      "S231:label": "y[2]"
+    },
+    {
+      "@id": "ex:FromModelica.ArrayElementConnections.ySum",
+      "@type": "S231:RealOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Sum of the elements",
+      "S231:label": "ySum",
+      "LBL:sourceLine": 6
+    }
+  ]
+}

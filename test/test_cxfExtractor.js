@@ -3,6 +3,7 @@ const as = require('assert')
 const mo = require('mocha')
 const path = require('path')
 const fs = require('fs')
+const os = require('os')
 const pa = require('../lib/parser')
 const ut = require('../lib/util')
 const rewire = require('rewire')
@@ -146,74 +147,27 @@ mo.describe('cxfExtractor.js', function () {
     const getQudtUnit = ce.__get__('getQudtUnit')
     const getQudtQuantityKind = ce.__get__('getQudtQuantityKind')
     const addAttributesToNode = ce.__get__('addAttributesToNode')
-    const qudt = require('../lib/qudt.js')
-    const qudtVocab = require('../lib/qudtVocab.js')
-    const pinned = JSON.parse(fs.readFileSync(path.join(__dirname, 'qudt', 'qudt-vocab.json'), 'utf8'))
-
-    mo.it('checks every minted unit mapping against the pinned QUDT release', function () {
-      const vocab = pinned.units
-      const out = []
-      const modelicaUnits = new Set([
-        ...Object.keys(qudtVocab.ATOMIC_UNITS),
-        ...qudtVocab.MINTED_COMPOUND_UNITS.map(([, , moStr]) => moStr),
-        ...Array.from(qudtVocab.MINTED_PREFIXED_ATOMS).map(ql => qudt.qudtToUnit(ql))
-      ])
-      for (const modelica of modelicaUnits) {
-        const node = getQudtUnit(modelica)
-        if (!node) {
-          out.push(`${modelica} -> null`)
-          continue
-        }
-        const target = node.value
-        const entry = vocab[target]
-        if (entry === undefined) out.push(`${modelica} -> ${target}: not in QUDT ${pinned.qudtVersion}`)
-        else if (entry.deprecated) out.push(`${modelica} -> ${target}: deprecated, use ${entry.replacedBy}`)
-      }
-      as.deepStrictEqual(out, [], `${out.length} mapping(s) are wrong:\n  ${out.join('\n  ')}`)
-    })
-
-    mo.it('checks every quantityKind mapping against the pinned QUDT release', function () {
-      const vocab = pinned.quantityKinds
-      const out = []
-      const quantities = new Set([
-        ...qudtVocab.EXACT_QUANTITY_KINDS,
-        ...Object.keys(qudtVocab.MODELICA_TO_QUDT_QK)
-      ])
-      for (const modelica of quantities) {
-        const node = getQudtQuantityKind(modelica)
-        if (!node) {
-          out.push(`${modelica} -> null`)
-          continue
-        }
-        const target = node.value
-        const entry = vocab[target]
-        if (entry === undefined) out.push(`${modelica} -> ${target}: not in QUDT ${pinned.qudtVersion}`)
-        else if (entry.deprecated) out.push(`${modelica} -> ${target}: deprecated, use ${entry.replacedBy}`)
-      }
-      as.deepStrictEqual(out, [], `${out.length} mapping(s) are wrong:\n  ${out.join('\n  ')}`)
-    })
-
     mo.it('maps CDL and MBL units to QUDT unit vocabulary', function () {
-      as.equal(getQudtUnit('1/s', unitNs).value, unitNs('PER-SEC').value)
-      as.equal(getQudtUnit('1/K', unitNs).value, unitNs('PER-K').value)
-      as.equal(getQudtUnit('J/(kg.K)', unitNs).value, unitNs('J-PER-KiloGM-K').value)
-      as.equal(getQudtUnit('Pa', unitNs).value, unitNs('PA').value)
-      as.equal(getQudtUnit('1', unitNs).value, unitNs('UNITLESS').value)
-      as.equal(getQudtUnit('cfm', unitNs).value, unitNs('FT3-PER-MIN').value)
-      as.equal(getQudtUnit('kg/kg', unitNs).value, unitNs('KiloGM-PER-KiloGM').value)
-      as.equal(getQudtUnit('m3/(s.m2)', unitNs).value, unitNs('M3-PER-SEC-M2').value)
-      as.equal(getQudtUnit('BtuPerHour', unitNs).value, unitNs('BTU_IT-PER-HR').value)
-      as.equal(getQudtUnit('', unitNs), null)
+      as.equal(getQudtUnit('1/s').value, unitNs('PER-SEC').value)
+      as.equal(getQudtUnit('1/K').value, unitNs('PER-K').value)
+      as.equal(getQudtUnit('J/(kg.K)').value, unitNs('J-PER-KiloGM-K').value)
+      as.equal(getQudtUnit('Pa').value, unitNs('PA').value)
+      as.equal(getQudtUnit('1').value, unitNs('UNITLESS').value)
+      as.equal(getQudtUnit('cfm').value, unitNs('FT3-PER-MIN').value)
+      as.equal(getQudtUnit('kg/kg').value, unitNs('KiloGM-PER-KiloGM').value)
+      as.equal(getQudtUnit('m3/(s.m2)').value, unitNs('M3-PER-SEC-M2').value)
+      as.equal(getQudtUnit('BtuPerHour'), null)
+      as.equal(getQudtUnit(''), null)
     })
 
     mo.it('maps CDL and MBL quantity kinds to QUDT quantitykind vocabulary', function () {
-      as.equal(getQudtQuantityKind('PressureDifference', qudtQkNs).value, qudtQkNs('Pressure').value)
-      as.equal(getQudtQuantityKind('HeatFlowRate', qudtQkNs).value, qudtQkNs('HeatFlowRate').value)
-      as.equal(getQudtQuantityKind('SpecificHeatCapacity', qudtQkNs).value, qudtQkNs('SpecificHeatCapacity').value)
-      as.equal(getQudtQuantityKind('TemperatureSlope', qudtQkNs).value, qudtQkNs('TemperatureRateOfChange').value)
-      as.equal(getQudtQuantityKind('LinearTemperatureCoefficient', qudtQkNs).value, qudtQkNs('LinearThermalExpansion').value)
-      as.equal(getQudtQuantityKind('Density', qudtQkNs).value, qudtQkNs('Density').value)
-      as.equal(getQudtQuantityKind('', qudtQkNs), null)
+      as.equal(getQudtQuantityKind('PressureDifference').value, qudtQkNs('Pressure').value)
+      as.equal(getQudtQuantityKind('HeatFlowRate').value, qudtQkNs('HeatFlowRate').value)
+      as.equal(getQudtQuantityKind('SpecificHeatCapacity').value, qudtQkNs('SpecificHeatCapacity').value)
+      as.equal(getQudtQuantityKind('TemperatureSlope').value, qudtQkNs('TemperatureRateOfChange').value)
+      as.equal(getQudtQuantityKind('LinearTemperatureCoefficient').value, qudtQkNs('LinearThermalExpansion').value)
+      as.equal(getQudtQuantityKind('Density').value, qudtQkNs('Density').value)
+      as.equal(getQudtQuantityKind(''), null)
     })
 
     mo.it('adds qudt:hasUnit, S231:displayUnit literal, and qudt:hasQuantityKind for mapped values', function () {
@@ -234,7 +188,7 @@ mo.describe('cxfExtractor.js', function () {
       as.equal(graph.any(node, qudtNs('hasQuantityKind')).value, qudtQkNs('SpecificHeatCapacity').value)
     })
 
-    mo.it('falls back to S231:unit, S231:displayUnit, and S231:quantity literals and warns with suggestions on unmapped values', function () {
+    mo.it('falls back to S231:hasUnit, S231:displayUnit, and S231:hasQuantityKind literals and warns on unmapped values', function () {
       const warnings = []
       const origWarn = logger.warn
       logger.warn = function (msg) { warnings.push(msg) }
@@ -254,12 +208,12 @@ mo.describe('cxfExtractor.js', function () {
         as.equal(graph.any(node, s231Ns('hasDisplayUnit')), undefined)
         as.equal(graph.any(node, qudtNs('hasQuantityKind')), undefined)
 
-        as.equal(graph.any(node, s231Ns('unit')).value, 'kpa')
+        as.equal(graph.any(node, s231Ns('hasUnit')).value, 'kpa')
         as.equal(graph.any(node, s231Ns('displayUnit')).value, 'customDisplayUnit')
-        as.equal(graph.any(node, s231Ns('quantity')).value, 'PresureDifference')
+        as.equal(graph.any(node, s231Ns('hasQuantityKind')).value, 'PresureDifference')
         as.equal(warnings.length, 2)
-        as.ok(warnings[0].includes('kPa (unit:KiloPA)'), `expected kPa suggestion in: ${warnings[0]}`)
-        as.ok(warnings[1].includes('Pressure (q:Pressure)'), `expected Pressure suggestion in: ${warnings[1]}`)
+        as.equal(warnings[0], 'Unit kpa could not be mapped to QUDT. Using S231:hasUnit with literal value kpa.')
+        as.equal(warnings[1], 'Quantity kind PresureDifference could not be mapped to QUDT. Using S231:hasQuantityKind with literal value PresureDifference.')
       } finally {
         logger.warn = origWarn
       }
@@ -287,8 +241,8 @@ mo.describe('cxfExtractor.js', function () {
         const kCooCoi = findByLabel(graph, 'kCooCoi')
         as.deepEqual(kCooCoi['qudt:hasUnit'], { '@id': 'unit:PER-K' })
         as.deepEqual(kCooCoi['qudt:hasQuantityKind'], { '@id': 'q:LinearThermalExpansion' })
-        as.equal(kCooCoi['S231:unit'], undefined)
-        as.equal(kCooCoi['S231:quantity'], undefined)
+        as.equal(kCooCoi['S231:hasUnit'], undefined)
+        as.equal(kCooCoi['S231:hasQuantityKind'], undefined)
 
         const slewRate = findByLabel(graph, 'slewRate')
         as.deepEqual(slewRate['qudt:hasUnit'], { '@id': 'unit:PER-SEC' })
@@ -329,23 +283,23 @@ mo.describe('cxfExtractor.js', function () {
         const dpDes = findByLabel(graph, 'dpDes')
         as.deepEqual(dpDes['qudt:hasUnit'], { '@id': 'unit:PA' })
         as.equal(dpDes['qudt:hasQuantityKind'], undefined)
-        as.equal(dpDes['S231:quantity'], 'PresureDifference')
+        as.equal(dpDes['S231:hasQuantityKind'], 'PresureDifference')
 
         const customPar = findByLabel(graph, 'customPar')
         as.equal(customPar['qudt:hasUnit'], undefined)
         as.equal(customPar['S231:hasDisplayUnit'], undefined)
         as.equal(customPar['qudt:hasQuantityKind'], undefined)
-        as.equal(customPar['S231:unit'], 'customUnit')
+        as.equal(customPar['S231:hasUnit'], 'customUnit')
         as.equal(customPar['S231:displayUnit'], 'customDisplayUnit')
-        as.equal(customPar['S231:quantity'], 'CustomQuantity')
+        as.equal(customPar['S231:hasQuantityKind'], 'CustomQuantity')
 
         const unmappedUnitValidQuantity = findByLabel(graph, 'unmappedUnitValidQuantity')
         as.equal(unmappedUnitValidQuantity['qudt:hasUnit'], undefined)
-        as.equal(unmappedUnitValidQuantity['S231:unit'], 'invalidUnit')
+        as.equal(unmappedUnitValidQuantity['S231:hasUnit'], 'invalidUnit')
         as.deepEqual(unmappedUnitValidQuantity['qudt:hasQuantityKind'], { '@id': 'q:Time' })
 
         as.equal(warnings.length, 4)
-        as.ok(warnings.some(w => w.includes('PresureDifference') && w.includes('Pressure (q:Pressure)')))
+        as.ok(warnings.includes('Quantity kind PresureDifference could not be mapped to QUDT. Using S231:hasQuantityKind with literal value PresureDifference.'))
       } finally {
         logger.warn = origWarn
       }
@@ -371,7 +325,7 @@ mo.describe('cxfExtractor.js', function () {
       const origWarn = logger.warn
       logger.warn = function (msg) { warnings.push(msg) }
       try {
-        pa.getJsons(moFiles, 'cxf', 'current', true)
+        pa.getJsons(moFiles, { outputFormat: 'cxf', prettyPrint: true })
       } finally {
         logger.warn = origWarn
       }
@@ -431,6 +385,387 @@ mo.describe('cxfExtractor.js', function () {
         }
       }
       as.deepStrictEqual(undefinedTerms, [], `Undefined S231 term(s) generated:\n  ${undefinedTerms.join('\n  ')}`)
+    })
+
+    mo.it('only refers to S231 classes and properties that s231ClassesProperties.ttl declares', function () {
+      // The test above checks the terms of the CXF against the subjects of the ttl. This test checks
+      // the ttl itself: a misspelled term, such as S231:Datatype for S231:DataType, is a new IRI that
+      // nothing declares, so the classes, shapes and properties that refer to it are silently wrong.
+      const ttlBody = fs.readFileSync(path.join(__dirname, '..', 'lib', 's231ClassesProperties.ttl'), 'utf8')
+      const schemaGraph = rdflib.graph()
+      rdflib.parse(ttlBody, schemaGraph, 'https://data.ashrae.org/s231.ttl', 'text/turtle')
+      const s231Base = 'http://data.ashrae.org/S231#'
+      const rdfType = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type'
+      const isS231 = term => term.termType === 'NamedNode' && term.value.startsWith(s231Base)
+      const shorten = iri => `S231:${iri.slice(s231Base.length)}`
+
+      // A term is declared if the ttl gives it a type, e.g. rdfs:Class, rdf:Property or S231:DataType.
+      const declaredTerms = new Set(
+        schemaGraph.statements
+          .filter(st => isS231(st.subject) && st.predicate.value === rdfType)
+          .map(st => st.subject.value)
+      )
+
+      const undeclaredReferences = new Set()
+      for (const st of schemaGraph.statements) {
+        for (const term of [st.predicate, st.object]) {
+          if (isS231(term) && !declaredTerms.has(term.value)) {
+            const subject = isS231(st.subject) ? shorten(st.subject.value) : 'a blank node'
+            undeclaredReferences.add(`${shorten(term.value)}, in a statement about ${subject}`)
+          }
+        }
+      }
+      as.deepStrictEqual([...undeclaredReferences].sort(), [],
+        `s231ClassesProperties.ttl refers to undeclared S231 term(s):\n  ${[...undeclaredReferences].sort().join('\n  ')}`)
+    })
+  })
+
+  mo.describe('getCxfGraph() — indexed array instances in connect()', function () {
+    function component (typeSpecifier, arraySubscripts = '') {
+      return {
+        type: 'element',
+        type_prefix: '',
+        type_specifier: typeSpecifier,
+        compositionSpecifier: 'public',
+        isVector: arraySubscripts !== '',
+        arraySubscripts,
+        within: 'FromModelica'
+      }
+    }
+
+    function connectedTo (graph, id) {
+      const node = graph['@graph'].find(entry => decodeURIComponent(entry['@id']) === id)
+      const connections = node['S231:isConnectedTo'] || []
+      return (Array.isArray(connections) ? connections : [connections]).map(connection => decodeURIComponent(connection['@id']))
+    }
+
+    function instanceIds (graph, id) {
+      const node = graph['@graph'].find(entry => decodeURIComponent(entry['@id']) === id)
+      const instances = node['S231:hasInstance'] || []
+      return (Array.isArray(instances) ? instances : [instances]).map(instance => decodeURIComponent(instance['@id']))
+    }
+
+    function types (graph, id) {
+      const node = graph['@graph'].find(entry => decodeURIComponent(entry['@id']) === id)
+      const nodeTypes = node['@type'] || []
+      return Array.isArray(nodeTypes) ? nodeTypes : [nodeTypes]
+    }
+
+    mo.it('preserves scalar indices and expands a known slice element-wise', function () {
+      const instances = {
+        IndexedArrayConnections: {
+          type: 'long_class_specifier',
+          class_prefixes: 'block',
+          within: 'FromModelica'
+        },
+        sources: component('Example.Source', '[2,3]'),
+        targets: component('Example.Target', '[2]'),
+        receiver: component('Example.Receiver'),
+        outputs: component('RealOutput', '[3]'),
+        inputs: component('RealInput', '[3]')
+      }
+      const requiredReferences = {
+        connections: {
+          'sources[2,3].y': ['targets[2].u'],
+          'sources[1,:].y': ['receiver.u'],
+          'outputs[2]': ['inputs[1]'],
+          'sources[config.index,3].y': ['receiver.u']
+        }
+      }
+
+      const graph = ce.getCxfGraph(instances, requiredReferences, 'IndexedArrayConnections', false, false)
+      const base = 'http://example.org#FromModelica.IndexedArrayConnections.'
+      const compactBase = 'ex:FromModelica.IndexedArrayConnections.'
+
+      as.deepEqual(connectedTo(graph, base + 'sources[2,3].y'), [base + 'targets[2].u'])
+      as.deepEqual(connectedTo(graph, base + 'outputs[2]'), [base + 'inputs[1]'])
+      as.deepEqual(connectedTo(graph, base + 'sources[config.index,3].y'), [compactBase + 'receiver.u'])
+      as.ok(instanceIds(graph, compactBase + 'sources').includes(base + 'sources[2,3]'))
+      as.ok(instanceIds(graph, base + 'sources[2,3]').includes(base + 'sources[2,3].y'))
+      as.deepEqual(types(graph, base + 'outputs[2]'), ['S231:RealOutput'])
+      as.deepEqual(types(graph, base + 'inputs[1]'), ['S231:RealInput'])
+      for (let i = 1; i <= 3; i++) {
+        as.deepEqual(connectedTo(graph, base + `sources[1,${i}].y`), [base + `receiver.u[${i}]`])
+      }
+    })
+
+    const block = {
+      type: 'long_class_specifier',
+      class_prefixes: 'block',
+      within: 'FromModelica'
+    }
+    const base = 'http://example.org#FromModelica.IndexedArrayConnections.'
+
+    function integerParameter (binding, final = true) {
+      const declaration = binding === undefined ? {} : { modification: { equal: true, expression: { simple_expression: binding } } }
+      return Object.assign(component('Integer'), { type_prefix: 'parameter', final, single_component_list: { declaration } })
+    }
+
+    function withWarnings (run) {
+      const warnings = []
+      const origWarn = logger.warn
+      logger.warn = function (msg) { warnings.push(msg) }
+      try {
+        return { result: run(), warnings }
+      } finally {
+        logger.warn = origWarn
+      }
+    }
+
+    function edges (graph) {
+      return graph['@graph'].flatMap(node => {
+        const targets = node['S231:isConnectedTo'] || []
+        return (Array.isArray(targets) ? targets : [targets]).map(target =>
+          `${decodeURIComponent(node['@id']).split('IndexedArrayConnections.')[1]} -> ${decodeURIComponent(target['@id']).split('IndexedArrayConnections.')[1]}`)
+      }).sort()
+    }
+
+    mo.it('expands slices over parameter-sized arrays, ranges and vector subscripts', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        n: integerParameter('3'),
+        con: component('Example.Source', '[n]'),
+        y: component('RealOutput', '[n]'),
+        z: component('RealOutput', '[2]'),
+        w: component('RealOutput', '[2]')
+      }
+      const connections = { 'con[:].y': ['y'], 'con[1:2].y': ['z'], 'con[{1,3}].y': ['w'] }
+      const graph = ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), [
+        'con[1].y -> w[1]', 'con[1].y -> y[1]', 'con[1].y -> z[1]', 'con[2].y -> y[2]',
+        'con[2].y -> z[2]', 'con[3].y -> w[2]', 'con[3].y -> y[3]'
+      ].sort())
+    })
+
+    mo.it('indexes the elements of an instance array, not its ports', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        u: component('RealInput', '[2]'),
+        gai: component('Example.Gain', '[2]'),
+        y: component('RealOutput', '[2]')
+      }
+      const connections = { 'u[:]': ['gai.u'], 'gai.y': ['y[:]'] }
+      const graph = ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), ['gai[1].y -> y[1]', 'gai[2].y -> y[2]', 'u[1] -> gai[1].u', 'u[2] -> gai[2].u'])
+      as.ok(instanceIds(graph, base + 'gai[1]').includes(base + 'gai[1].u'))
+    })
+
+    mo.it('fills a slice on a port from the other side', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        u: component('RealInput', '[3]'),
+        sum: component('Example.Sum')
+      }
+      const graph = ce.getCxfGraph(instances, { connections: { u: ['sum.u[:]'] } }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), ['u[1] -> sum.u[1]', 'u[2] -> sum.u[2]', 'u[3] -> sum.u[3]'])
+    })
+
+    mo.it('evaluates parameter, end and spaced subscripts to one element', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        n: integerParameter('3'),
+        con: component('Example.Source', '[3]'),
+        a: component('RealOutput'),
+        b: component('RealOutput'),
+        c: component('RealOutput'),
+        d: component('RealOutput')
+      }
+      const connections = { 'con[n].y': ['a'], 'con[ 3 ].y': ['b'], 'con[end].y': ['c'], 'con[n -1].y': ['d'] }
+      const graph = ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), ['con[2].y -> d', 'con[3].y -> a', 'con[3].y -> b', 'con[3].y -> c'])
+      as.deepEqual(instanceIds(graph, 'ex:FromModelica.IndexedArrayConnections.con').filter(id => id.includes('[')).sort(),
+        [base + 'con[2]', base + 'con[3]'])
+    })
+
+    mo.it('indexes the other side of a slice of length one', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        con: component('Example.Source', '[1]'),
+        y: component('RealOutput', '[1]')
+      }
+      const graph = ce.getCxfGraph(instances, { connections: { 'con[:].y': ['y'] } }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), ['con[1].y -> y[1]'])
+    })
+
+    mo.it('writes a connection as in the source, with a warning, if the sizes do not match or cannot be evaluated', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        m: integerParameter(),
+        con: component('Example.Source', '[3]'),
+        dyn: component('Example.Source', '[m]'),
+        y: component('RealOutput', '[2]'),
+        y2: component('RealOutput', '[m]')
+      }
+      const connections = { 'con[:].y': ['y'], 'dyn[:].y': ['y2'], 'con[3:1].y': ['y2'], 'con[0].y': ['y2'] }
+      const { result: graph, warnings } = withWarnings(() =>
+        ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false))
+      as.deepEqual(edges(graph), ['con[0].y -> y2', 'con[3:1].y -> y2', 'con[:].y -> y', 'dyn[:].y -> y2'])
+      as.equal(warnings.length, 4)
+    })
+
+    mo.it('does not evaluate a parameter that is not final, as it can be changed where the class is used', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        n: integerParameter('3', false),
+        con: component('Example.Source', '[n]'),
+        y: component('RealOutput', '[n]'),
+        z: component('RealOutput', '[2]')
+      }
+      const connections = { 'con.y': ['y'], 'con[:].y': ['y'], 'con[1:2].y': ['z'] }
+      const { result: graph, warnings } = withWarnings(() =>
+        ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false))
+      // The whole array stays one connection and the slice over all of it is reported;
+      // elements named by literal indices exist whatever n is, and are expanded.
+      as.deepEqual(edges(graph), ['con.y -> y', 'con[1].y -> z[1]', 'con[2].y -> z[2]', 'con[:].y -> y'])
+      as.equal(warnings.length, 1)
+    })
+
+    mo.it('pairs the elements of a slice by position, not by index', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        con: component('Example.Source', '[3]'),
+        yA: component('RealOutput', '[2]'),
+        yC: component('RealOutput', '[3]'),
+        sum: component('Example.Sum'),
+        sum2: component('Example.Sum')
+      }
+      const connections = { 'con[2:3].y': ['yA'], 'con[3:-1:1].y': ['yC'], 'con[{1,3}].y': ['sum.u[:]'], 'con[1:2].y': ['sum2.u[{2,4}]'] }
+      const graph = ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), [
+        'con[1].y -> sum.u[1]', 'con[1].y -> sum2.u[2]', 'con[1].y -> yC[3]', 'con[2].y -> sum2.u[4]', 'con[2].y -> yA[1]',
+        'con[2].y -> yC[2]', 'con[3].y -> sum.u[2]', 'con[3].y -> yA[2]', 'con[3].y -> yC[1]'
+      ].sort())
+    })
+
+    mo.it('reads missing trailing subscripts and end in expressions', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        con: component('Example.Source', '[2,3]'),
+        y: component('RealOutput', '[3]'),
+        a: component('RealOutput')
+      }
+      const graph = ce.getCxfGraph(instances, { connections: { 'con[2].y': ['y'], 'con[1,end-1].y': ['a'] } }, 'IndexedArrayConnections', false, false)
+      as.deepEqual(edges(graph), ['con[1,2].y -> a', 'con[2,1].y -> y[1]', 'con[2,2].y -> y[2]', 'con[2,3].y -> y[3]'])
+    })
+
+    mo.it('warns when slices of ports are kept as written', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        rep: component('Example.Replicator'),
+        sum: component('Example.Sum')
+      }
+      const { result: graph, warnings } = withWarnings(() =>
+        ce.getCxfGraph(instances, { connections: { 'rep.y[:]': ['sum.u[:]'] } }, 'IndexedArrayConnections', false, false))
+      as.deepEqual(edges(graph), ['rep.y[:] -> sum.u[:]'])
+      as.equal(warnings.length, 1)
+    })
+
+    mo.it('reads nested subscripts, blanks and quoted names, and rejects a malformed reference', function () {
+      const instances = {
+        IndexedArrayConnections: block,
+        con: component('Example.Source', '[3]'),
+        idx: component('Integer', '[2]'),
+        "'a.b'": component('Example.Source'),
+        "'x[1]'": component('Example.Source', '[2]'),
+        y: component('RealOutput'),
+        z: component('RealOutput'),
+        w: component('RealOutput', '[2]')
+      }
+      const connections = { 'con[idx[1]].y': ['z'], 'con [2] . y': ['y'], "'a.b'.y": ['z'], "'x[1]'.y": ['w'] }
+      const { result: graph, warnings } = withWarnings(() =>
+        ce.getCxfGraph(instances, { connections }, 'IndexedArrayConnections', false, false))
+      as.deepEqual(edges(graph), [
+        "'a.b'.y -> z", "'x[1]'[1].y -> w[1]", "'x[1]'[2].y -> w[2]", 'con[2].y -> y', 'con[idx[1]].y -> z'
+      ])
+      as.equal(warnings.length, 1)
+      as.throws(() => ce.getCxfGraph(instances, { connections: { 'con..y': ['z'] } }, 'IndexedArrayConnections', false, false),
+        /Invalid component reference 'con\.\.y': a name is empty/)
+    })
+
+    mo.describe('ports of the elements of an array of a class of a library that is not on MODELICAPATH', function () {
+      // The library is written to a temporary directory, so that its classes are only found
+      // with the lookup of the input files.
+      const files = {
+        'package.mo': 'within ;\npackage ArrLib "Library of the tests"\nend ArrLib;\n',
+        'Blk.mo': `within ArrLib;
+block Blk "Block with an input and an output"
+  Buildings.Controls.OBC.CDL.Interfaces.RealInput u "Input";
+  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y "Output";
+equation
+  connect(u, y);
+end Blk;
+`,
+        'Top.mo': `within ArrLib;
+block Top "Array of blocks of the library"
+  ArrLib.Blk blk[2] "Blocks";
+  Buildings.Controls.OBC.CDL.Interfaces.RealInput u[2] "Inputs";
+  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y "Output";
+equation
+  connect(u[1], blk[1].u);
+  connect(u[2], blk[2].u);
+  connect(blk[2].y, y);
+end Top;
+`,
+        'PartialTop.mo': `within ArrLib;
+partial block PartialTop "Interface of the controller"
+  Buildings.Controls.OBC.CDL.Interfaces.RealInput u[2] "Inputs";
+  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y "Output";
+end PartialTop;
+`,
+        'Interface.mo': `within ArrLib;
+partial model Interface "Model with a replaceable controller"
+  replaceable ArrLib.Top ctl constrainedby ArrLib.PartialTop "Controller";
+end Interface;
+`,
+        'Plant.mo': `within ArrLib;
+model Plant "Model with a controller annotated as controls"
+  extends ArrLib.Interface(
+    redeclare replaceable ArrLib.Top ctl "Controller" annotation (__cdl(isControls=true)));
+end Plant;
+`
+      }
+      let tempDir
+      let libraryDir
+
+      mo.before(function () {
+        tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cxfArrayPorts-'))
+        libraryDir = path.join(tempDir, 'ArrLib')
+        fs.mkdirSync(libraryDir)
+        Object.entries(files).forEach(([name, content]) => fs.writeFileSync(path.join(libraryDir, name), content))
+      })
+
+      mo.after(function () {
+        ut.removeDir(tempDir)
+      })
+
+      function assertPortTypes (cxfFile) {
+        const graph = JSON.parse(fs.readFileSync(cxfFile, 'utf8'))
+        const base = 'http://example.org#ArrLib.Top.'
+        as.deepEqual(types(graph, base + 'blk[1].u'), ['S231:RealInput'])
+        as.deepEqual(types(graph, base + 'blk[2].u'), ['S231:RealInput'])
+        as.deepEqual(types(graph, base + 'blk[2].y'), ['S231:RealOutput'])
+      }
+
+      mo.it('types them when the class is exported', function () {
+        const outDir = path.join(tempDir, 'class')
+        const top = path.join(libraryDir, 'Top.mo')
+        pa.getJsons([top], { outputFormat: 'cxf', directory: outDir })
+        assertPortTypes(ut.getOutputFile(top, 'cxf', outDir))
+      })
+
+      mo.it('types them when the instance annotated with isControls is exported', function () {
+        const outDir = path.join(tempDir, 'controls')
+        const plant = path.join(libraryDir, 'Plant.mo')
+        const lookup = ut.createLookup([plant])
+        pa.getJsons([plant], { outputFormat: 'objects', directory: outDir, lookup, isFollowed: pa.isFollowedForControlsExport })
+        ce.getCxfFromModelica(plant, outDir, false, lookup)
+        assertPortTypes(ut.getOutputFile(path.join(libraryDir, 'Top.mo'), 'cxf', outDir))
+      })
+
+      mo.it('needs the lookup of the classes to read their objects', function () {
+        as.throws(() => ce.getCxfGraph({}, {}, 'Top', false, false, new Set(), null, tempDir),
+          /getCxfGraph needs the lookup of the classes to read the objects in/)
+      })
     })
   })
 

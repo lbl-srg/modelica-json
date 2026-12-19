@@ -38,6 +38,7 @@ mo.describe('util', function () {
       process.env.MODELICAPATH = path.join(__dirname)
       const moFiles = ut.getMoFiles('FromModelica')
       const expectedFilesInTestFolder = [
+        'ArrayElementConnections.mo',
         'Block1.mo',
         'BlockInputOutput.mo',
         'BlockWithArray1.mo',
@@ -61,6 +62,7 @@ mo.describe('util', function () {
         'ExtendsClause_4.mo',
         'ExtendsClause_5.mo',
         'GainOutputsTwo.mo',
+        'IndexedArrayConnections.mo',
         'MisplacedInfoWithComponent.mo',
         'MisplacedInfoWithEquation.mo',
         'MisplacedInfoWithParameter.mo',
