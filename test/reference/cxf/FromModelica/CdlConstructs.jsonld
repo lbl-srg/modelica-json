@@ -54,7 +54,8 @@
       "LBL:annotation": "(Documentation(\n\tinfo=\"<html><p>Test CDL constructs.</p></html>\"))",
       "LBL:sourceFile": "FromModelica/CdlConstructs.mo",
       "LBL:uses": "Buildings(version=\"12.1.0\")",
-      "LBL:sourceLine": 2,
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 20,
       "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block CdlConstructs \\\"CDL constructs not covered by other fixtures\\\"\",\"digest\":\"a24661b145f1612f\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"n\"],\"line\":3,\"text\":\"parameter Integer n = 2 \\\"Number of inputs\\\";\",\"digest\":\"cb98b6ddf0afa54f\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"nam\"],\"line\":4,\"text\":\"parameter String nam = \\\"abc\\\" \\\"A string parameter\\\";\",\"digest\":\"8dcab1f0b90e3c76\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"VSet_flow\"],\"line\":5,\"text\":\"parameter Real VSet_flow[n] = fill(0.1, n) \\\"Array by fill\\\";\",\"digest\":\"3993ca7c3b2bfb1f\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"x\"],\"line\":6,\"text\":\"parameter Real x(unbounded=true) = 1 \\\"Unbounded\\\";\",\"digest\":\"291ef03cc1bb4a84\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"big\"],\"line\":7,\"text\":\"parameter Boolean big = n > 1 and div(n, 2) >= 1 \\\"Relation and div\\\";\",\"digest\":\"51aba6ca604a82ec\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"s\"],\"line\":8,\"text\":\"parameter Real s = sum(VSet_flow[i] for i in 1:n) + size(VSet_flow, 1) + floor(1.5) + mod(5, 3) \\\"Functions\\\";\",\"digest\":\"0367a340d1282c4d\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"anyOut\"],\"line\":9,\"text\":\"parameter Real anyOut(final unit=\\\"1\\\", final min=0, final max=1) = 0.8 \\\"In reference\\\"\\n    annotation (Evaluate=true, __cdl(ValueInReference=false));\",\"digest\":\"6887041c49e07139\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"u\"],\"line\":11,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput u[n] \\\"Connector array\\\"\\n    annotation (__cdl(InstanceInReference=false));\",\"digest\":\"a92ddc656acc2b0b\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"b\"],\"line\":13,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.BooleanInput b if big \\\"Removable Boolean input\\\"\\n    annotation (__cdl(default=true));\",\"digest\":\"070dd1cfa5b4bee4\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"y\"],\"line\":15,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y[n] \\\"Output array\\\";\",\"digest\":\"c683feea451b7d73\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"mul\"],\"line\":16,\"text\":\"Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter mul[n](k={2, 3}) \\\"Instance array\\\";\",\"digest\":\"c95c5edf66793afa\"},{\"text\":\"\\n\"},{\"part\":\"section\",\"name\":\"equation\",\"line\":17,\"text\":\"equation\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u\",\"to\":\"mul.u\",\"line\":18,\"text\":\"connect(u, mul.u);\"},{\"text\":\"\\n  \"},{\"part\":\"annotation\",\"line\":19,\"text\":\"annotation (Documentation(info=\\\"<html><p>Test CDL constructs.</p></html>\\\"));\",\"digest\":\"a7144238ef7a7e42\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":20,\"text\":\"end CdlConstructs;\"},{\"text\":\"\\n\"}]"
     },
     {
@@ -82,7 +83,8 @@
       ],
       "S231_SSPC:valueInReference": false,
       "LBL:annotation": "(Evaluate=true, __cdl(\n\tValueInReference=false))",
-      "LBL:sourceLine": 9
+      "S231:cdlLineNumStart": 9,
+      "S231:cdlLineNumEnd": 10
     },
     {
       "@id": "ex:FromModelica.CdlConstructs.b",
@@ -94,7 +96,8 @@
       "S231:isConditionalComponent": true,
       "S231:label": "b",
       "LBL:annotation": "(__cdl(\n\tdefault=true))",
-      "LBL:sourceLine": 13
+      "S231:cdlLineNumStart": 13,
+      "S231:cdlLineNumEnd": 14
     },
     {
       "@id": "ex:FromModelica.CdlConstructs.big",
@@ -106,7 +109,8 @@
       },
       "S231:label": "big",
       "S231:value": "n > 1 and div(n,2) >= 1",
-      "LBL:sourceLine": 7
+      "S231:cdlLineNumStart": 7,
+      "S231:cdlLineNumEnd": 7
     },
     {
       "@id": "ex:FromModelica.CdlConstructs.mul",
@@ -125,7 +129,8 @@
       "S231:label": "mul[n]",
       "S231:numberDimensions": 1,
       "S231:sizeOfDimensions": "(n)",
-      "LBL:sourceLine": 16
+      "S231:cdlLineNumStart": 16,
+      "S231:cdlLineNumEnd": 16
     },
     {
       "@id": "ex:FromModelica.CdlConstructs.mul.k",
@@ -141,7 +146,8 @@
       },
       "S231:label": "n",
       "S231:value": 2,
-      "LBL:sourceLine": 3
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 3
     },
     {
       "@id": "ex:FromModelica.CdlConstructs.nam",
@@ -153,7 +159,8 @@
       },
       "S231:label": "nam",
       "S231:value": "abc",
-      "LBL:sourceLine": 4
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 4
     },
     {
       "@id": "ex:FromModelica.CdlConstructs.s",
@@ -165,7 +172,8 @@
       },
       "S231:label": "s",
       "S231:value": "sum(VSet_flow[i] for i in 1:n) +size(VSet_flow,1) +floor(1.5) +mod(5,3)",
-      "LBL:sourceLine": 8
+      "S231:cdlLineNumStart": 8,
+      "S231:cdlLineNumEnd": 8
     },
     {
       "@id": "ex:FromModelica.CdlConstructs.u",
@@ -181,7 +189,8 @@
       "S231:sizeOfDimensions": "(n)",
       "S231_SSPC:instanceInReference": false,
       "LBL:annotation": "(__cdl(\n\tInstanceInReference=false))",
-      "LBL:sourceLine": 11
+      "S231:cdlLineNumStart": 11,
+      "S231:cdlLineNumEnd": 12
     },
     {
       "@id": "ex:FromModelica.CdlConstructs.VSet_flow",
@@ -196,7 +205,8 @@
       "S231:numberDimensions": 1,
       "S231:sizeOfDimensions": "(n)",
       "S231:value": "fill(0.1,n)",
-      "LBL:sourceLine": 5
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.CdlConstructs.x",
@@ -211,7 +221,8 @@
       },
       "S231:label": "x",
       "S231:value": 1,
-      "LBL:sourceLine": 6
+      "S231:cdlLineNumStart": 6,
+      "S231:cdlLineNumEnd": 6
     },
     {
       "@id": "ex:FromModelica.CdlConstructs.x.unbounded",
@@ -226,7 +237,8 @@
       "S231:label": "y[n]",
       "S231:numberDimensions": 1,
       "S231:sizeOfDimensions": "(n)",
-      "LBL:sourceLine": 15
+      "S231:cdlLineNumStart": 15,
+      "S231:cdlLineNumEnd": 15
     }
   ]
 }

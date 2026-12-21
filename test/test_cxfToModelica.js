@@ -108,7 +108,7 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       }
       as.ok(layout.addSource(cxf, { text, file: 'P/B.mo' }))
       as.strictEqual(cxfToModelica(cxf, { onWarning: () => {} }), text)
-      as.deepStrictEqual(cxf['@graph'].map((node) => node['LBL:sourceLine']), [3, 5, 6])
+      as.deepStrictEqual(cxf['@graph'].map((node) => [node['S231:cdlLineNumStart'], node['S231:cdlLineNumEnd']]), [[3, 9], [5, 5], [6, 6]])
     })
 
     mo.it('warns about code that has no S231 equivalent', function () {
@@ -323,6 +323,10 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.ok(line > 0)
       as.throws(() => cxfToModelica(JSON.parse(source), { source, fileName: 'a.jsonld' }), new RegExp(
         `Unknown S231 type "S231:RealOutpt" on node ex:FromModelica\\.MyController\\.y \\(a\\.jsonld:${line}, from FromModelica/MyController\\.mo:16\\)`))
+      // An export before 2026-12-21 has LBL:sourceLine instead of S231:cdlLineNumStart
+      const earlier = source.replace(/"S231:cdlLineNumStart": (\d+),\s*"S231:cdlLineNumEnd": \d+/g, '"LBL:sourceLine": $1')
+      as.notStrictEqual(earlier, source)
+      as.throws(() => cxfToModelica(JSON.parse(earlier), { source: earlier }), /from FromModelica\/MyController\.mo:16\)/)
     })
 
     mo.it('ER-1: an error uses the ids of the file', function () {
@@ -383,6 +387,21 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.strictEqual(files.get(path.join('P', 'Q', 'package.mo')), 'within P;\npackage Q\nend Q;\n')
       as.strictEqual(files.get(path.join('P', 'package.order')), 'Q\nR\n')
       as.strictEqual(files.get(path.join('P', 'Q', 'package.order')), 'A\nB\n')
+    })
+    mo.it('FR-4: a package is identified by its name, and the id <within>.package of an earlier export is still read', function () {
+      const cxf = readCxf('FromModelica/package')
+      as.deepStrictEqual([cxf['@graph'][0]['@id'], cxf['@graph'][0]['@type']], ['ex:FromModelica', 'S231:Package'])
+      const strip = (c) => ({ ...c, '@graph': c['@graph'].map((n) => Object.fromEntries(Object.entries(n).filter(([k]) => !k.startsWith('LBL:')))) })
+      const earlier = JSON.parse(JSON.stringify(strip(cxf)).replaceAll('"ex:FromModelica', '"ex:package').replace('"S231:Package"', '"S231:Block"'))
+      const files = (c) => translateCxfFiles({ files: [path.join(writeFiles({ 'p.jsonld': c }), 'p.jsonld')], modelicaDirectory: makeTempDir() }).files
+      const written = files(strip(cxf))
+      as.deepStrictEqual([...written.keys()].filter((f) => f.endsWith('.mo')), [path.join('FromModelica', 'package.mo')])
+      as.deepStrictEqual(files(earlier), written)
+      as.strictEqual(files(cxf).get(path.join('FromModelica', 'package.mo')), readSource('FromModelica/package.mo'))
+    })
+    mo.it('FR-4: an elementary block without components is a package, as the export types the packages of CDL.Reals.Sources and others', function () {
+      const cxf = { '@context': { S231: 'http://data.ashrae.org/S231#' }, '@graph': [{ '@id': 'S231:P.Sources', '@type': 'S231:ElementaryBlock', 'S231:label': 'Sources' }] }
+      as.strictEqual(cxfToModelica(cxf), 'within P;\npackage Sources\nend Sources;\n')
     })
     mo.it('FR-4: keeps a package.mo of the output, and completes its package.order', function () {
       const out = writeFiles({ 'P/package.mo': 'within ;\npackage P "mine"\nend P;\n', 'P/Q/package.mo': '', 'P/Q/package.order': 'Z\n', 'P/Q/Z.mo': '' })

@@ -53,7 +53,8 @@
       ],
       "LBL:sourceFile": "FromModelica/TestEvaluation_4.mo",
       "LBL:uses": "Buildings(version=\"12.1.0\")",
-      "LBL:sourceLine": 2,
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 51,
       "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block TestEvaluation_4 \\\"Example for enumerate parameter evaluation\\\"\",\"digest\":\"bc413f187a979666\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"controllerTypeCooCoi\"],\"line\":4,\"text\":\"parameter Buildings.Controls.OBC.CDL.Types.SimpleController\\n    controllerTypeCooCoi=Buildings.Controls.OBC.CDL.Types.SimpleController.PI\\n    \\\"Type of controller\\\";\",\"digest\":\"aa0d9782ad0aaecd\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"kCooCoi\"],\"line\":7,\"text\":\"parameter Real kCooCoi=0.1 \\\"Gain for cooling coil control loop signal\\\";\",\"digest\":\"04a45a531d92c8c9\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"TiCooCoi\"],\"line\":8,\"text\":\"parameter Real TiCooCoi=900\\n    \\\"Time constant of integrator block for cooling coil control loop signal\\\";\",\"digest\":\"18d20b4f9102962f\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"TSupCooSet\"],\"line\":11,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput TSupCooSet\\n    \\\"Cooling supply air temperature setpoint\\\"\\n    annotation (Placement(transformation(extent={{-140,40},{-100,80}}),\\n        iconTransformation(extent={{-140,60},{-100,100}})));\",\"digest\":\"7626b37c24ef822c\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"TAirSup\"],\"line\":15,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput TAirSup\\n    \\\"Supply air temperature measurement\\\"\\n    annotation (Placement(transformation(extent={{-140,0},{-100,40}}),\\n        iconTransformation(extent={{-140,20},{-100,60}})));\",\"digest\":\"de085539ef0ef8e9\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"uZonSta\"],\"line\":19,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.IntegerInput uZonSta \\\"Zone state\\\"\\n    annotation (Placement(transformation(extent={{-140,-40},{-100,0}}),\\n        iconTransformation(extent={{-140,-60},{-100,-20}})));\",\"digest\":\"9240a8f844323661\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"u1SupFan\"],\"line\":22,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.BooleanInput u1SupFan\\n    \\\"Supply fan proven on\\\"\\n    annotation (Placement(transformation(extent={{-140,-80},{-100,-40}}),\\n        iconTransformation(extent={{-140,-98},{-100,-58}})));\",\"digest\":\"22e2a215960535e8\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"yCooCoi\"],\"line\":26,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput yCooCoi\\n    \\\"Cooling coil position\\\"\\n    annotation (Placement(transformation(extent={{100,-20},{140,20}}),\\n        iconTransformation(extent={{100,-20},{140,20}})));\",\"digest\":\"0e9938b7bc824a25\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"cooCoi\"],\"line\":31,\"text\":\"Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil cooCoi(\\n    controllerTypeCooCoi=controllerTypeCooCoi,\\n    kCooCoi=kCooCoi,\\n    TiCooCoi=TiCooCoi) \\\"Cooling coil control\\\"\\n    annotation (Placement(transformation(extent={{-10,-10},{10,10}})));\",\"digest\":\"a1350567b0ea003b\"},{\"text\":\"\\n\\n\"},{\"part\":\"section\",\"name\":\"equation\",\"line\":37,\"text\":\"equation\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"cooCoi.TSupCooSet\",\"to\":\"TSupCooSet\",\"line\":38,\"text\":\"connect(cooCoi.TSupCooSet, TSupCooSet) annotation (Line(points={{-12,8},{-40,8},\\n          {-40,60},{-120,60}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"cooCoi.TAirSup\",\"to\":\"TAirSup\",\"line\":40,\"text\":\"connect(cooCoi.TAirSup, TAirSup) annotation (Line(points={{-12,4},{-60,4},{-60,\\n          20},{-120,20}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"cooCoi.uZonSta\",\"to\":\"uZonSta\",\"line\":42,\"text\":\"connect(cooCoi.uZonSta, uZonSta) annotation (Line(points={{-12,-4},{-60,-4},{-60,\\n          -20},{-120,-20}}, color={255,127,0}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"cooCoi.u1SupFan\",\"to\":\"u1SupFan\",\"line\":44,\"text\":\"connect(cooCoi.u1SupFan, u1SupFan) annotation (Line(points={{-12,-8},{-40,-8},\\n          {-40,-60},{-120,-60}}, color={255,0,255}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"cooCoi.yCooCoi\",\"to\":\"yCooCoi\",\"line\":46,\"text\":\"connect(cooCoi.yCooCoi, yCooCoi)\\n    annotation (Line(points={{12,0},{58,0},{58,0},{120,0}}, color={0,0,127}));\"},{\"text\":\"\\n\"},{\"part\":\"annotation\",\"line\":48,\"text\":\"annotation (\\n    Icon(coordinateSystem(preserveAspectRatio=false)),\\n    Diagram(coordinateSystem(preserveAspectRatio=false)));\",\"digest\":\"7bd3450a49ba86e6\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":51,\"text\":\"end TestEvaluation_4;\"},{\"text\":\"\\n\"}]"
     },
     {
@@ -66,7 +67,8 @@
       },
       "S231:label": "controllerTypeCooCoi",
       "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI",
-      "LBL:sourceLine": 4
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 6
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.cooCoi",
@@ -102,7 +104,8 @@
       ],
       "S231:label": "cooCoi",
       "LBL:annotation": "(Placement(transformation(extent={{-10,-10},{10,10}})))",
-      "LBL:sourceLine": 31
+      "S231:cdlLineNumStart": 31,
+      "S231:cdlLineNumEnd": 35
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.cooCoi.controllerTypeCooCoi",
@@ -159,7 +162,8 @@
         "@value": "0.1",
         "@type": "http://www.w3.org/2001/XMLSchema#decimal"
       },
-      "LBL:sourceLine": 7
+      "S231:cdlLineNumStart": 7,
+      "S231:cdlLineNumEnd": 7
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.TAirSup",
@@ -169,7 +173,8 @@
       "S231:graphics": "Placement(transformation(extent={{-140,0},{-100,40}}),iconTransformation(extent={{-140,20},{-100,60}}))",
       "S231:label": "TAirSup",
       "LBL:annotation": "(Placement(transformation(extent={{-140,0},{-100,40}}),iconTransformation(extent={{-140,20},{-100,60}})))",
-      "LBL:sourceLine": 15
+      "S231:cdlLineNumStart": 15,
+      "S231:cdlLineNumEnd": 18
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.TiCooCoi",
@@ -181,7 +186,8 @@
       },
       "S231:label": "TiCooCoi",
       "S231:value": 900,
-      "LBL:sourceLine": 8
+      "S231:cdlLineNumStart": 8,
+      "S231:cdlLineNumEnd": 9
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.TSupCooSet",
@@ -191,7 +197,8 @@
       "S231:graphics": "Placement(transformation(extent={{-140,40},{-100,80}}),iconTransformation(extent={{-140,60},{-100,100}}))",
       "S231:label": "TSupCooSet",
       "LBL:annotation": "(Placement(transformation(extent={{-140,40},{-100,80}}),iconTransformation(extent={{-140,60},{-100,100}})))",
-      "LBL:sourceLine": 11
+      "S231:cdlLineNumStart": 11,
+      "S231:cdlLineNumEnd": 14
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.u1SupFan",
@@ -201,7 +208,8 @@
       "S231:graphics": "Placement(transformation(extent={{-140,-80},{-100,-40}}),iconTransformation(extent={{-140,-98},{-100,-58}}))",
       "S231:label": "u1SupFan",
       "LBL:annotation": "(Placement(transformation(extent={{-140,-80},{-100,-40}}),iconTransformation(extent={{-140,-98},{-100,-58}})))",
-      "LBL:sourceLine": 22
+      "S231:cdlLineNumStart": 22,
+      "S231:cdlLineNumEnd": 25
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.uZonSta",
@@ -211,7 +219,8 @@
       "S231:graphics": "Placement(transformation(extent={{-140,-40},{-100,0}}),iconTransformation(extent={{-140,-60},{-100,-20}}))",
       "S231:label": "uZonSta",
       "LBL:annotation": "(Placement(transformation(extent={{-140,-40},{-100,0}}),iconTransformation(extent={{-140,-60},{-100,-20}})))",
-      "LBL:sourceLine": 19
+      "S231:cdlLineNumStart": 19,
+      "S231:cdlLineNumEnd": 21
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_4.yCooCoi",
@@ -221,7 +230,8 @@
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}}))",
       "S231:label": "yCooCoi",
       "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}})))",
-      "LBL:sourceLine": 26
+      "S231:cdlLineNumStart": 26,
+      "S231:cdlLineNumEnd": 29
     }
   ]
 }

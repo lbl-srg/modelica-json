@@ -168,5 +168,12 @@ What another tool can write differently from this package:
   `Integer(x)` and `x < y`.
 - The export writes `message=msg`, with `msg` a String parameter, as it writes
   `message="msg"`. Without `LBL:sourceLayout`, both are the string `"msg"`.
-- All packages of `A.B` have the identifier `ex:A.B.package` in the export, so
-  the translator takes the name of a package from its label.
+- A package that is stored in a directory and has no `LBL:sourceFile` is
+  written as a `package.mo`, also if its source was a file of its own.
+- Before 2026-12-21, the export gave all packages of `A.B` the identifier
+  `ex:A.B.package` and the type `S231:Block`. The translator still reads such
+  CXF, and takes the name of the package from its label.
+- The export types the packages of CDL that hold elementary blocks, such as
+  `CDL.Reals.Sources`, as `S231:ElementaryBlock`. The translator writes an
+  `S231:ElementaryBlock` without any component as a package, as an elementary
+  block has connectors.

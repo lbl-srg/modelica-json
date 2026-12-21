@@ -12,7 +12,7 @@
 
 S231_SSPC:BlockExtensionShape
   a sh:NodeShape ;
-  sh:targetClass S231:Block ;
+  sh:targetClass S231:Block, S231:Package ;
   rdfs:label "Block extension shape" ;
   rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Block" ;
   sh:property [
@@ -36,12 +36,6 @@ S231_SSPC:BlockExtensionShape
     sh:path LBL:connectionDetail ;
     rdfs:comment "JSON-serialized connect-clause description and Line(...) annotation for lossless round-trip reconstruction" ;
     sh:datatype xsd:string ;
-  ] ;
-  sh:property [
-    sh:path LBL:sourceLine ;
-    rdfs:comment "Line of the CDL source on which the declaration starts" ;
-    sh:datatype xsd:integer ;
-    sh:maxCount 1 ;
   ] ;
   sh:property [
     sh:path LBL:sourceFile ;
@@ -101,12 +95,6 @@ S231_SSPC:ConnectorExtensionShape
     rdfs:comment "Serialized Modelica annotation(...) clause on this connector" ;
     sh:datatype xsd:string ;
   ] ;
-  sh:property [
-    sh:path LBL:sourceLine ;
-    rdfs:comment "Line of the CDL source on which the declaration starts" ;
-    sh:datatype xsd:integer ;
-    sh:maxCount 1 ;
-  ] ;
 .
 
 S231_SSPC:ParameterExtensionShape
@@ -142,12 +130,6 @@ S231_SSPC:ParameterExtensionShape
     rdfs:comment "Serialized Modelica annotation(...) clause on this parameter" ;
     sh:datatype xsd:string ;
   ] ;
-  sh:property [
-    sh:path LBL:sourceLine ;
-    rdfs:comment "Line of the CDL source on which the declaration starts" ;
-    sh:datatype xsd:integer ;
-    sh:maxCount 1 ;
-  ] ;
 .
 
 S231_SSPC:ConstantExtensionShape
@@ -176,12 +158,6 @@ S231_SSPC:ConstantExtensionShape
     sh:path LBL:annotation ;
     rdfs:comment "Serialized Modelica annotation(...) clause on this constant" ;
     sh:datatype xsd:string ;
-  ] ;
-  sh:property [
-    sh:path LBL:sourceLine ;
-    rdfs:comment "Line of the CDL source on which the declaration starts" ;
-    sh:datatype xsd:integer ;
-    sh:maxCount 1 ;
   ] ;
 .
 
@@ -246,7 +222,7 @@ LBL:sourceFile
 LBL:sourceLine
   a rdf:Property ;
   rdfs:label "source line" ;
-  rdfs:comment "Line of the CDL source on which the declaration of a class or of a component starts" ;
+  rdfs:comment "Line of the CDL source on which the declaration of a class or of a component starts. Written by exports before 2026-12-21, and replaced with S231:cdlLineNumStart and S231:cdlLineNumEnd. The translator still reads it." ;
   rdfs:range xsd:integer ;
 .
 

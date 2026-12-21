@@ -33,7 +33,8 @@
       ],
       "LBL:sourceFile": "FromModelica/MisplacedInfoWithEquation.mo",
       "LBL:uses": "Buildings(version=\"12.1.0\")",
-      "LBL:sourceLine": 2,
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 32,
       "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block MisplacedInfoWithEquation\\n  \\\"A block that places info section in equation section\\\"\",\"digest\":\"0b0970163c455083\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"k\"],\"line\":5,\"text\":\"parameter Real k = 2 \\\"Constant gain\\\";\",\"digest\":\"3aa921d8d411eefd\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"u\"],\"line\":7,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput u \\\"Input signal\\\"\\n    annotation (Placement(transformation(extent={{-140,-20},{-100,20}}),\\n        iconTransformation(extent={{-140,20},{-100,60}})));\",\"digest\":\"0781fb40de5e9f96\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"y1\"],\"line\":11,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y1 \\\"Output signal\\\"\\n    annotation (Placement(transformation(extent={{100,-10},{120,10}})));\",\"digest\":\"3eb932c0ececd244\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"y2\"],\"line\":14,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y2 \\\"Output signal\\\"\\n    annotation (Placement(transformation(extent={{100,-10},{120,10}})));\",\"digest\":\"a6853a5d46952071\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"gain\"],\"line\":17,\"text\":\"Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter gain(final k=k) \\\"Constant gain\\\"\\n    annotation (Placement(transformation(extent={{0,-10},{20,10}})));\",\"digest\":\"8a27a12006b728b3\"},{\"text\":\"\\n\\n\"},{\"part\":\"section\",\"name\":\"equation\",\"line\":20,\"text\":\"equation\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u\",\"to\":\"gain.u\",\"line\":21,\"text\":\"connect(u, gain.u) annotation (\\n    Line(points={{-120,0},{-2,0}},color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"gain.y\",\"to\":\"y1\",\"line\":23,\"text\":\"connect(gain.y, y1) annotation (\\n    Line(points={{22,0},{110,0}},color={0,0,127}));\"},{\"text\":\"\\n   \"},{\"part\":\"other\",\"kind\":\"equation\",\"line\":25,\"text\":\"y2 = k * u\\n  annotation (Documentation(info=\\\"<html>\\n<p>\\nBlock that outputs <code>y = 2 * u</code>.\\n</p>\\n</html>\\\"));\"},{\"text\":\"\\n\\n\"},{\"part\":\"end\",\"line\":32,\"text\":\"end MisplacedInfoWithEquation;\"},{\"text\":\"\\n\"}]"
     },
     {
@@ -55,7 +56,8 @@
       ],
       "S231:label": "gain",
       "LBL:annotation": "(Placement(transformation(extent={{0,-10},{20,10}})))",
-      "LBL:sourceLine": 17
+      "S231:cdlLineNumStart": 17,
+      "S231:cdlLineNumEnd": 18
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain.k",
@@ -78,7 +80,8 @@
       },
       "S231:label": "k",
       "S231:value": 2,
-      "LBL:sourceLine": 5
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.u",
@@ -91,7 +94,8 @@
       },
       "S231:label": "u",
       "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,20},{-100,60}})))",
-      "LBL:sourceLine": 7
+      "S231:cdlLineNumStart": 7,
+      "S231:cdlLineNumEnd": 9
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.y1",
@@ -101,7 +105,8 @@
       "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
       "S231:label": "y1",
       "LBL:annotation": "(Placement(transformation(extent={{100,-10},{120,10}})))",
-      "LBL:sourceLine": 11
+      "S231:cdlLineNumStart": 11,
+      "S231:cdlLineNumEnd": 12
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.y2",
@@ -111,7 +116,8 @@
       "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
       "S231:label": "y2",
       "LBL:annotation": "(Placement(transformation(extent={{100,-10},{120,10}})))",
-      "LBL:sourceLine": 14
+      "S231:cdlLineNumStart": 14,
+      "S231:cdlLineNumEnd": 15
     }
   ]
 }

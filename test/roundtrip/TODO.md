@@ -31,8 +31,8 @@ package that is to be exported has such a file: `byteIdentical.js` lists them.
 
 `connect(mul[1].y, y[1])`, and slices such as `connect(con[1, :].y, y)`, come
 back byte-identical. The local branch `cxf2cdl_roundtrip_357` is merged into
-`cxf2cdl_roundtrip`, with upstream master (#357 and #342, among others). Not
-pushed. After the merge, `npm test` passes (1536 passing, 8 pending), and
+`cxf2cdl_roundtrip`, with upstream master (#357 and #342, among others), and
+pushed on 2026-12-21 with d8d137de (see item 4). After the merge, `npm test` passes (1536 passing, 8 pending), and
 `byteIdentical.js` gives the same result as in item 1. `withoutLbl.js` and
 `simulate.js` have not been run since the merge. What CXF records of these
 connections is in `docs/cxf-to-cdl-translation.md`, "Known limits".
@@ -45,16 +45,18 @@ with no PR yet. Master's CXF can't be translated and parsed without it. Open
 the PR against master, and answer open question 4 in obc#174 with its link.
 Also open the PR for `fix/getjsons-options` (see `NEXT_STEPS.md`).
 
-Prepared 2026-12-18, not pushed. Both branches are rebased onto upstream
-master (834ef257), one commit each, and `npm test` passes on both:
+2026-12-21: no new PRs; everything goes into #356.
+- The `graphic.js` fix and its bracket test were already in #356.
+- The `getJsons` check is commit d8d137de on `cxf2cdl_roundtrip` (local, not
+  pushed). `npm test` passes on it: 1541 passing, 8 pending, lint clean.
+- #393 and #395 (corroleaus) are unrelated to both fixes; left as they are.
+- The temporary rebased branches and worktrees are deleted.
 
-| Local branch | Commit | Worktree | To be pushed to |
-|---|---|---|---|
-| `fix/placement-parentheses-rebased` | 1b3cf596 | `.claude/worktrees/fix-placement` | `fix/placement-parentheses` |
-| `fix/getjsons-options-rebased` | a4c50a15 | `.claude/worktrees/fix-getjsons` | `fix/getjsons-options` |
-
-Remaining: force-push both (`--force-with-lease`), open the PRs, and post the
-answer to open question 4 with the link. All three need Lazlo's go-ahead.
+`cxf2cdl_roundtrip` pushed 2026-12-21 (d8d137de), with the merge of
+#357/#342. Remaining, with Lazlo: add the two fixes to
+#356's description, answer obc#174 open question 4 with the link to #356, and
+delete `fix/placement-parentheses` and `fix/getjsons-options` (local and on
+the fork).
 
 ### 5. ~~Test with CXF from another tool~~ Done 2026-12-18
 
@@ -104,17 +106,33 @@ exported and come back byte-identical (`docs/roundtrip-testing.md`).
   `.travis.yml`. The newer library also has `G36.Plants.Chillers`, which this
   branch can't export without lbl-srg/modelica-json#357 (item 3).
 
-### 7. `S231:cdlLineNumStart` / `S231:cdlLineNumEnd` versus `LBL:sourceLine`
+### 7. ~~`S231:cdlLineNumStart` / `S231:cdlLineNumEnd` versus `LBL:sourceLine`~~ Done 2026-12-21
 
-S231 already has properties for the source lines. The export writes
-`LBL:sourceLine` because only `LBL:` properties were to be added. The
-translator reads both. Ask whether the export should write the S231 ones.
+The committee cleared the change (Lazlo, 2026-12-21). The export writes
+`S231:cdlLineNumStart` and `S231:cdlLineNumEnd` on the class node and on every
+component node, block instances included, and no longer `LBL:sourceLine`,
+which the translator still reads. The shape of `S231:Block` now has both
+properties, and targets block instances with `sh:targetObjectsOf
+S231:containsBlock`. The existing shapes said `xsd:decimal`, which an integer
+literal doesn't match in SHACL, so all of them are now `xsd:integer`. See
+"Source lines" in `docs/cxf-namespaces.md`.
 
-### 8. All packages of `A.B` have the id `ex:A.B.package`
+### 8. ~~All packages of `A.B` have the id `ex:A.B.package`~~ Done 2026-12-21
 
-The ids collide between packages. The translator works around it by taking
-the name of a package from its label. Ask how a package should be
-identified.
+Lazlo approved the change (2026-12-21). The export now gives a package its class
+path as id, `ex:A.B.C`, and the type `S231:Package`. It still writes
+`S231:ElementaryBlock` for the packages of CDL that it takes for elementary
+blocks, such as `CDL.Reals.Sources`. The translator still reads the earlier
+`ex:A.B.package`. The shape of `S231:Block` also targets `S231:Package`, and
+`S231:Package` got the `rdfs:label` "Package" in place of "Block". The draft
+comment reports it as done.
+
+Checked and committed 2026-12-21 with item 7. Without `LBL:`, the packages of CDL
+typed `S231:ElementaryBlock`, such as `CDL.Reals.Sources`, were written as blocks,
+as they no longer have the id `…package`. The translator now writes such a node
+without any component as a package (`withoutLbl.js` gives the same classes as
+before). `npm test` passes (1543 passing, 8 pending), and `byteIdentical.js`
+gives the same result as in item 1.
 
 ### 9. Byte-identity relies on `LBL:sourceLayout`
 
@@ -130,8 +148,9 @@ Draft one comment with items 6 to 9, the status of each requirement, and the
 question of EQ-2 and EQ-3 (item 11). Show it to Lazlo before posting.
 
 Drafted 2026-12-18 in `/home/lazlo/Desktop/semantics/obc174-comment-draft.md`,
-not posted. Before posting: push the branch, and update the draft with the
-results of items 3 and 6.
+not posted. Lazlo agreed with the proposals for items 8 and 11 (2026-12-21),
+and the draft now reports item 7 as done. Before posting: push the branch, and
+update the draft with the results of items 3 and 6.
 
 ## Dropped requirements, if they come back
 

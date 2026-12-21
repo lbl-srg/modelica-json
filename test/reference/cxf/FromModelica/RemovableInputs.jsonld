@@ -49,7 +49,8 @@
       "S231:label": "RemovableInputs",
       "LBL:sourceFile": "FromModelica/RemovableInputs.mo",
       "LBL:uses": "Buildings(version=\"12.1.0\")",
-      "LBL:sourceLine": 2,
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 42,
       "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block RemovableInputs \\\"A block with a flag for disabling instances\\\"\",\"digest\":\"e55364ee65a7118e\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"enaBlo\"],\"line\":3,\"text\":\"parameter Boolean enaBlo = true \\\"Flag for enabling instance\\\";\",\"digest\":\"20b30f12946cb150\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"have_winSen\"],\"line\":4,\"text\":\"parameter Boolean have_winSen \\\"True: there is window status sensor\\\";\",\"digest\":\"e949a5b8fcba45f2\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"have_occSen\"],\"line\":5,\"text\":\"parameter Boolean have_occSen \\\"True: there is occupancy sensor\\\";\",\"digest\":\"365d5951ce381329\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"u\"],\"line\":7,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput u if enaBlo\\n    \\\"Input connector\\\"\\n    annotation (Placement(transformation(extent={{-140,-20},{-100,20}}),\\n      iconTransformation(extent={{-140,-40},{-100,0}})));\",\"digest\":\"f83b06fc3fb6fb9f\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"TOut\"],\"line\":12,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput TOut(\\n    unit=\\\"K\\\",\\n    quantity=\\\"ThermodynamicTemperature\\\") if enaBlo\\n    \\\"Temperature input\\\"\\n    annotation (Placement(transformation(extent={{-140,20},{-100,60}}),\\n      iconTransformation(extent={{-140,20},{-100,60}})));\",\"digest\":\"aaa7dfdabac647bc\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"TOutWitDef\"],\"line\":19,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput TOutWitDef(\\n    unit=\\\"K\\\",\\n    quantity=\\\"ThermodynamicTemperature\\\") if enaBlo\\n    \\\"Temperature input with specified default value\\\"\\n    annotation (Placement(transformation(extent={{-140,-70},{-100,-30}}),\\n      iconTransformation(extent={{-140,-80},{-100,-40}})),  __cdl(default=300.15));\",\"digest\":\"d07a6465e66b0fd3\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"uWin\"],\"line\":26,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.BooleanInput uWin if have_winSen\\n    \\\"Window opening status\\\"\\n    annotation (Placement(transformation(extent={{-140,-100},{-100,-60}}),\\n      iconTransformation(extent={{-140,-110},{-100,-70}})));\",\"digest\":\"cdd5884b234b3bd7\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"nOcc\"],\"line\":31,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.IntegerInput nOcc if have_occSen\\n    \\\"Occupancy\\\"\\n    annotation (Placement(transformation(extent={{-140,60},{-100,100}}),\\n      iconTransformation(extent={{-140,60},{-100,100}})));\",\"digest\":\"bb0f12cdcb27a685\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"y\"],\"line\":36,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y \\\"Output connector\\\"\\n    annotation (Placement(transformation(extent={{100,-10},{120,10}})));\",\"digest\":\"c92c47ceefed7a0c\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"abs\"],\"line\":39,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs abs if not enaBlo\\n    \\\"Instance could be conditional disabled\\\"\\n    annotation (Placement(transformation(extent={{-8,-10},{12,10}})));\",\"digest\":\"ac4cec3482124138\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":42,\"text\":\"end RemovableInputs;\"},{\"text\":\"\\n\"}]"
     },
     {
@@ -62,7 +63,8 @@
       "S231:isConditionalComponent": true,
       "S231:label": "abs",
       "LBL:annotation": "(Placement(transformation(extent={{-8,-10},{12,10}})))",
-      "LBL:sourceLine": 39
+      "S231:cdlLineNumStart": 39,
+      "S231:cdlLineNumEnd": 41
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.enaBlo",
@@ -74,7 +76,8 @@
       },
       "S231:label": "enaBlo",
       "S231:value": true,
-      "LBL:sourceLine": 3
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 3
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.have_occSen",
@@ -85,7 +88,8 @@
         "@id": "S231:Boolean"
       },
       "S231:label": "have_occSen",
-      "LBL:sourceLine": 5
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.have_winSen",
@@ -96,7 +100,8 @@
         "@id": "S231:Boolean"
       },
       "S231:label": "have_winSen",
-      "LBL:sourceLine": 4
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 4
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.nOcc",
@@ -108,7 +113,8 @@
       "S231:isConditionalComponent": true,
       "S231:label": "nOcc",
       "LBL:annotation": "(Placement(transformation(extent={{-140,60},{-100,100}}),iconTransformation(extent={{-140,60},{-100,100}})))",
-      "LBL:sourceLine": 31
+      "S231:cdlLineNumStart": 31,
+      "S231:cdlLineNumEnd": 34
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.TOut",
@@ -126,7 +132,8 @@
         "@id": "unit:K"
       },
       "LBL:annotation": "(Placement(transformation(extent={{-140,20},{-100,60}}),iconTransformation(extent={{-140,20},{-100,60}})))",
-      "LBL:sourceLine": 12
+      "S231:cdlLineNumStart": 12,
+      "S231:cdlLineNumEnd": 17
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.TOutWitDef",
@@ -148,7 +155,8 @@
         "@id": "unit:K"
       },
       "LBL:annotation": "(Placement(transformation(extent={{-140,-70},{-100,-30}}),iconTransformation(extent={{-140,-80},{-100,-40}})), __cdl(\n\tdefault=300.15))",
-      "LBL:sourceLine": 19
+      "S231:cdlLineNumStart": 19,
+      "S231:cdlLineNumEnd": 24
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.u",
@@ -160,7 +168,8 @@
       "S231:isConditionalComponent": true,
       "S231:label": "u",
       "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-40},{-100,0}})))",
-      "LBL:sourceLine": 7
+      "S231:cdlLineNumStart": 7,
+      "S231:cdlLineNumEnd": 10
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.uWin",
@@ -172,7 +181,8 @@
       "S231:isConditionalComponent": true,
       "S231:label": "uWin",
       "LBL:annotation": "(Placement(transformation(extent={{-140,-100},{-100,-60}}),iconTransformation(extent={{-140,-110},{-100,-70}})))",
-      "LBL:sourceLine": 26
+      "S231:cdlLineNumStart": 26,
+      "S231:cdlLineNumEnd": 29
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.y",
@@ -182,7 +192,8 @@
       "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
       "S231:label": "y",
       "LBL:annotation": "(Placement(transformation(extent={{100,-10},{120,10}})))",
-      "LBL:sourceLine": 36
+      "S231:cdlLineNumStart": 36,
+      "S231:cdlLineNumEnd": 37
     }
   ]
 }

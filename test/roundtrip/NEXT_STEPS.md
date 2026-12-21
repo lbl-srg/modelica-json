@@ -5,7 +5,7 @@ comments of Michael Wetter in the issue: byte-identical round trip, command
 line, packages, recursive resolution, automatic placement, and line numbers in
 messages. See `docs/cxf-to-cdl-translation.md`. Open points for the maintainers:
 
-- S231 already has `S231:cdlLineNumStart` and `S231:cdlLineNumEnd`. The export
+- (Done 2026-12-21, TODO.md item 7.) S231 already has `S231:cdlLineNumStart` and `S231:cdlLineNumEnd`. The export
   writes `LBL:sourceLine` instead, as only `LBL:` properties were to be added.
   The translator reads both.
 - All packages of `A.B` have the same identifier, `ex:A.B.package`.

@@ -37,11 +37,24 @@ Properties that preserve Modelica/CDL syntax, annotations, and graphics needed f
 | `LBL:hasSIType` | `xsd:string` | `S231:Parameter`, `S231:Constant` | Qualified name of the Modelica SI type (`Modelica.SIunits.*` / `Modelica.Units.SI.*`), see the note below |
 | `LBL:connectionDetail` | `xsd:string` | `S231:Block` | JSON-serialized `{ from, to, description, annotation }` for `connect(...)` descriptions and `Line(...)` annotations |
 | `LBL:sourceFile` | `xsd:string` | class node | Path of the CDL source relative to the root of its library, such as `FromModelica/MyController.mo` |
-| `LBL:sourceLine` | `xsd:integer` | class node and component nodes | Line of the CDL source on which the declaration starts, so that a diagnostic about the CXF can point to the source |
+| `LBL:sourceLine` | `xsd:integer` | class node and component nodes | Written by exports before 2026-12-21, which the translator still reads. Replaced with `S231:cdlLineNumStart` and `S231:cdlLineNumEnd`, see below |
 | `LBL:sourceLayout` | `xsd:string` | class node | The order, comments and text of the CDL source, see below |
 | `LBL:packageOrder` | `xsd:string` | package node | Content of `package.order` |
 | `LBL:version` | `xsd:string` | class node | Version of the library of the class, as the Modelica annotation `version` |
 | `LBL:uses` | `xsd:string` | class node | Each other library that the class uses, as the Modelica annotation `uses`, such as `Buildings(version="12.1.0")` |
+
+### Source lines
+
+The export writes the lines of the CDL source on which a declaration starts
+and ends, `S231:cdlLineNumStart` and `S231:cdlLineNumEnd`, on the class node
+(from its header to its `end`) and on each component node: connectors,
+parameters, constants and block instances. A diagnostic about the CXF can
+then point to the source. S231 defines them for connectors, parameters and
+constants; the shape of `S231:Block` in `lib/s231ClassesProperties.ttl` adds
+them for classes and, with `sh:targetObjectsOf S231:containsBlock`, for block
+instances, which are typed with their class and not with `S231:Block`. The
+lines are integers (`xsd:integer`). They are not part of the digests of the
+source layout.
 
 ### The source layout
 
