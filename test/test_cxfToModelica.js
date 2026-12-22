@@ -390,17 +390,17 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
     })
     mo.it('FR-4: a package is identified by its name, and the id <within>.package of an earlier export is still read', function () {
       const cxf = readCxf('FromModelica/package')
-      as.deepStrictEqual([cxf['@graph'][0]['@id'], cxf['@graph'][0]['@type']], ['ex:FromModelica', 'S231:Package'])
+      as.deepStrictEqual([cxf['@graph'][0]['@id'], cxf['@graph'][0]['@type']], ['ex:FromModelica', ['S231:Block', 'S231:Package']])
       const strip = (c) => ({ ...c, '@graph': c['@graph'].map((n) => Object.fromEntries(Object.entries(n).filter(([k]) => !k.startsWith('LBL:')))) })
-      const earlier = JSON.parse(JSON.stringify(strip(cxf)).replaceAll('"ex:FromModelica', '"ex:package').replace('"S231:Package"', '"S231:Block"'))
+      const earlier = JSON.parse(JSON.stringify(strip(cxf)).replaceAll('"ex:FromModelica', '"ex:package').replace('["S231:Block","S231:Package"]', '"S231:Block"'))
       const files = (c) => translateCxfFiles({ files: [path.join(writeFiles({ 'p.jsonld': c }), 'p.jsonld')], modelicaDirectory: makeTempDir() }).files
       const written = files(strip(cxf))
       as.deepStrictEqual([...written.keys()].filter((f) => f.endsWith('.mo')), [path.join('FromModelica', 'package.mo')])
       as.deepStrictEqual(files(earlier), written)
       as.strictEqual(files(cxf).get(path.join('FromModelica', 'package.mo')), readSource('FromModelica/package.mo'))
     })
-    mo.it('FR-4: an elementary block without components is a package, as the export types the packages of CDL.Reals.Sources and others', function () {
-      const cxf = { '@context': { S231: 'http://data.ashrae.org/S231#' }, '@graph': [{ '@id': 'S231:P.Sources', '@type': 'S231:ElementaryBlock', 'S231:label': 'Sources' }] }
+    mo.it('FR-4: a package of CDL, such as CDL.Reals.Sources, is an S231 ElementaryBlock and Package', function () {
+      const cxf = { '@context': { S231: 'http://data.ashrae.org/S231#' }, '@graph': [{ '@id': 'S231:P.Sources', '@type': ['S231:ElementaryBlock', 'S231:Package'], 'S231:label': 'Sources' }] }
       as.strictEqual(cxfToModelica(cxf), 'within P;\npackage Sources\nend Sources;\n')
     })
     mo.it('FR-4: keeps a package.mo of the output, and completes its package.order', function () {

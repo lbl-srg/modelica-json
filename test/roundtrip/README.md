@@ -148,7 +148,8 @@ Notes on the CXF that the translator reads:
 - `final` on a value is `S231:isFinal` on the node of the modified parameter,
   for example `ex:...gain.k`.
 - A package node has the id of its class path, `ex:FromModelica` in
-  `FromModelica/package.jsonld`, and the type `S231:Package`. Exports before
+  `FromModelica/package.jsonld`, and two types: `S231:Block` (or
+  `S231:ElementaryBlock` in CDL), as master's export, and `S231:Package`. Exports before
   2026-12-21 gave it the id `ex:<within>.package` and the type `S231:Block`.
 - The id of the class node is `<within>.<file name>`, and the class name is
   `S231:label`; the two names differ in MyControllerWithPropagate.

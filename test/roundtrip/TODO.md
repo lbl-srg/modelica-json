@@ -120,18 +120,52 @@ literal doesn't match in SHACL, so all of them are now `xsd:integer`. See
 ### 8. ~~All packages of `A.B` have the id `ex:A.B.package`~~ Done 2026-12-21
 
 Lazlo approved the change (2026-12-21). The export now gives a package its class
-path as id, `ex:A.B.C`, and the type `S231:Package`. It still writes
-`S231:ElementaryBlock` for the packages of CDL that it takes for elementary
-blocks, such as `CDL.Reals.Sources`. The translator still reads the earlier
+path as id, `ex:A.B.C`. It keeps the type of master's export, `S231:Block`, or
+`S231:ElementaryBlock` for the packages of CDL such as `CDL.Reals.Sources`, and
+adds the type `S231:Package` (Lazlo, 2026-12-21: keep the typing of the spec,
+and add `S231:Package`). The translator still reads the earlier
 `ex:A.B.package`. The shape of `S231:Block` also targets `S231:Package`, and
 `S231:Package` got the `rdfs:label` "Package" in place of "Block". The draft
 comment reports it as done.
 
+**Open, found 2026-12-21 with pyshacl (no inference and RDFS), on
+`CXF-Core.jsonld` and all `test/reference/cxf/FromModelica/*.jsonld` against both ttl
+files.** Lazlo will decide in a new session:
+
+- ~~Regression of this item: the Constant shape requires `sh:class S231:Block`
+  on its owner, and a package was `S231:Package` only.~~ Fixed 2026-12-21: a
+  package is again `S231:Block` (or `S231:ElementaryBlock`), and also
+  `S231:Package`. Packages have always been class nodes, never instances, as
+  CDL can't instantiate a package.
+- How block instances are typed. The obc spec (`specification/source/cxf.rst`
+  and its example `CustomPWithLimiter.jsonld`), master's export and
+  `CXF-Core.jsonld` type an instance with its class only (`gain` a
+  `…MultiplyByParameter`), and the class node is an *instance* of
+  `S231:ElementaryBlock` or `S231:Block`, not a subclass. modelica-json#320 chose
+  the same for enumerations ("punning, as s223"). SHACL follows
+  `rdfs:subClassOf` without inference, but not this, so shapes on `S231:Block`
+  apply to definitions, not instances. The shape of `S231:Block` reaches
+  instances through `sh:targetObjectsOf S231:containsBlock` only. Subclasses
+  would move the Block shapes onto instances, which have `hasInstance` and not
+  `hasInput`: a redesign. Recommendation so far: keep the spec's pattern, and
+  ask in obc#174.
+- Elements of arrays from #357 (`u[2]`, `mul[1].u`, `gai[1]`) are reached only
+  through `S231:hasInstance`, which has no range. Their connectors fail the
+  connector shapes (inverse `hasInput`/`hasOutput`, min 1): 28 violations.
+  Block elements like `gai[1]` aren't targeted by the Block shape.
+- An instance of an elementary block is typed `ex:Buildings…CDL.Reals.Add`,
+  but `CXF-Core.jsonld` defines `S231:Buildings…CDL.Reals.Add`, so in RDF the
+  instance doesn't link to its definition. This was already so on master.
+- About 700 older violations not related to this (connectors without
+  `isOfDataType`, QUDT `sh:class` on units, `xsd:decimal` on `min`/`max`). The
+  line properties raise none.
+
 Checked and committed 2026-12-21 with item 7. Without `LBL:`, the packages of CDL
 typed `S231:ElementaryBlock`, such as `CDL.Reals.Sources`, were written as blocks,
-as they no longer have the id `…package`. The translator now writes such a node
-without any component as a package (`withoutLbl.js` gives the same classes as
-before). `npm test` passes (1543 passing, 8 pending), and `byteIdentical.js`
+as they no longer have the id `…package`. The translator then wrote such a node
+without any component as a package. Since they are also typed `S231:Package`,
+that guess is gone again (`withoutLbl.js` gives the same result for each class,
+and `byteIdentical.js` the same as in item 1). `npm test` passes (1543 passing, 8 pending), and `byteIdentical.js`
 gives the same result as in item 1.
 
 ### 9. Byte-identity relies on `LBL:sourceLayout`
