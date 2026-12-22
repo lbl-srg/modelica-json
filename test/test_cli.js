@@ -292,7 +292,7 @@ mo.describe('app.js', function () {
       '--elementary with cxf-core': [['-i', enable, '-o', 'cxf-core', '--elementary'], /--elementary only applies to the output cxf/],
       'a missing schema': [['-i', enable, '--validate', 'missing.json'], /--validate missing\.json is neither one of/],
       'an invalid schema': [['-i', enable, '--validate', app], /cannot be compiled/],
-      'a .json input without -o modelica': [['-i', 'a.json', '-o', 'json'], /A JSON input requires the output modelica/],
+      'a .json input without -o modelica': [['-i', 'a.json', '-o', 'json'], /A JSON or CXF input requires the output modelica/],
       'a .mo input with -o modelica': [['-i', enable, '-o', 'modelica'], /requires a JSON file or a directory/],
       'modelica with another output': [['-i', 'a.json', '-o', 'modelica,json'], /cannot be combined/],
       'an unknown output': [['-i', enable, '-o', 'json,foo'], /invalid choice/],

@@ -151,7 +151,6 @@ What another tool can write differently from this package:
 | `u2` or `u_2` for an element of the input `u[nin]` of a block | `u[2]` |
 | Several values of a parameter | A vector, in the order of the file, with a warning. Use a `@list`, or a string such as `"{1, 2}"`. |
 | A string with the quotes of Modelica | The same string |
-| `S231:graphics` with a parenthesis too many (earlier versions of this package) | The balanced annotation |
 
 ## Known limits
 
@@ -170,10 +169,11 @@ What another tool can write differently from this package:
   `message="msg"`. Without `LBL:sourceLayout`, both are the string `"msg"`.
 - A package that is stored in a directory and has no `LBL:sourceFile` is
   written as a `package.mo`, also if its source was a file of its own.
-- Before 2026-12-21, the export gave all packages of `A.B` the identifier
-  `ex:A.B.package` and the type `S231:Block`. The translator still reads such
-  CXF, and takes the name of the package from its label.
+- CXF that an earlier version of this package exported is not supported.
+  Export it again.
 - The export types the packages of CDL that hold elementary blocks, such as
-  `CDL.Reals.Sources`, as `S231:ElementaryBlock`. The translator writes an
-  `S231:ElementaryBlock` without any component as a package, as an elementary
-  block has connectors.
+  `CDL.Reals.Sources`, as `S231:ElementaryBlock` and `S231:Package`. The
+  translator writes a package for a node of type `S231:Package`.
+- A file with a nested class, such as `Buildings.Controls.OBC.UsersGuide`,
+  has the label and the annotation of both classes on one node. Without
+  `LBL:sourceLayout`, it can come back with the name of the nested class.

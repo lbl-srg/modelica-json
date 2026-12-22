@@ -3,8 +3,8 @@ within FromModelica;
 // without the graphics, with the declarations, the connections and the
 // annotation arguments in another order, with the connections in the other
 // direction, with fully qualified class names and with other whitespace.
-// It is equivalent to the original under both the 'behavior' and the
-// 'fidelity' profiles of lib/cdlEquivalence.js, but not if graphics are compared.
+// It is equivalent to the original under the
+// 'fidelity' profile of lib/cdlEquivalence.js, but not if graphics are compared.
 block MyController "My controller"
   FromModelica.SubController subCon2 "Sub controller";
   FromModelica.SubController subCon1 "Sub controller"

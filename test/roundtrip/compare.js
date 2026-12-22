@@ -3,7 +3,7 @@
 /**
  * Compares two Modelica files with lib/cdlEquivalence.js.
  *
- *   node test/roundtrip/compare.js ORIGINAL.mo OTHER.mo [--profile behavior|fidelity] [--canonical]
+ *   node test/roundtrip/compare.js ORIGINAL.mo OTHER.mo [--profile fidelity|graphics|lossless] [--canonical]
  *
  * --canonical prints the canonical form of both files instead of their differences.
  * The exit status is 0 if the files are equivalent, 1 if not, 2 on an error.
@@ -14,7 +14,7 @@ const eq = require(path.join(__dirname, '..', '..', 'lib', 'cdlEquivalence.js'))
 
 const args = process.argv.slice(2)
 const files = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--profile')
-const profileName = args.includes('--profile') ? args[args.indexOf('--profile') + 1] : 'behavior'
+const profileName = args.includes('--profile') ? args[args.indexOf('--profile') + 1] : 'fidelity'
 const profile = eq.PROFILES[profileName]
 
 if (files.length !== 2 || profile === undefined) {

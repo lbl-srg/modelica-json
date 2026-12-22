@@ -8,12 +8,12 @@
  * property, translates it with lib/cxfToModelica.js, and compares the result
  * with the file of the library with lib/cdlEquivalence.js. It exits with 1 if
  * a class differs by more than the order of the literals of an enumeration,
- * which S231 doesn't record (see TODO.md, item 5).
+ * which S231 doesn't record.
  *
  * Usage (MODELICAPATH must hold Buildings and the Modelica Standard Library):
  *
  *   node test/roundtrip/byteIdentical.js --g36 --work DIR
- *   node test/roundtrip/withoutLbl.js DIR/cxf [--profile behavior]
+ *   node test/roundtrip/withoutLbl.js DIR/cxf [--profile fidelity]
  */
 const fs = require('fs')
 const path = require('path')
@@ -24,7 +24,7 @@ const { findCxfFiles } = require('../../lib/cxfPackage.js')
 const CXF_CORE = path.join(__dirname, '..', '..', 'CXF-Core.jsonld')
 
 function parseArgs (argv) {
-  const opts = { directory: null, profile: 'behavior' }
+  const opts = { directory: null, profile: 'graphics' }
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--profile') opts.profile = argv[++i]
     else if (!argv[i].startsWith('--') && opts.directory === null) opts.directory = argv[i]

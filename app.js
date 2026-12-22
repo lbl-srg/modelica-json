@@ -261,7 +261,7 @@ function getArguments () {
     parser.error('The output modelica reads JSON or CXF files, so it cannot be combined with the other outputs, which read Modelica files.')
   }
   if (/\.(json|jsonld)$/.test(args.input) && !isModelica) {
-    parser.error('A JSON input requires the output modelica.')
+    parser.error('A JSON or CXF input requires the output modelica.')
   }
   args.isCxf = isModelica && isInputOfType(args.input, ['.jsonld'])
   args.cxfPath = args.cxfPath.split(path.delimiter).filter(Boolean)

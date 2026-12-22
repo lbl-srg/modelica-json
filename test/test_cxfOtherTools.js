@@ -270,13 +270,6 @@ mo.describe('CXF of other tools', function () {
       as.ok(getText('"Too \\"hot\\""').includes('gai(k = "Too \\"hot\\"")'))
     })
 
-    mo.it('the Placement of an earlier export, with a parenthesis too many', function () {
-      const placement = 'Placement(transformation(extent={{0,0},{20,20}}), iconTransformation(extent={{0,0},{9,9}}))'
-      const getText = (graphics) => cxfToModelica(gainBlock(({ gai }) => { gai['S231:graphics'] = graphics }), quiet)
-      as.strictEqual(getText('Placement(transformation(extent={{0,0},{20,20}})), iconTransformation(extent={{0,0},{9,9}})))'), getText(placement))
-      as.ok(getText(placement).includes(placement))
-    })
-
     mo.it('an enumeration: warns that the order of its literals is not recorded', function () {
       const { modelica, warnings } = translate({
         '@context': { S231, ex: 'http://example.org#' },
@@ -299,14 +292,12 @@ mo.describe('CXF of other tools', function () {
   mo.describe('the fixtures without any LBL: property are equivalent to their source', function () {
     const library = [core, ...fixtures.map(({ cxf }) => withoutLbl(cxf))]
     for (const { file, source, cxf } of fixtures) {
-      // It has an equation, which is not CDL (7.9), see roundtrip/known-gaps.json.
+      // It has an equation, which is not CDL (7.9).
       if (file.endsWith('MisplacedInfoWithEquation.mo')) continue
       mo.it(file, function () {
-        const modelica = cxfToModelica(withoutLbl(cxf), { ...quiet, library })
-        for (const profile of ['behavior', 'fidelity']) {
-          const result = eq.compareModelica(source, modelica, eq.PROFILES[profile])
-          as.ok(result.equivalent, `${profile}: ${eq.formatDiffs(result.diffs)}`)
-        }
+        const modelica = cxfToModelica(withoutLbl(cxf), { ...quiet, library, autoLayout: false })
+        const result = eq.compareModelica(source, modelica, eq.PROFILES.graphics)
+        as.ok(result.equivalent, eq.formatDiffs(result.diffs))
       })
     }
   })

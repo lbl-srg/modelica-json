@@ -808,6 +808,13 @@ end Plant;
     })
   })
 
+  mo.it('CXF-Core.jsonld has a type for each node of an elementary block', function () {
+    // The protected elements of an elementary block are not exported, not even in part.
+    const core = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'CXF-Core.jsonld'), 'utf8'))
+    const orphans = core['@graph'].filter((n) => n['@type'] === undefined && n['S231:isFinal'] !== undefined && Object.keys(n).length === 2)
+    as.deepStrictEqual(orphans.map((n) => n['@id']), [])
+  })
+
   mo.describe('Modelica text in the CXF files', function () {
     // Returns the position of the first bracket that is not matched, or -1 if they all match.
     // Brackets in Modelica string literals, e.g. in a Documentation annotation, are not counted.

@@ -37,7 +37,6 @@ Properties that preserve Modelica/CDL syntax, annotations, and graphics needed f
 | `LBL:hasSIType` | `xsd:string` | `S231:Parameter`, `S231:Constant` | Qualified name of the Modelica SI type (`Modelica.SIunits.*` / `Modelica.Units.SI.*`), see the note below |
 | `LBL:connectionDetail` | `xsd:string` | `S231:Block` | JSON-serialized `{ from, to, description, annotation }` for `connect(...)` descriptions and `Line(...)` annotations |
 | `LBL:sourceFile` | `xsd:string` | class node | Path of the CDL source relative to the root of its library, such as `FromModelica/MyController.mo` |
-| `LBL:sourceLine` | `xsd:integer` | class node and component nodes | Written by exports before 2026-12-21, which the translator still reads. Replaced with `S231:cdlLineNumStart` and `S231:cdlLineNumEnd`, see below |
 | `LBL:sourceLayout` | `xsd:string` | class node | The order, comments and text of the CDL source, see below |
 | `LBL:packageOrder` | `xsd:string` | package node | Content of `package.order` |
 | `LBL:version` | `xsd:string` | class node | Version of the library of the class, as the Modelica annotation `version` |

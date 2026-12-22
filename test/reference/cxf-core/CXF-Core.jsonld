@@ -1813,14 +1813,6 @@
       "LBL:annotation": "(defaultComponentName=\"intTimTab\", Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs <code>Integer</code> time table values.\n</p>\n<p>\nThe block takes as a parameter a time table of a format:\n</p>\n<pre>\ntable = [ 0*3600, 2;\n          6*3600, 1;\n         18*3600, 8];\nperiod = 24*3600;\n</pre>\n<p>\nwhere the first column of <code>table</code> is time and the remaining column(s) are the table values.\nThe time column contains <code>Real</code> values that are in units of seconds if <code>timeScale = 1</code>.\nThe parameter <code>timeScale</code> can be used to scale the time values, for example, use\n<code>timeScale = 3600</code> if the values in the first column are interpreted as hours.\n</p>\n<p>\nThe values in column two and higher must be of type <code>Integer</code>, otherwise the model stops with an error.\n</p>\n<p>\nUntil a new tabulated value is set, the previous tabulated value is returned.\n</p>\n<p>\nThe table scope is repeated periodically with periodicity <code>period</code>.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nOctober 21, 2021, by Michael Wetter:<br/>\nRemoved writing output value in icon (as it is an array of values).\n</li>\n<li>\nNovember 12, 2020, by Michael Wetter:<br/>\nReformulated to remove dependency to <code>Modelica.Units.SI</code>.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2243\\\">Buildings, issue 2243</a>.\n</li>\n<li>\nOctober 19, 2020, by Michael Wetter:<br/>\nRevised to call <code>round()</code> as a function.<br/>\nFor <a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2170\\\">Buildings, issue 2170</a>.\n</li>\n<li>\nOctober 7, 2020, by Michael Wetter:<br/>\nRevised implementation to add <code>timeSpan</code> and to guard against rounding errors.\nRefactored to avoid non-needed event-triggering functions.\nRemoved parameter <code>offset</code> as I don't see a use case that justifies this complexity.\n</li>\n<li>\nSeptember 14, 2020, by Milica Grahovac:<br/>\nInitial CDL implementation based on continuous time table implementation in CDL.\n</li>\n</ul>\n</html>\"), Icon(\n\tcoordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={244,125,35},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Polygon(points={{-80,90},{-88,68},{-72,68},{-80,90}},lineColor={192,192,192},fillColor={192,192,192},fillPattern=FillPattern.Solid),Line(color={192,192,192},points={{-80,68},{-80,-80}}),Line(color={192,192,192},points={{-90,-70},{82,-70}}),Polygon(points={{90,-70},{68,-62},{68,-78},{90,-70}},lineColor={192,192,192},fillColor={192,192,192},fillPattern=FillPattern.Solid),Rectangle(extent={{-48,-50},{2,70}},lineColor={255,255,255},fillColor={255,215,136},fillPattern=FillPattern.Solid),Line(points={{-48,-50},{-48,70},{52,70},{52,-50},{-48,-50},{-48,-20},{52,-20},{52,10},{-48,10},{-48,40},{52,40},{52,70},{2,70},{2,-51}})}))"
     },
     {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.TimeTable.nout",
-      "S231:isFinal": true
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.TimeTable.nT",
-      "S231:isFinal": true
-    },
-    {
       "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.TimeTable.period",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
@@ -1870,14 +1862,6 @@
         "@id": "unit:UNITLESS"
       },
       "S231_SSPC:finalAttribute": "unit"
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.TimeTable.timeStamps",
-      "S231:isFinal": true
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.TimeTable.val",
-      "S231:isFinal": true
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Sources.TimeTable.y",
@@ -1977,10 +1961,6 @@
       },
       "S231:label": "pre_y_start",
       "S231:value": 0
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Stage.staThr",
-      "S231:isFinal": true
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Integers.Stage.u",
@@ -3814,14 +3794,6 @@
       }
     },
     {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Logical.Sources.TimeTable.nout",
-      "S231:isFinal": true
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Logical.Sources.TimeTable.nT",
-      "S231:isFinal": true
-    },
-    {
       "@id": "S231:Buildings.Controls.OBC.CDL.Logical.Sources.TimeTable.period",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
@@ -5577,10 +5549,6 @@
       "LBL:annotation": "(Evaluate=true)"
     },
     {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Greater.have_hysteresis",
-      "S231:isFinal": true
-    },
-    {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Greater.pre_y_start",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
@@ -5726,10 +5694,6 @@
       "S231:value": 0,
       "S231_SSPC:finalAttribute": "min",
       "LBL:annotation": "(Evaluate=true)"
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.GreaterThreshold.have_hysteresis",
-      "S231:isFinal": true
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.GreaterThreshold.pre_y_start",
@@ -6020,10 +5984,6 @@
       "LBL:annotation": "(Evaluate=true)"
     },
     {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Less.have_hysteresis",
-      "S231:isFinal": true
-    },
-    {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Less.lesHys",
       "S231:hasInstance": [
         {
@@ -6175,10 +6135,6 @@
       "S231:value": 0,
       "S231_SSPC:finalAttribute": "min",
       "LBL:annotation": "(Evaluate=true)"
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.LessThreshold.have_hysteresis",
-      "S231:isFinal": true
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.LessThreshold.lesHys",
@@ -7826,10 +7782,6 @@
       "S231:value": 1
     },
     {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.PID.revAct",
-      "S231:isFinal": true
-    },
-    {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.PID.reverseActing",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
@@ -7953,14 +7905,6 @@
           "@id": "ex:Buildings.Controls.OBC.CDL.Reals.PID.uS_revAct.y"
         }
       ]
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.PID.with_D",
-      "S231:isFinal": true
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.PID.with_I",
-      "S231:isFinal": true
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.PID.xi_start",
@@ -8703,10 +8647,6 @@
       "S231:value": 1
     },
     {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.PIDWithReset.revAct",
-      "S231:isFinal": true
-    },
-    {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.PIDWithReset.reverseActing",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
@@ -8837,14 +8777,6 @@
           "@id": "ex:Buildings.Controls.OBC.CDL.Reals.PIDWithReset.uS_revAct.y"
         }
       ]
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.PIDWithReset.with_D",
-      "S231:isFinal": true
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.PIDWithReset.with_I",
-      "S231:isFinal": true
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.PIDWithReset.xi_start",
@@ -9452,10 +9384,6 @@
       "LBL:annotation": "(Placement(transformation(extent={{100,20},{120,40}}),iconTransformation(extent={{100,20},{120,40}})))"
     },
     {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Sources.CalendarTime.firstYear",
-      "S231:isFinal": true
-    },
-    {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Sources.CalendarTime.hour",
       "@type": "S231:IntegerOutput",
       "S231:accessSpecifier": "public",
@@ -9464,10 +9392,6 @@
       "S231:graphics": "Placement(transformation(extent={{100,50},{120,70}}),iconTransformation(extent={{100,50},{120,70}}))",
       "S231:label": "hour",
       "LBL:annotation": "(Placement(transformation(extent={{100,50},{120,70}}),iconTransformation(extent={{100,50},{120,70}})))"
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Sources.CalendarTime.lastYear",
-      "S231:isFinal": true
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Sources.CalendarTime.minute",
@@ -10065,14 +9989,6 @@
       },
       "S231:label": "extrapolation",
       "S231:value": "CDL.Types.Extrapolation.Periodic"
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Sources.TimeTable.nout",
-      "S231:isFinal": true
-    },
-    {
-      "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Sources.TimeTable.nT",
-      "S231:isFinal": true
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Reals.Sources.TimeTable.offset",

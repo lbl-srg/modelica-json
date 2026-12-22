@@ -46,9 +46,8 @@ npx standard                                      # linter only
 npx mocha --timeout 120000 test/test_cxfToModelica.js # requirements of obc#174, with the byte-identical round trip
 node app.js -i X.jsonld -d out                    # CXF to CDL, also for a directory of CXF files
 node test/roundtrip/compare.js A.mo B.mo [--profile fidelity] [--canonical]
-node test/roundtrip/simulate.js [--filter REGEX] [--deep]  # simulates G36 in Docker; about 20 minutes
 node test/roundtrip/byteIdentical.js [--g36]     # EQ-1 on Buildings.Controls.OBC; about 40 seconds
-node test/roundtrip/withoutLbl.js DIR/cxf         # the same from S231 data only; DIR is --work of byteIdentical.js
+node test/roundtrip/withoutLbl.js DIR/cxf         # equivalent from S231 data only; DIR is --work of byteIdentical.js --g36
 ```
 
 `make test` runs `npm test`. The Makefile includes `.env`, which must exist
@@ -67,8 +66,5 @@ but can be empty.
   Something CXF doesn't record is a `CXF_LOSSES` rule in
   `lib/cdlEquivalence.js` if it doesn't change what a controller computes, and
   a question for a person if it does.
-- Don't add a Modelica simulator, such as OpenModelica, as a dependency. The
-  one exception is `test/roundtrip/simulate.js`, which runs OpenModelica from
-  its Docker image, only when it is run by hand. `npm test` never runs it,
-  and nothing in `package.json` refers to it.
+- Don't add a Modelica simulator, such as OpenModelica, as a dependency.
 - The code style is `standard`, and `npm test` fails on a lint error.

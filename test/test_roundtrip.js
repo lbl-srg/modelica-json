@@ -1,13 +1,13 @@
 'use strict'
 /**
- * CDL -> CXF -> CDL round trip, "Level A": the CDL that is translated back
+ * CDL -> CXF -> CDL without the source layout: the CDL that is translated back
  * from the CXF reference of a fixture must be equivalent to the fixture, as
- * decided by lib/cdlEquivalence.js. See test/roundtrip/README.md.
+ * decided by lib/cdlEquivalence.js.
  *
- * The first part tests the equivalence check itself. The second part runs the
- * round trip from the S231 data, and is skipped until the CXF-to-CDL translator
- * exists. That the round trip with the source layout is byte-identical, as
- * EQ-1 of lbl-srg/obc#174 requires, is tested in test_cxfToModelica.js.
+ * The first part tests the equivalence check itself. That the round trip with
+ * the source layout is byte-identical (EQ-1 of lbl-srg/obc#174) is tested in
+ * test_cxfToModelica.js, and CXF without any LBL: property in
+ * test_cxfOtherTools.js.
  */
 const as = require('assert')
 const mo = require('mocha')
@@ -15,6 +15,7 @@ const fs = require('fs')
 const path = require('path')
 const glob = require('glob')
 const eq = require('../lib/cdlEquivalence.js')
+const translator = require('../lib/cxfToModelica.js')
 
 const testDir = __dirname
 const read = (relPath) => fs.readFileSync(path.join(testDir, relPath), 'utf8')
@@ -61,33 +62,16 @@ function assertDifferent (expectedText, actualText, pattern, profile) {
 const block = (body) => `within P;\nblock B\n${body}\nend B;\n`
 
 mo.describe('lib/cdlEquivalence.js', function () {
-  mo.describe('every fixture', function () {
-    for (const fixture of fixtures) {
-      mo.it(`${fixture} parses strictly and is equivalent to itself`, function () {
-        const text = readFixture(fixture)
-        for (const profile of Object.values(eq.PROFILES)) {
-          assertEquivalent(text, text, profile)
-        }
-        const canonical = eq.stableStringify(eq.normalize(eq.parseModelica(text)))
-        as.ok(!canonical.includes('unprintedExpression'), 'an expression could not be printed by json2mo')
-      })
-    }
-  })
-
   mo.describe('ignores what does not change a class', function () {
     const original = read('FromModelica/MyController.mo')
     const rewritten = read('roundtrip/cases/MyControllerRewritten.mo')
 
-    mo.it('graphics, order, connection direction and qualified names (behavior)', function () {
-      assertEquivalent(original, rewritten, eq.PROFILES.behavior)
-    })
-    mo.it('graphics, order, connection direction and qualified names (fidelity)', function () {
+    mo.it('graphics, order, connection direction and qualified names', function () {
       assertEquivalent(original, rewritten, eq.PROFILES.fidelity)
     })
-    mo.it('descriptions and non-graphical annotations, under behavior only', function () {
-      const stripped = mutate(mutate(rewritten, /"Real input 1"/, '"Input"'), /__cdl\(controlledDevice="My Device", /, '__cdl(')
-      assertEquivalent(original, stripped, eq.PROFILES.behavior)
-      assertDifferent(original, stripped, /description_string|controlledDevice/, eq.PROFILES.fidelity)
+    mo.it('but descriptions and non-graphical annotations are compared', function () {
+      assertDifferent(original, mutate(rewritten, /"Real input 1"/, '"Input"'), /description_string/)
+      assertDifferent(original, mutate(rewritten, /__cdl\(controlledDevice="My Device", /, '__cdl('), /controlledDevice/)
     })
     mo.it('dotted modifications', function () {
       const text = read('FromModelica/VariableModification.mo')
@@ -251,7 +235,6 @@ mo.describe('lib/cdlEquivalence.js', function () {
     as.deepStrictEqual(Object.keys(cases).sort(), Object.keys(eq.CXF_LOSSES).sort(), 'every CXF loss has a test')
     for (const [loss, [text, change, pattern]] of Object.entries(cases)) {
       mo.it(loss, function () {
-        assertEquivalent(text, change(text), eq.PROFILES.behavior)
         assertEquivalent(text, change(text), eq.PROFILES.fidelity)
         assertDifferent(text, change(text), pattern, noLosses)
       })
@@ -260,15 +243,15 @@ mo.describe('lib/cdlEquivalence.js', function () {
       const elements = (t) => mutate(t, /connect\(con\[1, :\]\.y, y\);/,
         'connect(con[1,1].y, y[1]);\n  connect(con[1,2].y, y[2]);\n  connect(con[1,3].y, y[3]);')
       // Elements paired differently are a different class.
-      assertDifferent(arrays, mutate(elements(arrays), /con\[1,2\]\.y, y\[2\]/, 'con[1,2].y, y[3]'), /equations/, eq.PROFILES.behavior)
-      assertDifferent(arrays, mutate(elements(arrays), /\n {2}connect\(con\[1,3\]\.y, y\[3\]\);/, ''), /equations/, eq.PROFILES.behavior)
+      assertDifferent(arrays, mutate(elements(arrays), /con\[1,2\]\.y, y\[2\]/, 'con[1,2].y, y[3]'), /equations/, eq.PROFILES.fidelity)
+      assertDifferent(arrays, mutate(elements(arrays), /\n {2}connect\(con\[1,3\]\.y, y\[3\]\);/, ''), /equations/, eq.PROFILES.fidelity)
       // The size n is a parameter that is not final, so the export keeps
       // connect(u, gai.u) as written, and so does the comparison.
       const uElements = mutate(arrays, /connect\(u, gai\.u\);/, 'connect(u[1], gai[1].u);\n  connect(u[2], gai[2].u);')
-      assertDifferent(arrays, uElements, /equations/, eq.PROFILES.behavior)
+      assertDifferent(arrays, uElements, /equations/, eq.PROFILES.fidelity)
       // With n final, the export writes one connection per element.
       const final = (t) => mutate(t, /parameter Integer n = 2;/, 'final parameter Integer n = 2;')
-      assertEquivalent(final(arrays), final(uElements), eq.PROFILES.behavior)
+      assertEquivalent(final(arrays), final(uElements), eq.PROFILES.fidelity)
     })
     mo.it('only the losses that exist', function () {
       as.throws(() => eq.compareModelica(block(''), block(''), { cxfLosses: ['siType'] }), /Unknown CXF loss siType/)
@@ -304,43 +287,15 @@ mo.describe('lib/cdlEquivalence.js', function () {
 // The round trip
 // ---------------------------------------------------------------------------
 
-/** The CXF-to-CDL translator; see test/roundtrip/README.md for its interface. */
-const TRANSLATOR = path.join(__dirname, '..', 'lib', 'cxfToModelica.js')
-const translator = fs.existsSync(TRANSLATOR) ? require(TRANSLATOR) : null
-const knownGaps = JSON.parse(read('roundtrip/known-gaps.json'))
-
-mo.describe('CDL -> CXF -> CDL round trip', function () {
-  for (const [profileName, profile] of Object.entries(eq.PROFILES)) {
-    mo.describe(`is equivalent under the '${profileName}' profile`, function () {
-      const gaps = knownGaps[profileName] || {}
-      mo.it('lists only existing fixtures as known gaps', function () {
-        const unknown = Object.keys(gaps).filter((f) => !fixtures.includes(f))
-        as.deepStrictEqual(unknown, [], 'test/roundtrip/known-gaps.json lists fixtures that do not exist')
-      })
-      for (const fixture of fixtures) {
-        const cxfFile = path.join(testDir, 'reference', 'cxf', `${fixture}.jsonld`)
-        if (!fs.existsSync(cxfFile)) {
-          mo.it.skip(`${fixture} (no CXF reference)`)
-          continue
-        }
-        const gap = gaps[fixture]
-        mo.it(gap ? `${fixture} (known gap)` : fixture, function () {
-          if (translator === null) {
-            this.skip()
-          }
-          const cxf = JSON.parse(fs.readFileSync(cxfFile, 'utf8'))
-          // The source layout would give the original file, whatever the translator does with the S231 data.
-          const roundTrip = translator.cxfToModelica(cxf, { sourceLayout: false, autoLayout: false, connectionLines: false, onWarning: () => {} })
-          const result = eq.compareModelica(readFixture(fixture), roundTrip, profile)
-          if (gap) {
-            as.ok(!result.equivalent,
-              `${fixture} is now equivalent: remove it from '${profileName}' in test/roundtrip/known-gaps.json`)
-          } else {
-            as.ok(result.equivalent, eq.formatDiffs(result.diffs) +
-              '\nround trip:\n' + roundTrip)
-          }
-        })
-      }
+mo.describe('CDL -> CXF -> CDL without the source layout is lossless', function () {
+  for (const fixture of fixtures) {
+    const cxfFile = path.join(testDir, 'reference', 'cxf', `${fixture}.jsonld`)
+    // MisplacedInfoWithEquation is not valid CDL: its equation, which CXF doesn't record, is not allowed (7.9).
+    if (!fs.existsSync(cxfFile) || fixture === 'FromModelica/MisplacedInfoWithEquation') continue
+    mo.it(fixture, function () {
+      const cxf = JSON.parse(fs.readFileSync(cxfFile, 'utf8'))
+      const roundTrip = translator.cxfToModelica(cxf, { sourceLayout: false, autoLayout: false, connectionLines: false, onWarning: () => {} })
+      assertEquivalent(readFixture(fixture), roundTrip, eq.PROFILES.lossless)
     })
   }
 })

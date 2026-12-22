@@ -231,29 +231,19 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.strictEqual(cxfToModelica(JSON.parse(expandedIris), { onWarning: () => {} }), expected)
     })
 
-    mo.it('an enumeration typed with a spelling of an earlier export', function () {
-      // Without LBL:sourceLayout, which is not used once the S231 data has changed.
-      const cxf = readCxf('FromModelica/Enumeration1')
-      cxf['@graph'].forEach((node) => delete node['LBL:sourceLayout'])
-      const expected = cxfToModelica(cxf, { onWarning: () => {} })
-      as.match(expected, /type Enumeration1 = enumeration\(/)
-      for (const old of ['S231:EnumerationDatatype', 'S231:EnumerationType']) {
-        const text = JSON.stringify(cxf).replaceAll('S231:EnumerationDataType', old)
-        as.ok(text.includes(old))
-        as.strictEqual(cxfToModelica(JSON.parse(text), { onWarning: () => {} }), expected)
-      }
-    })
-
-    mo.it('units and quantities with the property names of an earlier export', function () {
-      const translate = (unit, quantity, displayUnit) => {
-        const cxf = composite('P.B')
-        Object.assign(cxf['@graph'][2], { [unit]: 'customUnit', [quantity]: 'CustomQuantity' }, displayUnit)
-        return cxfToModelicaWithWarnings(cxf)
-      }
-      const { modelica, warnings } = translate('S231:hasUnit', 'S231:hasQuantityKind', { 'S231:displayUnit': 'degC' })
+    mo.it('units and quantities that QUDT does not have', function () {
+      const cxf = composite('P.B')
+      Object.assign(cxf['@graph'][2], { 'S231:hasUnit': 'customUnit', 'S231:hasQuantityKind': 'CustomQuantity', 'S231:displayUnit': 'degC' })
+      const { modelica, warnings } = cxfToModelicaWithWarnings(cxf)
       as.ok(modelica.includes('quantity = "CustomQuantity", unit = "customUnit", displayUnit = "degC"'), modelica)
       as.ok(!warnings.some(({ code }) => code === 'lost-property'), JSON.stringify(warnings))
-      as.strictEqual(translate('S231:unit', 'S231:quantity', { 'S231:hasDisplayUnit': { '@id': 'http://qudt.org/vocab/unit/DEG_C' } }).modelica, modelica)
+    })
+
+    mo.it('rejects the terms of earlier exports, which S231 does not have', function () {
+      for (const old of ['S231:EnumerationDatatype', 'S231:EnumerationType']) {
+        const text = JSON.stringify(readCxf('FromModelica/Enumeration1')).replaceAll('S231:EnumerationDataType', old)
+        as.throws(() => cxfToModelica(JSON.parse(text)), /Unknown S231 type/)
+      }
     })
 
     mo.it('FR-5: array dimensions from S231:sizeOfDimensions', function () {
@@ -323,10 +313,6 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.ok(line > 0)
       as.throws(() => cxfToModelica(JSON.parse(source), { source, fileName: 'a.jsonld' }), new RegExp(
         `Unknown S231 type "S231:RealOutpt" on node ex:FromModelica\\.MyController\\.y \\(a\\.jsonld:${line}, from FromModelica/MyController\\.mo:16\\)`))
-      // An export before 2026-12-21 has LBL:sourceLine instead of S231:cdlLineNumStart
-      const earlier = source.replace(/"S231:cdlLineNumStart": (\d+),\s*"S231:cdlLineNumEnd": \d+/g, '"LBL:sourceLine": $1')
-      as.notStrictEqual(earlier, source)
-      as.throws(() => cxfToModelica(JSON.parse(earlier), { source: earlier }), /from FromModelica\/MyController\.mo:16\)/)
     })
 
     mo.it('ER-1: an error uses the ids of the file', function () {
@@ -388,15 +374,13 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.strictEqual(files.get(path.join('P', 'package.order')), 'Q\nR\n')
       as.strictEqual(files.get(path.join('P', 'Q', 'package.order')), 'A\nB\n')
     })
-    mo.it('FR-4: a package is identified by its name, and the id <within>.package of an earlier export is still read', function () {
+    mo.it('FR-4: a package is identified by its name', function () {
       const cxf = readCxf('FromModelica/package')
       as.deepStrictEqual([cxf['@graph'][0]['@id'], cxf['@graph'][0]['@type']], ['ex:FromModelica', ['S231:Block', 'S231:Package']])
       const strip = (c) => ({ ...c, '@graph': c['@graph'].map((n) => Object.fromEntries(Object.entries(n).filter(([k]) => !k.startsWith('LBL:')))) })
-      const earlier = JSON.parse(JSON.stringify(strip(cxf)).replaceAll('"ex:FromModelica', '"ex:package').replace('["S231:Block","S231:Package"]', '"S231:Block"'))
       const files = (c) => translateCxfFiles({ files: [path.join(writeFiles({ 'p.jsonld': c }), 'p.jsonld')], modelicaDirectory: makeTempDir() }).files
       const written = files(strip(cxf))
       as.deepStrictEqual([...written.keys()].filter((f) => f.endsWith('.mo')), [path.join('FromModelica', 'package.mo')])
-      as.deepStrictEqual(files(earlier), written)
       as.strictEqual(files(cxf).get(path.join('FromModelica', 'package.mo')), readSource('FromModelica/package.mo'))
     })
     mo.it('FR-4: a package of CDL, such as CDL.Reals.Sources, is an S231 ElementaryBlock and Package', function () {
@@ -462,6 +446,17 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       for (const file of ['package.mo', 'package.order', 'Zed.mo', 'Alpha.mo']) {
         as.strictEqual(fs.readFileSync(path.join(out, 'modelica', 'Lib', file), 'utf8'), fs.readFileSync(path.join(lib, 'Lib', file), 'utf8'), file)
       }
+    })
+
+    mo.it('FR-13: the class of an extension block has S231:hasFmuPath', function () {
+      const text = 'within ;\nblock Ext "E"\n  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y;\n  annotation (__cdl(extensionBlock=true, hasFmuPath="Ext.fmu"));\nend Ext;\n'
+      const [dir, out] = [writeFiles({ 'Ext.mo': text }), makeTempDir()]
+      const { status, output } = run(['-i', path.join(dir, 'Ext.mo'), '-o', 'cxf', '-d', out])
+      as.strictEqual(status, 0, output)
+      const cxf = JSON.parse(fs.readFileSync(path.join(out, 'cxf', 'Ext.jsonld'), 'utf8'))
+      const node = cxf['@graph'].find((n) => n['@id'] === 'ex:Ext')
+      as.deepStrictEqual([node['@type'], node['S231:hasFmuPath']], [['S231:Block', 'S231:ExtensionBlock'], 'Ext.fmu'])
+      as.ok(cxfToModelica(cxf, { sourceLayout: false, onWarning: () => {} }).includes('hasFmuPath="Ext.fmu"'))
     })
 
     mo.it('ER-4: writes nothing and exits 1 if one of the files is not valid', function () {
