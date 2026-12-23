@@ -113,7 +113,8 @@ text only where it would not come back:
 
 The QUDT and S231 terms stay authoritative: a text that doesn't mean what they
 say is ignored, with a `stale-spelling` warning. A `quantity` or `displayUnit` that is
-set to a parameter, and not to a string, is not supported: it is written back as a string.
+set to a parameter, and not to a string, is not supported: CXF records it as a
+string, and so it is written back. The export warns about it.
 
 ---
 

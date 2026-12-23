@@ -196,9 +196,10 @@ mo.describe('cxfExtractor.js', function () {
         const graph = rdflib.graph()
         const node = s231Ns('TestUnmappedParam')
         const modDict = {
-          unit: { value: 'kpa' },
-          displayUnit: { value: 'customDisplayUnit' },
-          quantity: { value: 'PresureDifference' }
+          // A string keeps its quotes, see 'parseModification'.
+          unit: { value: '"kpa"' },
+          displayUnit: { value: '"customDisplayUnit"' },
+          quantity: { value: '"PresureDifference"' }
         }
         addAttributesToNode(graph, s231Ns, 'unit', modDict, node)
         addAttributesToNode(graph, s231Ns, 'displayUnit', modDict, node)

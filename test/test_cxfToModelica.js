@@ -186,6 +186,25 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.deepStrictEqual(messages.map((message) => /, (line .*)$/.exec(message)[1]), ['line 3: block N'])
     })
 
+    mo.it('the export warns about a quantity or displayUnit that is not a string', function () {
+      const messages = []
+      const { warn } = logger
+      logger.warn = (message) => messages.push(message)
+      try {
+        const dir = writeFiles({
+          'P/B.mo': 'within P;\nblock B "b"\n  parameter String uni = "K";\n  parameter Real a(quantity=uni) = 1;\n  parameter Real b(displayUnit=uni) = 1;\n' +
+            '  parameter Real c(unit=uni) = 1;\n  parameter Real d[2](quantity=fill("Power", 2), each displayUnit="kW") = {1, 2};\nend B;\n'
+        })
+        pa.getJsons([path.join(dir, 'P', 'B.mo')], { outputFormat: 'cxf', directory: dir })
+      } finally {
+        logger.warn = warn
+      }
+      as.deepStrictEqual(messages.filter((message) => message.includes('is set to the expression')), [
+        'quantity of P.B.a is set to the expression uni, which CXF records as the string "uni".',
+        'displayUnit of P.B.b is set to the expression uni, which CXF records as the string "uni".'
+      ])
+    })
+
     mo.it('the export warns about code that the CXF does not record', function () {
       const { cxf, messages } = toCxf('M', 'within P;\nmodel M\n  discrete Integer n "Count";\n' +
         '  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y;\nequation\n  y = 2;\nend M;\n')
