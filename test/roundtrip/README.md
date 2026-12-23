@@ -1,23 +1,23 @@
 # CDL → CXF → CDL round trip
 
-The translator from CXF back to CDL must restore the original files byte for
-byte (EQ-1 of lbl-srg/obc#174), which `../test_cxfToModelica.js` tests. It
-relies on the source layout that the export adds (`LBL:sourceLayout`, see
-`../../docs/cxf-namespaces.md`). `byteIdentical.js` checks it on library
-code: it exports a package of the Modelica Buildings Library (by default
-`Buildings.Controls.OBC`), translates it back, and compares every file. It
+CDL that is formatted with `lib/cdlFormat.js` must come back from CXF byte for
+byte (EQ-1 of lbl-srg/obc#174), which `../test_cxfToModelica.js` tests. The CXF
+has no copy of the source. `byteIdentical.js` checks it on library
+code: it formats a package of the Modelica Buildings Library (by default
+`Buildings.Controls.OBC`), checks that the formatted files are equivalent to
+the originals, exports them, translates them back, and compares every file. It
 needs `MODELICAPATH`, so it is run by hand, not by `npm test`; see
 `../../docs/roundtrip-testing.md` for its options and the recorded results.
 
-CXF of other tools, and CXF that was changed, is translated from its S231 data.
-The controls must then be the same as those of the original CDL, but not the
-text. This directory holds the test setup for that, so its tests leave the
-layout out (`sourceLayout: false`):
+The tests in this directory don't use the formatter: they compare the original
+CDL with what is translated from its CXF. The controls must be the same, but not the
+text:
 
 | File | Purpose |
 |---|---|
 | `cdlEquivalence.js` | Decides whether two CDL sources are equivalent: it parses both, normalizes them into a canonical form, and compares the forms. |
-| `../test_roundtrip.js` | Tests the equivalence check, then the round trip of every fixture without the source layout. |
+| `../test_roundtrip.js` | Tests the equivalence check, then the round trip of every fixture without formatting. |
+| `formatWorker.js` | Child process of `byteIdentical.js`, which formats and checks files in parallel. |
 | `compare.js` | Compares two files from the command line. |
 | `withoutLbl.js` | Compares the classes of a library after a round trip without any `LBL:` property. Run by hand. |
 | `../test_cxfOtherTools.js` | Translates CXF as another tool writes it: other forms of JSON-LD, and S231 data that this package doesn't export. Also CXF → CDL → CXF of every fixture without any `LBL:` property. |
@@ -36,6 +36,7 @@ Library and the Modelica Standard Library of `.travis.yml` in
 - `x(u.unit="K")` written as `x(u(unit="K"))`,
 - whitespace and the spelling of numbers (`+1` is `1`),
 - `unit=fill("K", n)` written as `each unit="K"`,
+- an annotation argument that is repeated, such as the same `__cdl(...)` twice,
 - unit spellings that map to the same QUDT unit (`1/s` and `s-1`),
 - whether a class name is written relative to its package or fully qualified,
 - what CXF doesn't record (see below).
@@ -89,7 +90,7 @@ from `S231:hasParameter`.
 | Profile | Ignores | Use |
 |---|---|---|
 | `s231` | all `CXF_LOSSES` | What the S231 data carries, graphics included. |
-| `lossless` | `arrayConnections` and `quantityKinds` | What the CXF of this package carries, without the source layout. |
+| `lossless` | `quantityKinds` | What the CXF of this package carries. |
 
 ## The translator
 

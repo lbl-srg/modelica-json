@@ -8,6 +8,7 @@ const ce = require('./lib/cxfExtractor.js')
 const dc = require('./lib/cdlDoc.js')
 const cc = require('./lib/cdlCompliance.js')
 const cp = require('./lib/cxfPackage.js')
+const cf = require('./lib/cdlFormat.js')
 
 const logger = require('winston')
 const path = require('path')
@@ -24,7 +25,8 @@ const OUTPUT_FOLDERS = {
   'cxf-core': 'cxf-core',
   doc: 'doc',
   'doc+': 'doc',
-  modelica: 'modelica'
+  modelica: 'modelica',
+  formatted: 'formatted'
 }
 // Outputs for which the simplified JSON representations of the input classes and of all their used classes are needed
 const FULL_PARSE_OUTPUTS = ['json', 'semantic', 'doc', 'doc+']
@@ -69,7 +71,9 @@ parser.addArgument(
       "annotated with __cdl(isControls=true), otherwise this is an error. 'cxf-core' writes 'CXF-Core.jsonld', " +
       "with the CXF of the input classes, except the classes of the Validation packages, but not of the classes they use. The default is 'modelica' " +
       "for a JSON or CXF file or a directory that only contains such files, and 'json' otherwise. " +
-      "'modelica' translates CXF to CDL, with one file for each class, and the files 'package.mo' and 'package.order' of the packages.",
+      "'modelica' translates CXF to CDL, with one file for each class, and the files 'package.mo' and 'package.order' of the packages. " +
+      "'formatted' writes the Modelica files of the input classes in the format in which the translation from CXF writes them, " +
+      'so that CDL that is formatted before it is exported to CXF is translated back to the same files.',
     defaultValue: null
   }
 )
@@ -253,6 +257,10 @@ function getArguments () {
   }
   if (args.outputs.includes('doc') && args.outputs.includes('doc+')) {
     parser.error('The outputs doc and doc+ are written to the same files, so only one of them can be requested.')
+  }
+
+  if (args.outputs.includes('formatted') && args.outputs.length > 1) {
+    parser.error('The output formatted cannot be combined with the other outputs, which would read the files before they are formatted.')
   }
 
   // The output must match the type of the input.
@@ -443,7 +451,7 @@ function run (args, workDir, outDir) {
  * @param {Object} args arguments, see 'getArguments'
  * @param {string} outDir output directory
  */
-function translateCxf (args, outDir) {
+async function translateCxf (args, outDir) {
   const modelicaDirectory = path.join(outDir, OUTPUT_FOLDERS.modelica)
   const lookup = ut.createLookup()
   const { files, references, classes } = cp.translateCxfFiles({
@@ -464,7 +472,9 @@ function translateCxf (args, outDir) {
       logger.warn(`The CXF was generated against version ${version} of the Modelica Buildings Library, but MODELICAPATH has version ${available}.`)
     }
   })
-  files.forEach((content, file) => ut.writeFile(path.join(modelicaDirectory, file), content))
+  // All files are formatted before any is written.
+  const contents = [...files].map(([file, content]) => [file, file.endsWith('.mo') ? cf.formatCdl(content) : content])
+  contents.forEach(([file, content]) => ut.writeFile(path.join(modelicaDirectory, file), content))
   classes.forEach(({ name, modelicaPath }) => logger.info(`Translated ${name} to ${path.join(modelicaDirectory, modelicaPath)}.`))
   references.forEach(({ name, status, file, usedBy, isExtensionBlock }) => {
     if (status === 'unresolved') {
@@ -479,9 +489,33 @@ function translateCxf (args, outDir) {
 }
 
 /**
+ * Format the Modelica files of the input classes, and copy the files 'package.order' of their packages.
+ *
+ * @param {Object} args arguments, see 'getArguments'
+ * @param {string} outDir output directory
+ */
+function formatFiles (args, outDir) {
+  const lookup = ut.createLookup(args.files)
+  for (const moFile of args.files.filter(file => !args.isExcluded(ut.getClassName(file)))) {
+    const output = path.join(outDir, OUTPUT_FOLDERS.formatted, ut.getClassPath(moFile))
+    try {
+      const onWarning = message => logger.warn(`${moFile}: ${message}`)
+      ut.writeFile(output, cf.formatCdlFile(moFile, { lookup, onWarning }))
+    } catch (e) {
+      logger.error(`${moFile} is not formatted: ${e.message}`)
+      process.exitCode = 1
+    }
+    const orderFile = path.join(path.dirname(moFile), 'package.order')
+    if (path.basename(moFile) === 'package.mo' && fs.existsSync(orderFile)) {
+      ut.writeFile(path.join(path.dirname(output), 'package.order'), fs.readFileSync(orderFile, 'utf8'))
+    }
+  }
+}
+
+/**
  * Run the program.
  */
-function main () {
+async function main () {
   const { args, warnings } = getArguments()
 
   try {
@@ -502,12 +536,16 @@ function main () {
   const outDir = path.resolve(args.directory)
   if (args.isCxf) {
     try {
-      translateCxf(args, outDir)
+      await translateCxf(args, outDir)
     } catch (e) {
       if (e.name !== 'CxfError') throw e
       logger.error(`${e.message}\nNo file was written.`)
       process.exitCode = 1
     }
+    return
+  }
+  if (args.outputs.includes('formatted')) {
+    formatFiles(args, outDir)
     return
   }
   if (args.outputs.includes('modelica')) {

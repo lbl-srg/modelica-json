@@ -140,9 +140,8 @@ const METADATA_KEYS = new Set(['modelicaFile', 'fullMoFilePath', 'checksum', 'or
 const PROFILES = Object.freeze({
   // What the S231 data carries, graphics included.
   s231: Object.freeze({ cxfLosses: Object.keys(CXF_LOSSES) }),
-  // What the CXF of this package carries without the source layout, which alone has the
-  // slices of a connection. Quantities are always compared by their QUDT quantity kind.
-  lossless: Object.freeze({ cxfLosses: ['arrayConnections', 'quantityKinds'] })
+  // What the CXF of this package carries. Quantities are always compared by their QUDT quantity kind.
+  lossless: Object.freeze({ cxfLosses: ['quantityKinds'] })
 })
 
 const BUILTIN_TYPES = new Set(['Real', 'Integer', 'Boolean', 'String'])
@@ -360,6 +359,7 @@ function normalizeClassModification (args, ctx) {
     // A modification `u.unit` next to `u(...)`: merge their arguments. Two
     // arguments of the same name that are not dotted, such as two
     // `propagate(...)` of a `__cdl` annotation, are kept apart.
+    // One that is repeated, such as the same `__cdl(...)`, says nothing more.
     const existing = out[key]
     if ((isDotted || dotted.has(key)) &&
       isPlainObject(existing?.modification) && isPlainObject(value?.modification) &&
@@ -369,8 +369,13 @@ function normalizeClassModification (args, ctx) {
       dotted.add(key)
       return
     }
+    const text = stableStringify(value)
     let n = 2
-    while (out[`${key}#${n}`] !== undefined) n++
+    if (stableStringify(existing) === text) return
+    while (out[`${key}#${n}`] !== undefined) {
+      if (stableStringify(out[`${key}#${n}`]) === text) return
+      n++
+    }
     out[`${key}#${n}`] = value
   }
   for (const arg of (Array.isArray(args) ? args : [args])) {

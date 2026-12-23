@@ -28,12 +28,10 @@
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
       "S231:label": "TestEvaluation_3",
-      "LBL:annotation": "(Icon(\n\tcoordinateSystem(preserveAspectRatio=false)), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))",
       "LBL:sourceFile": "FromModelica/TestEvaluation_3.mo",
       "LBL:uses": "Buildings(version=\"12.1.0\")",
       "S231:cdlLineNumStart": 2,
-      "S231:cdlLineNumEnd": 16,
-      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block TestEvaluation_3 \\\"Example for boolean parameter evaluation\\\"\",\"digest\":\"6364dfb0bc56296d\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"k1\"],\"line\":4,\"text\":\"parameter Boolean k1=true \\\"Constant output value\\\";\",\"digest\":\"f461be4c1feb2337\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"k2\"],\"line\":5,\"text\":\"parameter Boolean k2=not k1 \\\"Boolean parameter 2\\\";\",\"digest\":\"d605014cdfcbda35\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"con\"],\"line\":6,\"text\":\"Buildings.Controls.OBC.CDL.Logical.Sources.Constant con(final k=k2) if\\n       not k1\\n    \\\"Constant\\\"\\n    annotation (Placement(transformation(extent={{-10,10},{10,30}})));\",\"digest\":\"756a7f02c6ebac5d\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"con1\"],\"line\":10,\"text\":\"Buildings.Controls.OBC.CDL.Logical.Sources.Constant con1(final k=k1)\\n    \\\"Constant\\\"\\n    annotation (Placement(transformation(extent={{-8,-30},{12,-10}})));\",\"digest\":\"5ddb0b4d48a080f6\"},{\"text\":\"\\n\"},{\"part\":\"annotation\",\"line\":13,\"text\":\"annotation (\\n    Icon(coordinateSystem(preserveAspectRatio=false)),\\n    Diagram(coordinateSystem(preserveAspectRatio=false)));\",\"digest\":\"7bd3450a49ba86e6\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":16,\"text\":\"end TestEvaluation_3;\"},{\"text\":\"\\n\"}]"
+      "S231:cdlLineNumEnd": 16
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_3.con",
@@ -47,7 +45,6 @@
       },
       "S231:isConditionalComponent": true,
       "S231:label": "con",
-      "LBL:annotation": "(Placement(transformation(extent={{-10,10},{10,30}})))",
       "S231:cdlLineNumStart": 6,
       "S231:cdlLineNumEnd": 9
     },
@@ -66,7 +63,6 @@
         "@id": "ex:FromModelica.TestEvaluation_3.con1.k"
       },
       "S231:label": "con1",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,-30},{12,-10}})))",
       "S231:cdlLineNumStart": 10,
       "S231:cdlLineNumEnd": 12
     },

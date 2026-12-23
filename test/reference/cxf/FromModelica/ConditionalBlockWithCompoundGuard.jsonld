@@ -59,8 +59,7 @@
       "LBL:sourceFile": "FromModelica/ConditionalBlockWithCompoundGuard.mo",
       "LBL:uses": "Buildings(version=\"12.1.0\")",
       "S231:cdlLineNumStart": 2,
-      "S231:cdlLineNumEnd": 39,
-      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block ConditionalBlockWithCompoundGuard\\n  \\\"A block whose instances are guarded by compound conditions\\\"\",\"digest\":\"5c04f823f714e54a\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"have_a\"],\"line\":4,\"text\":\"parameter Boolean have_a = true \\\"First flag\\\";\",\"digest\":\"f19f338b9db0fd23\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"have_b\"],\"line\":5,\"text\":\"parameter Boolean have_b = false \\\"Second flag\\\";\",\"digest\":\"1e744d8f5f3d52e8\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"have_c\"],\"line\":6,\"text\":\"parameter Boolean have_c = true \\\"Third flag\\\";\",\"digest\":\"868ecd9c099fe243\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"k\"],\"line\":7,\"text\":\"parameter Integer k = 1 \\\"Threshold\\\";\",\"digest\":\"ded7f5abdc647b13\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"absNot\"],\"line\":9,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs absNot if not have_a\\n    \\\"Guarded by a negation\\\"\\n    annotation (Placement(transformation(extent={{-8,50},{12,70}})));\",\"digest\":\"17845d2cad9f6a36\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"absAnd\"],\"line\":12,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs absAnd if have_a and have_b\\n    \\\"Guarded by a conjunction\\\"\\n    annotation (Placement(transformation(extent={{-8,20},{12,40}})));\",\"digest\":\"f9dd6ef70de7f679\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"absCmp\"],\"line\":15,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs absCmp if k > 0\\n    \\\"Guarded by a comparison\\\"\\n    annotation (Placement(transformation(extent={{-8,-10},{12,10}})));\",\"digest\":\"cd26f9dccdbbe446\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"absGrouped\"],\"line\":18,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs absGrouped if (have_a or have_b) and have_c\\n    \\\"Guarded by a parenthesised disjunction; without the parentheses and binds tighter and the meaning changes\\\"\\n    annotation (Placement(transformation(extent={{-8,-40},{12,-20}})));\",\"digest\":\"37b94a1df4ec0196\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"absGroupedOr\"],\"line\":21,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs absGroupedOr if (have_a and have_b) or have_c\\n    \\\"Guarded by a parenthesised conjunction under a disjunction\\\"\\n    annotation (Placement(transformation(extent={{-8,-70},{12,-50}})));\",\"digest\":\"31a201b16a423f30\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"absProduct\"],\"line\":24,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs absProduct if (k + 1)*k > 0\\n    \\\"Guarded by a group inside a product\\\"\\n    annotation (Placement(transformation(extent={{-8,-100},{12,-80}})));\",\"digest\":\"cd336615c6f56ae1\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"absPower\"],\"line\":27,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs absPower if (k + 1)^2 > k\\n    \\\"Guarded by a group raised to a power\\\"\\n    annotation (Placement(transformation(extent={{-8,-130},{12,-110}})));\",\"digest\":\"9cee68b30400f4bc\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"absNegated\"],\"line\":30,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs absNegated if -(k + 1) < 0\\n    \\\"Guarded by a negated group, which carries a leading sign\\\"\\n    annotation (Placement(transformation(extent={{-8,-160},{12,-140}})));\",\"digest\":\"f05a7dda2b4c2ef2\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"absSubtracted\"],\"line\":33,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs absSubtracted if k - (k + 1) < 0\\n    \\\"Guarded by a group subtracted from a term\\\"\\n    annotation (Placement(transformation(extent={{-8,-190},{12,-170}})));\",\"digest\":\"a675b7bd70b3b345\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"absNotRelation\"],\"line\":36,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Abs absNotRelation if not k > 0\\n    \\\"Guarded by a negated relation\\\"\\n    annotation (Placement(transformation(extent={{-8,-220},{12,-200}})));\",\"digest\":\"60a7339aa60ac068\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":39,\"text\":\"end ConditionalBlockWithCompoundGuard;\"},{\"text\":\"\\n\"}]"
+      "S231:cdlLineNumEnd": 39
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithCompoundGuard.absAnd",
@@ -71,7 +70,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,20},{12,40}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "absAnd",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,20},{12,40}})))",
       "S231:cdlLineNumStart": 12,
       "S231:cdlLineNumEnd": 14
     },
@@ -84,7 +82,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,-10},{12,10}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "absCmp",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,-10},{12,10}})))",
       "S231:cdlLineNumStart": 15,
       "S231:cdlLineNumEnd": 17
     },
@@ -97,7 +94,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,-40},{12,-20}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "absGrouped",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,-40},{12,-20}})))",
       "S231:cdlLineNumStart": 18,
       "S231:cdlLineNumEnd": 20
     },
@@ -110,7 +106,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,-70},{12,-50}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "absGroupedOr",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,-70},{12,-50}})))",
       "S231:cdlLineNumStart": 21,
       "S231:cdlLineNumEnd": 23
     },
@@ -123,7 +118,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,-160},{12,-140}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "absNegated",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,-160},{12,-140}})))",
       "S231:cdlLineNumStart": 30,
       "S231:cdlLineNumEnd": 32
     },
@@ -136,7 +130,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,50},{12,70}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "absNot",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,50},{12,70}})))",
       "S231:cdlLineNumStart": 9,
       "S231:cdlLineNumEnd": 11
     },
@@ -149,7 +142,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,-220},{12,-200}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "absNotRelation",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,-220},{12,-200}})))",
       "S231:cdlLineNumStart": 36,
       "S231:cdlLineNumEnd": 38
     },
@@ -162,7 +154,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,-130},{12,-110}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "absPower",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,-130},{12,-110}})))",
       "S231:cdlLineNumStart": 27,
       "S231:cdlLineNumEnd": 29
     },
@@ -175,7 +166,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,-100},{12,-80}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "absProduct",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,-100},{12,-80}})))",
       "S231:cdlLineNumStart": 24,
       "S231:cdlLineNumEnd": 26
     },
@@ -188,7 +178,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,-190},{12,-170}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "absSubtracted",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,-190},{12,-170}})))",
       "S231:cdlLineNumStart": 33,
       "S231:cdlLineNumEnd": 35
     },

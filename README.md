@@ -214,7 +214,7 @@ When the control block is redeclared in an extends clause, the redeclared type m
 
 To keep the translation focused on the control sequence, the parser does not instantiate the whole dependency tree of the Modelica model with the output `cxf` alone. Classes from the Buildings library or the Modelica Standard Library are skipped unless they belong to a Templates, Examples or Controls package, so non-control components such as a fan from Buildings.Fluid are not parsed. User defined classes are always parsed.
 
-Besides the S231 data, the CXF of each class contains `LBL:` properties that other tools can ignore. One of them, `LBL:sourceLayout`, holds the full text of the Modelica file, including its comments, so that it can be restored from the CXF. Remove the `LBL:` properties from a CXF file before sharing it if the source text should not be shared. See [CXF Namespaces & Schema Extensions](docs/cxf-namespaces.md).
+Besides the S231 data, the CXF of each class contains `LBL:` properties that other tools can ignore. They hold what CDL has and S231 has no term for, such as comments and `Dialog` annotations. The CXF has no copy of the Modelica source. See [CXF Namespaces & Schema Extensions](docs/cxf-namespaces.md).
 
 #### Translating CXF to CDL
 
@@ -222,7 +222,7 @@ Besides the S231 data, the CXF of each class contains `LBL:` properties that oth
 node app.js -i <path of a .jsonld file, or of a directory of them> -d <output directory>
 ```
 
-This writes a `.mo` file for each class, and the `package.mo` and `package.order` of its packages, to `<output directory>/modelica/`. If the CXF was exported by modelica-json and not changed since, the `.mo` files are byte-identical to the original ones. CXF of other tools is translated from its S231 data. If any file cannot be translated, nothing is written, and the exit code is 1. See [CXF-to-CDL Translator](docs/cxf-to-cdl-translation.md) for the options, the warnings and the JavaScript API.
+This writes a `.mo` file for each class, and the `package.mo` and `package.order` of its packages, to `<output directory>/modelica/`. The files are formatted. If the CDL was formatted in the same way before it was exported, with `-o formatted`, the `.mo` files are byte-identical to it. CXF of other tools is translated from its S231 data. If any file cannot be translated, nothing is written, and the exit code is 1. See [CXF-to-CDL Translator](docs/cxf-to-cdl-translation.md) for the options, the warnings and the JavaScript API.
 
 Examples of models that can be exported this way are provided in test/ModelicaMode. They include templates that redeclare their controller in an extends clause (VAVBoxCoolingOnly and VAVBoxCoolingOnlyOpenLoop) and models that instantiate a control block directly or through a sub-model (ModelWithControlsBlock and ModelWithControlsBlock2).
 

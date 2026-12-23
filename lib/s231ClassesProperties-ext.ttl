@@ -44,10 +44,9 @@ S231_SSPC:BlockExtensionShape
     sh:maxCount 1 ;
   ] ;
   sh:property [
-    sh:path LBL:sourceLayout ;
-    rdfs:comment "JSON-serialized layout of the CDL source" ;
+    sh:path LBL:comment ;
+    rdfs:comment "Modelica comments of the class" ;
     sh:datatype xsd:string ;
-    sh:maxCount 1 ;
   ] ;
   sh:property [
     sh:path LBL:packageOrder ;
@@ -221,7 +220,7 @@ LBL:hasSIType
 LBL:connectionDetail
   a rdf:Property ;
   rdfs:label "connection detail" ;
-  rdfs:comment "JSON-serialized description and Line(...) annotation for a connect clause, keyed by endpoint names, for lossless round-trip translation" ;
+  rdfs:comment "JSON-serialized connect clause: its endpoints, its position among the connect clauses, the pairs of connectors for a clause between arrays, and its description, Line(...) annotation and comment. The connections themselves are S231:isConnectedTo, without which the clause is not written." ;
   rdfs:domain S231:Block ;
   rdfs:range xsd:string ;
 .
@@ -233,11 +232,17 @@ LBL:sourceFile
   rdfs:range xsd:string ;
 .
 
-LBL:sourceLayout
+LBL:comment
   a rdf:Property ;
-  rdfs:label "source layout" ;
-  rdfs:comment "JSON-serialized list of the parts of the CDL source of a class, in order: the text of each declaration and connect clause, and the white space and comments between them. Each text has a digest of the S231 data that it was exported with, and only applies while the S231 data has this digest." ;
+  rdfs:label "comment" ;
+  rdfs:comment "Modelica comments (// or /* */) that precede a class or the declaration of a component in the CDL source" ;
   rdfs:range xsd:string ;
+.
+
+LBL:containsClass
+  a rdf:Property ;
+  rdfs:label "contains class" ;
+  rdfs:comment "Class that is defined in the CDL source of this class, and has only base classes and annotations, such as a class with documentation in a package" ;
 .
 
 LBL:packageOrder

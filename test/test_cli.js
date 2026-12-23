@@ -158,6 +158,14 @@ mo.describe('app.js', function () {
       as.equal(files.length, 18, files.join('\n'))
       as.ok(files.includes(join('Buildings', 'Controls', 'OBC', 'CDL', 'Reals', 'Hysteresis.jsonld')))
     })
+    mo.it('does not export the Modelica classes that implement an elementary block', function () {
+      const dir = makeTempDir()
+      // It uses Buildings.Utilities.Time.CalendarTime, which has equations and algorithms.
+      const result = runApp(['-i', join(getCdlDir(), 'Reals', 'Sources', 'CalendarTime.mo'), '-o', 'cxf', '-d', dir])
+      as.equal(result.status, 0, result.output)
+      as.deepEqual(listFiles(join(dir, 'cxf')), [join('Buildings', 'Controls', 'OBC', 'CDL', 'Reals', 'Sources', 'CalendarTime.jsonld')])
+      as.ok(!result.output.includes('does not record'), result.output)
+    })
     mo.it('exports a CDL-compliant class and the composite blocks it uses', function () {
       const dir = makeTempDir()
       const result = runApp(['-i', join(fromModelica, 'BlockWithBlock1.mo'), '-o', 'cxf', '-d', dir])

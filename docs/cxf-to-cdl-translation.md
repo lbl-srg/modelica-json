@@ -47,15 +47,37 @@ generated against (`LBL:version`, `LBL:uses`).
 
 ## Byte-identical round trip (EQ-1)
 
-CDL → CXF → CDL gives the same bytes, including the order, the comments and
-the line breaks, if the CXF was exported by this package and not changed. See
-"The source layout" in [cxf-namespaces.md](cxf-namespaces.md).
+CXF is a graph of data, and has no copy of the CDL source. CDL that is
+formatted first comes back from CXF with the same bytes:
 
-If the CXF was changed after it was exported, the parts that changed are
-written from the S231 data, and the rest of the file is kept. A component or
-connection that was added goes to the end of its section.
+```bash
+node app.js -i A/B.mo -o formatted -d out        # out/formatted/A/B.mo
+node app.js -i out/formatted/A/B.mo -o cxf -d out  # out/cxf/A/B.jsonld
+node app.js -i out/cxf/A/B.jsonld -d out         # out/modelica/A/B.mo, the same bytes as out/formatted/A/B.mo
+```
 
-Without the source layout, as for the CXF of another tool:
+CDL that isn't formatted comes back as its formatted version. The file of the
+author itself is not restored.
+
+The format (`lib/cdlFormat.js`) has two parts:
+
+- **The normal form** writes what means the same in the same way: public before
+  protected declarations, `extends` first, one component per declaration,
+  arguments of modifications and annotations sorted by name, class names with
+  all their packages, numbers in their shortest form,
+  `each unit="K"` for `unit=fill("K", n)`, and comments before the declaration
+  or connect clause that they belong to. The order of the declarations and
+  of the connect clauses is kept.
+- **The layout** (`lib/cdlLayout.js`: line breaks, indentation and blanks) only
+  changes white space. Each declaration, equation and annotation starts on a
+  line of its own. What fits on a line of 80 characters stays on it, and the
+  arguments of what doesn't fit get a line each. Strings, such as the HTML of
+  the documentation, are not changed.
+
+What the CXF records only for this, and not with an `S231:` term, are the
+comments, the order of the connections, and the annotations that S231 has no
+term for, see [cxf-namespaces.md](cxf-namespaces.md). Without these, as for the
+CXF of another tool:
 
 - **Order (D-2, D-3):** constants, parameters, inputs, outputs and blocks, each
   in the order of the CXF, then the connections in the order of the CXF.
@@ -75,7 +97,6 @@ const { modelica, warnings } = cxfToModelicaWithWarnings(cxf, {
   source: text,           // content of the CXF file, for the line numbers in the messages
   fileName: 'A.jsonld',   // for the messages
   validate: true,         // reject S231 terms that don't exist
-  sourceLayout: true,     // use LBL:sourceLayout
   autoLayout: true,       // place the components without graphics
   connectionLines: true   // draw the connections without a line
 })
@@ -105,10 +126,8 @@ of the class to a node that is not defined (ER-3).
 | `lost-property` | A property has no CDL equivalent (ER-2). |
 | `missing-graphics` | A component has no `S231:graphics`. |
 | `extension-block` | An extension block is written as a reference to its FMU (`S231:hasFmuPath`), or it has none (FR-13). |
-| `source-changed` | A part was changed after the export, so its format and comments are lost. |
-| `stale-annotation` | `LBL:annotation` differs from the S231 properties, which are used. |
-| `invalid-layout` | `LBL:sourceLayout` or `LBL:connectionDetail` can't be read, and is ignored. |
-| `not-in-s231` | The source has code that S231 doesn't record, such as an equation. It is copied from the source layout. |
+| `stale-annotation` | The `__cdl` entries of `LBL:annotation` differ from the S231 properties, which are used. |
+| `invalid-detail` | An `LBL:connectionDetail` can't be read, and is ignored. |
 | `label-not-name` | The label of a component is not the name in its id, which is used. |
 | `inner-block` | The blocks inside of an instance of a composite block are not written. |
 | `unordered-values` | A parameter has several values, whose order JSON-LD doesn't define. |
@@ -155,19 +174,18 @@ What another tool can write differently from this package:
 ## Known limits
 
 - CXF records a connection between arrays, such as `connect(con[1, :].y, y)`,
-  as one connection per pair of elements. Only `LBL:sourceLayout` has the
+  as one connection per pair of elements. Only `LBL:connectionDetail` has the
   original clause, so without it, one `connect` clause per pair is written.
-- The classes of a file that is not encoded in UTF-8, or that stores several
-  classes, are exported without a source layout, with a warning. Neither
-  occurs in `Buildings.Controls.OBC` of Buildings 12.1.0
-  (`test/roundtrip/byteIdentical.js`).
+- An equation or an algorithm is not recorded, nor is a class in a class that has
+  more than base classes and annotations. The export warns about them.
+- The classes that only the implementation of a CDL elementary block uses, such as
+  `Buildings.Utilities.Time.CalendarTime`, are not exported.
 - S231 doesn't record the order of the literals of an enumeration, on which
   `Integer(x)` and `x < y` depend. The export adds it as `LBL:literalIndex`.
   Literals without it, as in the CXF of another tool, are written last, in the
   order of the nodes in the file, with a `literal-order` warning.
 - An attribute of an array, such as `unit=fill("K", n)` or `each unit="K"`, is
-  exported as the value of one element. Without `LBL:sourceLayout`, it is
-  written with `each`. A `fill` of an expression, such as `fill(2*k, n)`, is
+  exported as the value of one element, and is written with `each`. A `fill` of an expression, such as `fill(2*k, n)`, is
   not exported.
 - A package that is stored in a directory and has no `LBL:sourceFile` is
   written as a `package.mo`, also if its source was a file of its own.
@@ -176,6 +194,3 @@ What another tool can write differently from this package:
 - The export types the packages of CDL that hold elementary blocks, such as
   `CDL.Reals.Sources`, as `S231:ElementaryBlock` and `S231:Package`. The
   translator writes a package for a node of type `S231:Package`.
-- A file with a nested class, such as `Buildings.Controls.OBC.UsersGuide`,
-  has the label and the annotation of both classes on one node. Without
-  `LBL:sourceLayout`, it can come back with the name of the nested class.

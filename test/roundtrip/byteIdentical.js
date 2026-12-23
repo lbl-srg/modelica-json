@@ -2,14 +2,15 @@
 'use strict'
 /**
  * Byte-identical round trip of library code (EQ-1 of lbl-srg/obc#174): does
- * CDL -> CXF -> CDL give the same files?
+ * formatted CDL -> CXF -> CDL give the same files? The CXF has no copy of the source.
  *
  * For a package of a Modelica library (by default Buildings.Controls.OBC), this script
  *
- *  1. exports the package to CXF with app.js (`-o cxf`), without the
- *     Validation packages;
- *  2. translates the CXF back to Modelica with app.js;
- *  3. compares each file that is written with the file of the library, byte
+ *  1. formats the package (lib/cdlFormat.js), without the Validation packages, and
+ *     checks with cdlEquivalence.js that each formatted file means the same as its source;
+ *  2. exports the formatted package to CXF with app.js (`-o cxf`);
+ *  3. translates the CXF back to Modelica with app.js;
+ *  4. compares each file that is written with the formatted file, byte
  *     for byte, as follows:
  *     - a class file `A/B.mo`: always;
  *     - `package.mo` of a package that was exported (`package.jsonld` exists):
@@ -24,7 +25,7 @@
  * not translated (an elementary CDL block, or a CDL connector, whose CXF is
  * empty: neither is ever translated), not exported (with the reason that the
  * export gives) or translation failed. The script exits with 1 if a file
- * differs or a translation fails.
+ * differs, a translation fails, or a formatted file is not equivalent to its source.
  *
  * Unlike `npm test`, this needs the library, so it is run by hand. See
  * README.md here.
@@ -43,8 +44,10 @@
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const { spawnSync } = require('child_process')
+const { fork, spawnSync } = require('child_process')
 const { readClasses } = require('../../lib/cxfPackage.js')
+const { formatCdlFile } = require('../../lib/cdlFormat.js')
+const { createLookup, isCdlElementaryClass } = require('../../lib/util.js')
 
 const REPO = path.join(__dirname, '..', '..')
 const APP = path.join(REPO, 'app.js')
@@ -93,8 +96,43 @@ function makeWorkDirectory (work) {
   return work
 }
 
-function runApp (args, cwd) {
-  const result = spawnSync(process.execPath, [APP, ...args], { cwd, encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, FORCE_COLOR: '0' } })
+/**
+ * Formats the classes of a package into `outputRoot`, and links the rest of the library there, so that it can be exported.
+ *
+ * @returns {Promise<{file: string, error: string|undefined, warnings: string[]}[]>} see formatWorker.js
+ */
+async function formatPackage (libraryRoot, packagePath, outputRoot) {
+  // The packages that contain the exported one are directories, and all else is a link to the library.
+  let [from, to] = [libraryRoot, outputRoot]
+  const names = packagePath.split(path.sep)
+  names.forEach((name, i) => {
+    from = path.join(from, name)
+    to = path.join(to, name)
+    fs.mkdirSync(to, { recursive: true })
+    if (i === names.length - 1) return
+    for (const entry of fs.readdirSync(from)) if (entry !== names[i + 1]) fs.symlinkSync(path.join(from, entry), path.join(to, entry))
+  })
+  const files = listLibraryClasses(libraryRoot, packagePath)
+  // The elementary blocks are not translated, and used as they are.
+  const isElementary = (file) => isCdlElementaryClass(nameOf(file))
+  for (const file of [...files.filter(isElementary), ...listFiles(from).filter((f) => path.basename(f) === 'package.order').map((f) => path.join(packagePath, f))]) {
+    fs.mkdirSync(path.dirname(path.join(outputRoot, file)), { recursive: true })
+    fs.copyFileSync(path.join(libraryRoot, file), path.join(outputRoot, file))
+  }
+  const formatted = files.filter((file) => !isElementary(file))
+  const n = Math.max(1, Math.min(4, os.availableParallelism() - 1))
+  const results = await Promise.all(Array.from({ length: n }, (_, i) => new Promise((resolve, reject) => {
+    const worker = fork(path.join(__dirname, 'formatWorker.js'))
+    worker.once('message', resolve).once('error', reject)
+      .once('exit', (code) => { if (code !== 0) reject(new Error(`formatWorker.js failed with exit code ${code}`)) })
+    worker.send({ files: formatted.filter((_, k) => k % n === i), libraryRoot, outputRoot })
+  })))
+  return results.flat()
+}
+
+function runApp (args, cwd, modelicaPath = process.env.MODELICAPATH) {
+  const env = { ...process.env, FORCE_COLOR: '0', MODELICAPATH: modelicaPath }
+  const result = spawnSync(process.execPath, [APP, ...args], { cwd, encoding: 'utf8', maxBuffer: 1 << 28, env })
   // eslint-disable-next-line no-control-regex
   const output = (result.stdout + result.stderr).replace(/\x1b\[[0-9;]*m/g, '')
   return { status: result.status, output }
@@ -132,7 +170,7 @@ function nameOf (file) {
 
 /** The first lines of a unified diff of two files. */
 function shortDiff (expected, actual, maxLines) {
-  const result = spawnSync('diff', ['-u', '--label', 'library', '--label', 'round trip', expected, actual], { encoding: 'utf8' })
+  const result = spawnSync('diff', ['-u', '--label', 'formatted source', '--label', 'round trip', expected, actual], { encoding: 'utf8' })
   if (result.error === undefined && result.stdout) {
     const lines = result.stdout.split('\n')
     return lines.slice(0, maxLines).join('\n') + (lines.length > maxLines ? `\n... (${lines.length - maxLines} more lines)` : '')
@@ -160,29 +198,38 @@ function expectedPackageOrder (libraryDir, outputDir) {
   return { text: kept.map((name) => `${name}\n`).join(''), omitted: names.filter((name) => !kept.includes(name)) }
 }
 
-function main () {
+async function main () {
   const opts = parseArgs(process.argv.slice(2))
   const top = opts.package.split('.')[0]
-  const libraryRoot = findLibrary(top)
+  const sourceRoot = findLibrary(top)
   const packagePath = path.join(...opts.package.split('.'))
-  if (!fs.existsSync(path.join(libraryRoot, packagePath, 'package.mo'))) {
-    console.error(`${opts.package} is not a package stored in a directory of ${libraryRoot}.`)
+  if (!fs.existsSync(path.join(sourceRoot, packagePath, 'package.mo'))) {
+    console.error(`${opts.package} is not a package stored in a directory of ${sourceRoot}.`)
     process.exit(2)
   }
   const work = makeWorkDirectory(opts.work)
   const cxfDir = path.join(work, 'cxf')
   const moDir = path.join(work, 'modelica')
-  console.log(`Library:   ${path.join(libraryRoot, top)}`)
+  console.log(`Library:   ${path.join(sourceRoot, top)}`)
   console.log(`Package:   ${opts.package}`)
   console.log(`Directory: ${work}`)
 
-  // 1. Export
+  // 1. Format
   let start = Date.now()
-  const exported = runApp(['-i', opts.package, '-o', 'cxf', '--exclude', '**.Validation', '-d', work], work)
+  const libraryRoot = path.join(work, 'formatted')
+  const formatted = await formatPackage(sourceRoot, packagePath, libraryRoot)
+  const notFormatted = formatted.filter(({ error }) => error !== undefined)
+  console.log(`Format:    ${formatted.length} files, ${notFormatted.length} not equivalent to their source, ${((Date.now() - start) / 1000).toFixed(0)} s (formatted)`)
+
+  // 2. Export
+  start = Date.now()
+  const modelicaPath = [libraryRoot, ...(process.env.MODELICAPATH ?? '').split(path.delimiter).filter(Boolean).map((p) => path.resolve(p))
+    .filter((p) => p !== sourceRoot)].join(path.delimiter)
+  const exported = runApp(['-i', opts.package, '-o', 'cxf', '--exclude', '**.Validation', '-d', work], work, modelicaPath)
   fs.writeFileSync(path.join(work, 'export.log'), exported.output)
   const exportErrors = readExportErrors(exported.output)
-  const noLayout = [...exported.output.matchAll(/warn:\s+(\S+\.mo) (is not encoded in UTF-8|does not store exactly one class)/g)]
-    .map(([, file, reason]) => ({ file: path.relative(libraryRoot, file), reason }))
+  const lost = [...new Set([...exported.output.matchAll(/CXF does not record a part of (.*)/g)].map(([, text]) => text.replace(`${libraryRoot}${path.sep}`, '').replace(`${sourceRoot}${path.sep}`, '')))]
+    .filter((text) => !isCdlElementaryClass(nameOf(text.split(/, line |: /)[0])))
   const cxfFiles = listFiles(cxfDir).filter((f) => f.endsWith('.jsonld'))
   console.log(`Export:    ${cxfFiles.length} CXF files, ${exportErrors.size} classes rejected, ${((Date.now() - start) / 1000).toFixed(0)} s (export.log)`)
   if (cxfFiles.length === 0) {
@@ -190,13 +237,13 @@ function main () {
     process.exit(1)
   }
 
-  // 2. Translation. If a file can't be translated, app.js writes nothing, so the
+  // 3. Translation. If a file can't be translated, app.js writes nothing, so the
   // files that the messages name are moved away, and the others translated again.
   start = Date.now()
   const failed = new Map()
   let translated
   for (;;) {
-    translated = runApp(['-i', cxfDir, '-d', work], work)
+    translated = runApp(['-i', cxfDir, '-d', work], work, modelicaPath)
     if (translated.status === 0) break
     const named = [...new Set([...translated.output.matchAll(/\((\/[^():]+\.jsonld)(?::\d+)?\)/g)].map(([, file]) => file))]
       .filter((file) => file.startsWith(cxfDir + path.sep) && fs.existsSync(file))
@@ -213,7 +260,7 @@ function main () {
   fs.writeFileSync(path.join(work, 'translation.log'), translated.output)
   console.log(`Translate: status ${translated.status}, ${failed.size} CXF files that can't be translated, ${((Date.now() - start) / 1000).toFixed(1)} s (translation.log)`)
 
-  // 3. Comparison
+  // 4. Comparison
   const report = []
   const add = (entry) => report.push(entry)
   const compare = (relative, kind, expected = path.join(libraryRoot, relative), note) => {
@@ -226,6 +273,7 @@ function main () {
   }
   const written = translated.status === 0 ? listFiles(moDir) : []
   const tmp = fs.mkdtempSync(path.join(work, 'expected-'))
+  const lookup = createLookup([path.join(sourceRoot, packagePath, 'package.mo')])
   for (const relative of written) {
     const dir = path.dirname(relative)
     const isExportedPackage = fs.existsSync(path.join(cxfDir, dir, 'package.jsonld'))
@@ -237,14 +285,22 @@ function main () {
         add({ name: nameOf(dir), file: relative, kind: 'package.order', status: 'differs', diff: 'The library has no such file.' })
         continue
       }
-      const { text, omitted } = expectedPackageOrder(path.join(libraryRoot, dir), path.join(moDir, dir))
+      const { text, omitted } = expectedPackageOrder(path.join(sourceRoot, dir), path.join(moDir, dir))
       const expected = path.join(tmp, relative)
       fs.mkdirSync(path.dirname(expected), { recursive: true })
       fs.writeFileSync(expected, text)
       compare(relative, 'package.order', expected, omitted.length > 0 ? `without ${omitted.join(', ')}` : undefined)
       report[report.length - 1].name = nameOf(dir)
     } else if (relative.endsWith('.mo')) {
-      compare(relative, 'class')
+      if (relative.startsWith(packagePath + path.sep)) {
+        compare(relative, 'class')
+        continue
+      }
+      // A class of another package that is used was exported from the library itself, so it is formatted here.
+      const expected = path.join(tmp, relative)
+      fs.mkdirSync(path.dirname(expected), { recursive: true })
+      fs.writeFileSync(expected, formatCdlFile(path.join(sourceRoot, relative), { lookup }))
+      compare(relative, 'class', expected, 'exported without formatting it first')
     }
   }
   // The exported classes that aren't written, and the classes of the package that aren't exported
@@ -269,7 +325,7 @@ function main () {
   }
   fs.rmSync(tmp, { recursive: true })
 
-  // 4. Report
+  // 5. Report
   report.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0))
   const count = (status, kind) => report.filter((e) => e.status === status && (kind === undefined || e.kind === kind)).length
   const order = ['differs', 'translation failed', 'not exported', 'not translated', 'identical']
@@ -284,9 +340,13 @@ function main () {
       if (e.diff) console.log(e.diff.split('\n').map((line) => `      ${line}`).join('\n'))
     }
   }
-  if (noLayout.length > 0) {
-    console.log(`\nEXPORTED WITHOUT SOURCE LAYOUT (${noLayout.length})`)
-    for (const { file, reason } of noLayout) console.log(`  ${file}: ${reason}`)
+  if (notFormatted.length > 0) {
+    console.log(`\nNOT EQUIVALENT AFTER FORMATTING (${notFormatted.length})`)
+    for (const { file, error } of notFormatted) console.log(`  ${file}: ${error}`)
+  }
+  if (lost.length > 0) {
+    console.log(`\nNOT RECORDED BY THE CXF (${lost.length}), according to the export`)
+    for (const text of lost) console.log(`  ${text}`)
   }
   console.log('\nSummary')
   console.log(`  class files:   ${count('identical', 'class')} identical, ${count('differs', 'class')} differ`)
@@ -295,12 +355,12 @@ function main () {
   console.log(`  not translated (elementary CDL blocks and connectors): ${count('not translated')}`)
   console.log(`  not exported: ${count('not exported')}`)
   console.log(`  translation failed: ${count('translation failed')}`)
-  console.log(`  exported without source layout: ${noLayout.length}`)
+  console.log(`  not equivalent after formatting: ${notFormatted.length}`)
   if (opts.json !== null) {
-    fs.writeFileSync(opts.json, JSON.stringify({ package: opts.package, library: path.join(libraryRoot, top), date: new Date().toISOString(), noLayout, report }, null, 2) + '\n')
+    fs.writeFileSync(opts.json, JSON.stringify({ package: opts.package, library: path.join(sourceRoot, top), date: new Date().toISOString(), notFormatted, lost, report }, null, 2) + '\n')
   }
-  const ok = count('differs') === 0 && count('translation failed') === 0
-  console.log(ok ? '\nCDL -> CXF -> CDL is byte-identical.' : '\nCDL -> CXF -> CDL is not byte-identical.')
+  const ok = count('differs') === 0 && count('translation failed') === 0 && notFormatted.length === 0
+  console.log(ok ? '\nFormatted CDL -> CXF -> CDL is byte-identical.' : '\nFormatted CDL -> CXF -> CDL is not byte-identical for all files.')
   process.exit(ok ? 0 : 1)
 }
 

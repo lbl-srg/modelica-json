@@ -29,16 +29,15 @@
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
       "S231:label": "TestEvaluation_2",
-      "LBL:annotation": "(Icon(\n\tcoordinateSystem(preserveAspectRatio=false)), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)), uses(\n\tBuildings(\n\tversion=\"8.0.0\")))",
+      "LBL:annotation": "(uses(\n\tBuildings(\n\tversion=\"8.0.0\")))",
       "LBL:connectionDetail": [
-        "{\"from\":\"hys.u\",\"to\":\"u\",\"annotation\":\"(Line(color={0,0,127},points={{-12,0},{-120,0}}))\"}",
-        "{\"from\":\"hys.y\",\"to\":\"y\",\"annotation\":\"(Line(color={255,0,255},points={{12,0},{120,0}}))\"}"
+        "{\"from\":\"hys.u\",\"to\":\"u\",\"order\":1,\"annotation\":\"(Line(color={0,0,127},points={{-12,0},{-120,0}}))\"}",
+        "{\"from\":\"hys.y\",\"to\":\"y\",\"order\":2,\"annotation\":\"(Line(color={255,0,255},points={{12,0},{120,0}}))\"}"
       ],
       "LBL:sourceFile": "FromModelica/TestEvaluation_2.mo",
       "LBL:uses": "Buildings(version=\"12.1.0\")",
       "S231:cdlLineNumStart": 2,
-      "S231:cdlLineNumEnd": 28,
-      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block TestEvaluation_2 \\\"Example for real parameter evaluation\\\"\",\"digest\":\"1af5e92617a93a24\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"uLow\"],\"line\":3,\"text\":\"parameter Real uLow(min=0) = 0.5 \\\"if y=true and u<uLow, switch to y=false\\\";\",\"digest\":\"6f68ffb6c9363c36\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"uHigh\"],\"line\":4,\"text\":\"parameter Real uHigh = 2*uLow \\\"if y=false and u>uHigh, switch to y=true\\\";\",\"digest\":\"82c2cbfb3f37d22e\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"u\"],\"line\":6,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput u \\\"Real input signal\\\"\\n    annotation (Placement(transformation(extent={{-140,-20},{-100,20}}),\\n        iconTransformation(extent={{-118,-20},{-78,20}})));\",\"digest\":\"57982d9a52d36267\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"y\"],\"line\":9,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.BooleanOutput y\\n    \\\"Boolean output signal\\\"\\n    annotation (Placement(transformation(extent={{100,-20},{140,20}}),\\n        iconTransformation(extent={{80,-20},{120,20}})));\",\"digest\":\"a212f7cca5a56b05\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"hys\"],\"line\":14,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Hysteresis hys(\\n    final uLow=uLow,\\n    uHigh=uHigh)\\n    annotation (Placement(transformation(extent={{-10,-10},{10,10}})));\",\"digest\":\"7eb2b49e02198715\"},{\"text\":\"\\n\\n\"},{\"part\":\"section\",\"name\":\"equation\",\"line\":19,\"text\":\"equation\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"hys.u\",\"to\":\"u\",\"line\":20,\"text\":\"connect(hys.u, u)\\n    annotation (Line(points={{-12,0},{-120,0}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"hys.y\",\"to\":\"y\",\"line\":22,\"text\":\"connect(hys.y, y)\\n    annotation (Line(points={{12,0},{120,0}}, color={255,0,255}));\"},{\"text\":\"\\n\"},{\"part\":\"annotation\",\"line\":24,\"text\":\"annotation (\\n    Icon(coordinateSystem(preserveAspectRatio=false)),\\n    Diagram(coordinateSystem(preserveAspectRatio=false)),\\n    uses(Buildings(version=\\\"8.0.0\\\")));\",\"digest\":\"aa83981dfa8da6bc\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":28,\"text\":\"end TestEvaluation_2;\"},{\"text\":\"\\n\"}]"
+      "S231:cdlLineNumEnd": 28
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_2.hys",
@@ -60,7 +59,6 @@
         }
       ],
       "S231:label": "hys",
-      "LBL:annotation": "(Placement(transformation(extent={{-10,-10},{10,10}})))",
       "S231:cdlLineNumStart": 14,
       "S231:cdlLineNumEnd": 17
     },
@@ -92,7 +90,6 @@
       "S231:description": "Real input signal",
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-118,-20},{-78,20}}))",
       "S231:label": "u",
-      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-118,-20},{-78,20}})))",
       "S231:cdlLineNumStart": 6,
       "S231:cdlLineNumEnd": 8
     },
@@ -133,7 +130,6 @@
       "S231:description": "Boolean output signal",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{80,-20},{120,20}}))",
       "S231:label": "y",
-      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{80,-20},{120,20}})))",
       "S231:cdlLineNumStart": 9,
       "S231:cdlLineNumEnd": 12
     }

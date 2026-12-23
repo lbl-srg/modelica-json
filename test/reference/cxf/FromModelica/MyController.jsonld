@@ -36,19 +36,18 @@
       },
       "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}",
       "S231:label": "MyController",
-      "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true,\n\tcontrolledDevice=\"My Device\"), defaultComponentName=\"myCon\", Icon(\n\tcoordinateSystem(preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",extent={{-100,100},{100,140}},lineColor={0,0,255})}), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)))",
+      "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true,\n\tcontrolledDevice=\"My Device\"), defaultComponentName=\"myCon\")",
       "LBL:connectionDetail": [
-        "{\"from\":\"add2.y\",\"to\":\"y\",\"annotation\":\"(Line(color={0,0,127},points={{12,0},{120,0}}))\"}",
-        "{\"from\":\"u1\",\"to\":\"add2.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-120,40},{-60,40},{-60,6},{-12,6}}))\"}",
-        "{\"from\":\"u2\",\"to\":\"add2.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-60,-40},{-60,-6},{-12,-6}}))\"}",
-        "{\"from\":\"u2\",\"to\":\"subCon1.u\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-12,-40}}))\"}",
-        "{\"from\":\"u2\",\"to\":\"subCon2.u\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-60,-40},{-60,-80},{-12,-80}}))\"}"
+        "{\"from\":\"u1\",\"to\":\"add2.u1\",\"order\":1,\"annotation\":\"(Line(color={0,0,127},points={{-120,40},{-60,40},{-60,6},{-12,6}}))\"}",
+        "{\"from\":\"u2\",\"to\":\"add2.u2\",\"order\":2,\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-60,-40},{-60,-6},{-12,-6}}))\"}",
+        "{\"from\":\"add2.y\",\"to\":\"y\",\"order\":3,\"annotation\":\"(Line(color={0,0,127},points={{12,0},{120,0}}))\"}",
+        "{\"from\":\"u2\",\"to\":\"subCon1.u\",\"order\":4,\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-12,-40}}))\"}",
+        "{\"from\":\"u2\",\"to\":\"subCon2.u\",\"order\":5,\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-60,-40},{-60,-80},{-12,-80}}))\"}"
       ],
       "LBL:sourceFile": "FromModelica/MyController.mo",
       "LBL:uses": "Buildings(version=\"12.1.0\")",
       "S231:cdlLineNumStart": 2,
-      "S231:cdlLineNumEnd": 58,
-      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block MyController \\\"My controller\\\"\",\"digest\":\"b48d043447a98ed0\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"u1\"],\"line\":4,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput u1\\n    \\\"Real input 1\\\"\\n    annotation (Placement(transformation(extent={{-140,20},{-100,60}}),\\n        iconTransformation(extent={{-140,40},{-100,80}})),\\n        __cdl(connection(hardwired=true), trend(interval=60, enable=true)));\",\"digest\":\"158dbf41a4c50d1a\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"u2\"],\"line\":10,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput u2\\n    \\\"Real input 2\\\"\\n    annotation (Placement(transformation(extent={{-140,-60},{-100,-20}}),\\n        iconTransformation(extent={{-140,-80},{-100,-40}})),\\n        __cdl(connection(hardwired=true), trend(interval=60, enable=true)));\",\"digest\":\"2987b2e7185e9076\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"y\"],\"line\":16,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y\\n    \\\"Real output\\\"\\n    annotation (Placement(transformation(extent={{100,-20},{140,20}}),\\n        iconTransformation(extent={{100,-20},{140,20}})),\\n        __cdl(connection(hardwired=true), trend(interval=60, enable=true)));\",\"digest\":\"4b11b4470f0d2c0a\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"add2\"],\"line\":22,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Add add2\\n    \\\"Add two real inputs\\\"\\n    annotation (Placement(transformation(extent={{-10,-10},{10,10}})));\",\"digest\":\"91ddcbaba59cad56\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"subCon1\"],\"line\":26,\"text\":\"SubController subCon1 \\\"Sub controller\\\"\\n    annotation (Placement(transformation(extent={{-10,-50},{10,-30}})),\\n        __cdl(generatePointlist=true));\",\"digest\":\"5f6d3f9fc497d610\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"subCon2\"],\"line\":30,\"text\":\"SubController subCon2 \\\"Sub controller\\\"\\n    annotation (Placement(transformation(extent={{-10,-90},{10,-70}})));\",\"digest\":\"e8b8a52fa665bbe5\"},{\"text\":\"\\n\"},{\"part\":\"section\",\"name\":\"equation\",\"line\":32,\"text\":\"equation\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u1\",\"to\":\"add2.u1\",\"line\":33,\"text\":\"connect(u1, add2.u1) annotation (Line(points={{-120,40},{-60,40},{-60,6},{-12,\\n          6}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u2\",\"to\":\"add2.u2\",\"line\":35,\"text\":\"connect(u2, add2.u2) annotation (Line(points={{-120,-40},{-60,-40},{-60,-6},{-12,\\n          -6}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"add2.y\",\"to\":\"y\",\"line\":37,\"text\":\"connect(add2.y, y)\\n    annotation (Line(points={{12,0},{120,0}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u2\",\"to\":\"subCon1.u\",\"line\":39,\"text\":\"connect(u2, subCon1.u)\\n    annotation (Line(points={{-120,-40},{-12,-40}}, color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"u2\",\"to\":\"subCon2.u\",\"line\":41,\"text\":\"connect(u2, subCon2.u) annotation (Line(points={{-120,-40},{-60,-40},{-60,-80},\\n          {-12,-80}}, color={0,0,127}));\"},{\"text\":\"\\n\\n\"},{\"part\":\"annotation\",\"line\":44,\"text\":\"annotation (\\n  __cdl(generatePointlist=true, controlledDevice=\\\"My Device\\\"),\\n  defaultComponentName=\\\"myCon\\\",\\n  Icon(coordinateSystem(preserveAspectRatio=false), graphics={\\n        Rectangle(\\n        extent={{-100,-100},{100,100}},\\n        lineColor={0,0,127},\\n        fillColor={255,255,255},\\n        fillPattern=FillPattern.Solid),\\n        Text(\\n          lineColor={0,0,255},\\n          extent={{-100,100},{100,140}},\\n          textString=\\\"%name\\\")}),\\n    Diagram(coordinateSystem(preserveAspectRatio=false)));\",\"digest\":\"60a7503c6b616730\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":58,\"text\":\"end MyController;\"},{\"text\":\"\\n\"}]"
+      "S231:cdlLineNumEnd": 58
     },
     {
       "@id": "ex:FromModelica.MyController.add2",
@@ -68,7 +67,6 @@
         }
       ],
       "S231:label": "add2",
-      "LBL:annotation": "(Placement(transformation(extent={{-10,-10},{10,10}})))",
       "S231:cdlLineNumStart": 22,
       "S231:cdlLineNumEnd": 24
     },
@@ -89,7 +87,7 @@
         "@id": "ex:FromModelica.MyController.subCon1.u"
       },
       "S231:label": "subCon1",
-      "LBL:annotation": "(Placement(transformation(extent={{-10,-50},{10,-30}})), __cdl(\n\tgeneratePointlist=true))",
+      "LBL:annotation": "(__cdl(\n\tgeneratePointlist=true))",
       "S231:cdlLineNumStart": 26,
       "S231:cdlLineNumEnd": 28
     },
@@ -103,7 +101,6 @@
         "@id": "ex:FromModelica.MyController.subCon2.u"
       },
       "S231:label": "subCon2",
-      "LBL:annotation": "(Placement(transformation(extent={{-10,-90},{10,-70}})))",
       "S231:cdlLineNumStart": 30,
       "S231:cdlLineNumEnd": 31
     },
@@ -117,7 +114,7 @@
         "@id": "ex:FromModelica.MyController.add2.u1"
       },
       "S231:label": "u1",
-      "LBL:annotation": "(Placement(transformation(extent={{-140,20},{-100,60}}),iconTransformation(extent={{-140,40},{-100,80}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))",
+      "LBL:annotation": "(__cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))",
       "S231:cdlLineNumStart": 4,
       "S231:cdlLineNumEnd": 8
     },
@@ -139,7 +136,7 @@
         }
       ],
       "S231:label": "u2",
-      "LBL:annotation": "(Placement(transformation(extent={{-140,-60},{-100,-20}}),iconTransformation(extent={{-140,-80},{-100,-40}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))",
+      "LBL:annotation": "(__cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))",
       "S231:cdlLineNumStart": 10,
       "S231:cdlLineNumEnd": 14
     },
@@ -150,7 +147,7 @@
       "S231:description": "Real output",
       "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}}))",
       "S231:label": "y",
-      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}})), __cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))",
+      "LBL:annotation": "(__cdl(\n\tconnection(\n\thardwired=true),\n\ttrend(\n\tinterval=60,\n\tenable=true)))",
       "S231:cdlLineNumStart": 16,
       "S231:cdlLineNumEnd": 20
     }

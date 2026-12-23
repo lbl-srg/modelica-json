@@ -25,8 +25,7 @@
       "LBL:sourceFile": "FromModelica/ConditionalBlockWithDefaultValue.mo",
       "LBL:uses": "Buildings(version=\"12.1.0\")",
       "S231:cdlLineNumStart": 2,
-      "S231:cdlLineNumEnd": 16,
-      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block ConditionalBlockWithDefaultValue \\\"A block with a flag for disabling instances, with default input value\\\"\",\"digest\":\"82bca93a807299c9\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"enaBlo\"],\"line\":3,\"text\":\"parameter Boolean enaBlo = true \\\"Flag for enabling instance\\\";\",\"digest\":\"93911cfa7edfc883\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"u\"],\"line\":5,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.IntegerInput u if enaBlo\\n    \\\"Input connector\\\"\\n    annotation (__cdl(default=0), Placement(transformation(extent={{-140,-20},{-100,20}}),\\n      iconTransformation(extent={{-140,-20},{-100,20}})));\",\"digest\":\"2b4770c45ea587a5\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"y\"],\"line\":9,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.IntegerOutput y \\\"Output connector\\\"\\n    annotation (Placement(transformation(extent={{100,-10},{120,10}})));\",\"digest\":\"dd410238d0b86b38\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"abs\"],\"line\":12,\"text\":\"Buildings.Controls.OBC.CDL.Integers.Abs abs if not enaBlo\\n    \\\"Instance could be conditional disabled\\\"\\n    annotation (Placement(transformation(extent={{-8,-10},{12,10}})));\",\"digest\":\"008c34f6756e817c\"},{\"text\":\"\\n\\n\"},{\"part\":\"end\",\"line\":16,\"text\":\"end ConditionalBlockWithDefaultValue;\"},{\"text\":\"\\n\"}]"
+      "S231:cdlLineNumEnd": 16
     },
     {
       "@id": "ex:FromModelica.ConditionalBlockWithDefaultValue.abs",
@@ -37,7 +36,6 @@
       "S231:graphics": "Placement(transformation(extent={{-8,-10},{12,10}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "abs",
-      "LBL:annotation": "(Placement(transformation(extent={{-8,-10},{12,10}})))",
       "S231:cdlLineNumStart": 12,
       "S231:cdlLineNumEnd": 14
     },
@@ -64,7 +62,7 @@
       "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-20},{-100,20}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "u",
-      "LBL:annotation": "(__cdl(\n\tdefault=0), Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-20},{-100,20}})))",
+      "LBL:annotation": "(__cdl(\n\tdefault=0))",
       "S231:cdlLineNumStart": 5,
       "S231:cdlLineNumEnd": 8
     },
@@ -75,7 +73,6 @@
       "S231:description": "Output connector",
       "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
       "S231:label": "y",
-      "LBL:annotation": "(Placement(transformation(extent={{100,-10},{120,10}})))",
       "S231:cdlLineNumStart": 9,
       "S231:cdlLineNumEnd": 10
     }

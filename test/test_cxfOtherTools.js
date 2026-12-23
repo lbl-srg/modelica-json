@@ -19,6 +19,7 @@ const os = require('os')
 const path = require('path')
 const eq = require('./roundtrip/cdlEquivalence.js')
 const pa = require('../lib/parser.js')
+const { formatCdl } = require('../lib/cdlFormat.js')
 const { cxfToModelica, cxfToModelicaWithWarnings } = require('../lib/cxfToModelica.js')
 
 const referenceDir = path.join(__dirname, 'reference', 'cxf')
@@ -102,11 +103,10 @@ const expected = translate(gainBlock()).modelica
 mo.describe('CXF of other tools', function () {
   mo.describe('forms of JSON-LD', function () {
     for (const [name, write] of Object.entries(FORMS)) {
-      // The text of the source is only used if the S231 data is the exported one, so this also tests that all of it is read.
-      mo.it(`${name}: CDL -> CXF -> CDL is still byte-identical`, async function () {
-        for (const { file, source, cxf } of fixtures) {
+      mo.it(`${name}: gives the same CDL as the form of the export`, async function () {
+        for (const { file, cxf } of fixtures) {
           if (isNotFramed(name, file, cxf)) continue
-          as.strictEqual(cxfToModelica(await write(cxf), quiet), source, file)
+          as.strictEqual(formatCdl(cxfToModelica(await write(cxf), quiet)), formatCdl(cxfToModelica(cxf, quiet)), file)
         }
       })
     }
@@ -329,12 +329,11 @@ mo.describe('CXF of other tools', function () {
     const indices = (cxf) => Object.fromEntries(cxf['@graph'].filter((node) => 'LBL:literalIndex' in node)
       .map((node) => [node['S231:label'], node['LBL:literalIndex']]))
 
-    mo.it('is kept by several round trips without the source layout, whatever the order of the nodes', function () {
+    mo.it('is kept by several round trips, whatever the order of the nodes', function () {
       let text = source
       for (let i = 0; i < 3; i++) {
         const cxf = toCxf(text)
         as.deepStrictEqual(indices(cxf), { winter: 1, autumn: 2, summer: 3, fall: 4 })
-        for (const node of cxf['@graph']) delete node['LBL:sourceLayout']
         const results = [cxf['@graph'], [...cxf['@graph']].reverse()].map((nodes) => translate({ ...cxf, '@graph': nodes }))
         for (const { modelica, warnings } of results) {
           as.strictEqual(modelica, source)
@@ -351,7 +350,7 @@ mo.describe('CXF of other tools', function () {
       }
       const { modelica, warnings } = translate(cxf)
       as.deepStrictEqual(modelica.match(/winter|autumn|summer|fall/g), ['fall', 'summer', 'autumn', 'winter'])
-      as.deepStrictEqual(codes({ warnings }), ['source-changed'])
+      as.deepStrictEqual(codes({ warnings }), [])
     })
   })
 

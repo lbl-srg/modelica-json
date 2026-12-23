@@ -2,8 +2,7 @@
 /**
  * Requirements of the translation from CXF to CDL, see
  * https://github.com/lbl-srg/obc/issues/174. The names of the tests start with
- * the number of the requirement. test_roundtrip.js tests the translation of the
- * S231 data without the source layout.
+ * the number of the requirement.
  */
 const as = require('assert')
 const cp = require('child_process')
@@ -13,10 +12,12 @@ const mo = require('mocha')
 const os = require('os')
 const path = require('path')
 const eq = require('./roundtrip/cdlEquivalence.js')
-const layout = require('../lib/sourceLayout.js')
+const logger = require('winston')
+const pa = require('../lib/parser.js')
 const ut = require('../lib/util.js')
 const { cxfToModelica, cxfToModelicaWithWarnings } = require('../lib/cxfToModelica.js')
-const { translateCxfFiles } = require('../lib/cxfPackage.js')
+const { readClasses, translateCxfFiles } = require('../lib/cxfPackage.js')
+const { formatCdl, formatCdlFile } = require('../lib/cdlFormat.js')
 
 const root = path.join(__dirname, '..')
 const referenceDir = path.join(__dirname, 'reference', 'cxf')
@@ -25,7 +26,6 @@ const core = JSON.parse(fs.readFileSync(path.join(root, 'CXF-Core.jsonld'), 'utf
 const fixtures = glob.sync('{FromModelica,TopLevel}/*.mo', { cwd: __dirname }).sort()
   .map((file) => ({ file, cxfFile: path.join(referenceDir, file.replace('TopLevel/', '').replace(/\.mo$/, '.jsonld')) }))
   .filter(({ cxfFile }) => fs.existsSync(cxfFile))
-const readSource = (file) => fs.readFileSync(path.join(__dirname, file), 'utf8')
 const readCxf = (name) => JSON.parse(fs.readFileSync(path.join(referenceDir, `${name}.jsonld`), 'utf8'))
 const makeTempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'cxf2cdl-'))
 
@@ -67,12 +67,35 @@ function composite (name, uses = [], extra = {}) {
 }
 
 mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
-  mo.describe('EQ-1: CDL -> CXF -> CDL is byte-identical', function () {
+  mo.describe('EQ-1: formatted CDL -> CXF -> CDL is byte-identical', function () {
+    const quiet = { autoLayout: false, connectionLines: false, onWarning: () => {} }
+    const toFormattedCdl = (cxf) => formatCdl(cxfToModelica(cxf, quiet))
+    /** What the CXF of a fixture does not record. A fixture that is not listed must come back with the same bytes. */
+    const LOSSES = {
+      // It has an equation, which is not valid in a composite CDL block.
+      'FromModelica/MisplacedInfoWithEquation.mo': (text) => text.replace(/ {2}y2 = k \* u\n[\s\S]*?<\/html>"\)\);\n/, '')
+    }
+
     fixtures.forEach(({ file, cxfFile }) => {
       mo.it(file, function () {
-        const { modelica } = cxfToModelicaWithWarnings(JSON.parse(fs.readFileSync(cxfFile, 'utf8')))
-        as.strictEqual(modelica, readSource(file))
+        let source = formatCdlFile(path.join(__dirname, file))
+        if (file in LOSSES) {
+          const complete = source
+          source = LOSSES[file](source)
+          as.notStrictEqual(source, complete, 'the loss does not occur')
+        }
+        as.strictEqual(toFormattedCdl(JSON.parse(fs.readFileSync(cxfFile, 'utf8'))), source)
       })
+    })
+
+    mo.it('although the CXF has no copy of the source', function () {
+      for (const { file, cxfFile } of fixtures) {
+        const strings = []
+        JSON.parse(fs.readFileSync(cxfFile, 'utf8'), (_, value) => { if (typeof value === 'string') strings.push(value); return value })
+        // No value has a declaration, a connect clause or the frame of a class.
+        const isSource = (value) => /^\s*(within|end)\s+[\w.]+;|\bconnect\s*\(|\bequation\s*\n|\bparameter\s+[\w.]+\s+\w+\s*[(=;]/m.test(value.replace(/<html>[\s\S]*?<\/html>/g, ''))
+        as.deepStrictEqual(strings.filter(isSource), [], file)
+      }
     })
 
     mo.it('with the nodes and arrays of the CXF in another order (D-2, D-3)', function () {
@@ -81,53 +104,76 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       for (const node of cxf['@graph']) {
         for (const value of Object.values(node)) if (Array.isArray(value)) value.reverse()
       }
-      as.strictEqual(cxfToModelica(cxf, { onWarning: () => {} }), readSource('FromModelica/MyController.mo'))
+      as.strictEqual(toFormattedCdl(cxf), formatCdlFile(path.join(__dirname, 'FromModelica/MyController.mo')))
     })
 
-    mo.it('keeps comments, blank lines, line ends and the direction of connections (D-4)', function () {
-      const text = '// license\r\nwithin P;\r\nblock B /* a */ "b" // c\r\n\r\n  /* u */ Buildings.Controls.OBC.CDL.Interfaces.RealInput u;\r\n' +
-        '\tBuildings.Controls.OBC.CDL.Interfaces.RealOutput y ; // y\r\nequation // e\r\n  connect ( y,u ); // reversed\r\nend B;\r\n// end'
-      const cxf = {
-        '@context': { S231: 'http://data.ashrae.org/S231#', ex: 'http://example.org#' },
-        '@graph': [
-          { '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:description': 'b', 'S231:hasInput': { '@id': 'ex:P.B.u' }, 'S231:hasOutput': { '@id': 'ex:P.B.y' } },
-          { '@id': 'ex:P.B.u', '@type': 'S231:RealInput', 'S231:label': 'u', 'S231:isConnectedTo': { '@id': 'ex:P.B.y' } },
-          { '@id': 'ex:P.B.y', '@type': 'S231:RealOutput', 'S231:label': 'y' }
-        ]
+    /** CDL -> CXF of a class `P.<name>`, with the messages of the export about what the CXF doesn't record. */
+    const toCxf = (name, text) => {
+      const dir = writeFiles({ [`P/${name}.mo`]: text })
+      const messages = []
+      const { warn } = logger
+      logger.warn = (message) => messages.push(message)
+      try {
+        pa.getJsons([path.join(dir, 'P', `${name}.mo`)], { outputFormat: 'cxf', directory: dir })
+      } finally {
+        logger.warn = warn
       }
-      as.ok(layout.addSource(cxf, { text, file: 'P/B.mo' }))
-      as.strictEqual(cxfToModelica(cxf, { onWarning: () => {} }), text)
-      as.deepStrictEqual(cxf['@graph'].map((node) => [node['S231:cdlLineNumStart'], node['S231:cdlLineNumEnd']]), [[3, 9], [5, 5], [6, 6]])
+      return { cxf: JSON.parse(fs.readFileSync(path.join(dir, 'cxf', 'P', `${name}.jsonld`), 'utf8')), messages: messages.filter((m) => m.startsWith('CXF does not record')) }
+    }
+
+    mo.it('with the comments, the order of the declarations and the direction and order of the connections (D-4)', function () {
+      const text = '// license\r\nwithin P;\r\nblock B /* a */ "b" // c\r\n\r\n  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y ; // y\r\n' +
+        '  /* u */ Buildings.Controls.OBC.CDL.Interfaces.RealInput u;\r\n  parameter Real k = 1;\r\n' +
+        '  Buildings.Controls.OBC.CDL.Interfaces.RealOutput a;\r\nequation // e\r\n  connect ( y,u ); // reversed\r\n  connect(a, u);\r\nend B;\r\n// end'
+      const { cxf, messages } = toCxf('B', text)
+      as.strictEqual(toFormattedCdl(cxf), formatCdl(text))
+      as.deepStrictEqual(messages, [])
+      const lines = Object.fromEntries(cxf['@graph'].map((node) => [node['S231:label'], [node['S231:cdlLineNumStart'], node['S231:cdlLineNumEnd']]]))
+      as.deepStrictEqual(lines, { B: [3, 12], y: [5, 5], u: [6, 6], k: [7, 7], a: [8, 8] })
     })
 
-    mo.it('warns about code that has no S231 equivalent', function () {
-      const { warnings } = cxfToModelicaWithWarnings(readCxf('FromModelica/MisplacedInfoWithEquation'))
-      as.ok(warnings.some(({ code, message }) => code === 'not-in-s231' && message.includes('An equation of')))
+    mo.it('with a connect clause between arrays, but not if one of its connections was changed', function () {
+      const cxf = readCxf('FromModelica/IndexedArrayConnections')
+      as.ok(toFormattedCdl(cxf).includes('connect(con[1, :].y, y);'))
     })
 
-    mo.it('keeps a declaration whose component is in the CXF without an S231 type', function () {
-      // As the `discrete` variables of Buildings.Utilities.Time.CalendarTime, which a CDL block uses
-      const text = 'within P;\nmodel M\n  discrete Integer n "Count";\n  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y;\nend M;\n'
-      const cxf = {
-        '@context': { S231: 'http://data.ashrae.org/S231#', ex: 'http://example.org#' },
-        '@graph': [
-          { '@id': 'ex:P.M', '@type': 'S231:Block', 'S231:label': 'M', 'S231:hasOutput': { '@id': 'ex:P.M.y' } },
-          { '@id': 'ex:P.M.n', 'S231:label': 'n', 'S231:description': 'Count' },
-          { '@id': 'ex:P.M.y', '@type': 'S231:RealOutput', 'S231:label': 'y' }
-        ]
-      }
-      as.ok(layout.addSource(cxf, { text, file: 'P/M.mo' }))
-      const { modelica, warnings } = cxfToModelicaWithWarnings(cxf)
-      as.strictEqual(modelica, text)
-      as.ok(warnings.some(({ code, message }) => code === 'not-in-s231' && message.startsWith('A component declaration of ex:P.M (line 3')), JSON.stringify(warnings))
-      cxf['@graph'].splice(1, 1)
-      as.ok(!cxfToModelica(cxf, { onWarning: () => {} }).includes('discrete'), 'a component that was removed is not written')
+    mo.it('with a documentation class in a package, which is not a class of its own', function () {
+      const text = 'within P;\npackage U "Guide"\n  constant Real a = 1;\n  class C "Naming"\n    extends Modelica.Icons.Information;\n' +
+        '    annotation(preferredView="info", Documentation(info="<html>c</html>"));\n  end C;\n  constant Real b = 2;\n' +
+        '  annotation(Documentation(info="<html>u</html>"));\nend U;\n'
+      const { cxf, messages } = toCxf('U', text)
+      as.strictEqual(toFormattedCdl(cxf), formatCdl(text))
+      as.deepStrictEqual(messages, [])
+      const file = path.join(makeTempDir(), 'U.jsonld')
+      fs.writeFileSync(file, JSON.stringify(cxf))
+      as.deepStrictEqual(readClasses(file).map(({ name }) => name), ['P.U'])
+    })
+
+    mo.it('the export warns about a class in a class that has more than documentation', function () {
+      const { cxf, messages } = toCxf('M', 'within P;\nblock M\n  block N\n    parameter Real k = 1;\n  end N;\n  parameter Real a = 2;\nend M;\n')
+      const modelica = cxfToModelica(cxf, quiet)
+      as.ok(modelica.includes('block M') && !modelica.includes('N'), modelica)
+      as.deepStrictEqual(messages.map((message) => /, (line .*)$/.exec(message)[1]), ['line 3: block N'])
+    })
+
+    mo.it('the export warns about code that the CXF does not record', function () {
+      const { cxf, messages } = toCxf('M', 'within P;\nmodel M\n  discrete Integer n "Count";\n' +
+        '  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y;\nequation\n  y = 2;\nend M;\n')
+      as.ok(!cxfToModelica(cxf, quiet).includes('discrete'))
+      as.deepStrictEqual(messages.map((message) => /, (line .*)$/.exec(message)[1]), ['line 3: the declaration of n', 'line 6: y = 2'])
+    })
+
+    mo.it('only comments are written from LBL:comment', function () {
+      const cxf = readCxf('FromModelica/MyController')
+      cxf['@graph'].find((node) => node['@id'].endsWith('.u1'))['LBL:comment'] = '// a\nReal evil; /* b */'
+      const modelica = cxfToModelica(cxf, quiet)
+      as.ok(modelica.includes('  // a\n  /* b */\n') && !modelica.includes('evil'), modelica)
     })
   })
 
   mo.describe('the S231 data is used where it was changed after the export', function () {
-    const original = readSource('FromModelica/MyController.mo')
-    /** Translates MyController after a change, and returns the lines that differ from the original file. */
+    const original = cxfToModelica(readCxf('FromModelica/MyController'), { library: [core], onWarning: () => {} })
+    /** Translates MyController after a change, and returns the lines that differ from the translation without the change. */
     const translateChanged = (change) => {
       const cxf = readCxf('FromModelica/MyController')
       const get = (name) => cxf['@graph'].find((node) => node['@id'] === `ex:FromModelica.MyController${name === '' ? '' : `.${name}`}`)
@@ -138,18 +184,20 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
     }
 
     mo.it('a description', function () {
-      const { added, modelica, warnings } = translateChanged((get) => { get('u1')['S231:description'] = 'Changed' })
-      const restOf = (text) => text.slice(text.indexOf('  Buildings.Controls.OBC.CDL.Interfaces.RealInput u2'))
-      as.strictEqual(restOf(modelica), restOf(original))
+      const { added, modelica } = translateChanged((get) => { get('u1')['S231:description'] = 'Changed' })
+      as.strictEqual(added.length, 1)
       as.ok(added[0].includes('RealInput u1 "Changed"'))
-      as.ok(added.join('\n').includes('interval=60'), 'the trend, which only LBL:annotation has, is kept')
-      const warning = warnings.find(({ code }) => code === 'source-changed')
-      as.strictEqual(warning.sourceLine, 4)
+      as.ok(/u1 "Changed"[\s\S]*?interval=60[\s\S]*?RealInput u2/.test(modelica), 'the trend, which only LBL:annotation has, is kept')
     })
 
-    mo.it('a placement, although LBL:annotation still has the old one', function () {
-      const { modelica, warnings } = translateChanged((get) => { get('add2')['S231:graphics'] = 'Placement(transformation(extent={{0,0},{20,20}}))' })
+    mo.it('a placement, which only the S231 data has', function () {
+      const { modelica } = translateChanged((get) => { get('add2')['S231:graphics'] = 'Placement(transformation(extent={{0,0},{20,20}}))' })
       as.ok(/add2 "Add two real inputs" annotation \(Placement\(transformation\(extent=\{\{0,0\},\{20,20\}\}\)\)\);/.test(modelica))
+    })
+
+    mo.it('an entry of __cdl, although LBL:annotation still has the old one', function () {
+      const { modelica, warnings } = translateChanged((get) => { get('')['S231:controlledDevice'] = 'Other device' })
+      as.ok(modelica.includes('controlledDevice="Other device"') && !modelica.includes('My Device'), modelica)
       as.ok(warnings.some(({ code }) => code === 'stale-annotation'))
     })
 
@@ -164,7 +212,6 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
     })
 
     mo.it('one of the connections that a connect clause between arrays stands for', function () {
-      const source = readSource('FromModelica/IndexedArrayConnections.mo')
       const translateWithout = (...targets) => {
         const cxf = readCxf('FromModelica/IndexedArrayConnections')
         for (const node of cxf['@graph']) {
@@ -173,9 +220,12 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
         }
         return cxfToModelica(cxf, { connectionLines: false, onWarning: () => {} })
       }
-      as.strictEqual(translateWithout(), source)
-      as.strictEqual(translateWithout('y[2]'), source.replace('connect(con[1, :].y, y);', 'connect(con[1,1].y, y[1]);\n  connect(con[1,3].y, y[3]);'))
-      as.strictEqual(translateWithout('y[1]', 'y[2]', 'y[3]'), source.replace('  connect(con[1, :].y, y);\n', ''))
+      const connections = (...targets) => translateWithout(...targets).match(/connect\(.*?\);/g)
+      const all = connections()
+      as.ok(all.includes('connect(con[1,:].y, y);'), all.join('\n'))
+      const others = all.filter((clause) => clause !== 'connect(con[1,:].y, y);')
+      as.deepStrictEqual(connections('y[2]'), [...others, 'connect(con[1,1].y, y[1]);', 'connect(con[1,3].y, y[3]);'])
+      as.deepStrictEqual(connections('y[1]', 'y[2]', 'y[3]'), others)
     })
 
     mo.it('an added component and connection, next to the others of their section', function () {
@@ -201,9 +251,9 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.ok(modelica.startsWith('within FromModelica;\nblock Other "My controller"\n') && modelica.endsWith('end Other;\n'))
     })
 
-    mo.it('a layout that cannot be read is ignored, with a warning', function () {
-      const { modelica, warnings } = translateChanged((get) => { get('')['LBL:sourceLayout'] = '[{"part":"header"}]' })
-      as.ok(warnings.some(({ code }) => code === 'invalid-layout'))
+    mo.it('a detail of a connection that cannot be read is ignored, with a warning', function () {
+      const { modelica, warnings } = translateChanged((get) => { get('')['LBL:connectionDetail'].push('{"order":1}', '[') })
+      as.strictEqual(warnings.filter(({ code }) => code === 'invalid-detail').length, 2)
       as.ok(eq.compareModelica(original, modelica).equivalent)
     })
   })
@@ -362,7 +412,7 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       const files = (c) => translateCxfFiles({ files: [path.join(writeFiles({ 'p.jsonld': c }), 'p.jsonld')], modelicaDirectory: makeTempDir() }).files
       const written = files(strip(cxf))
       as.deepStrictEqual([...written.keys()].filter((f) => f.endsWith('.mo')), [path.join('FromModelica', 'package.mo')])
-      as.strictEqual(files(cxf).get(path.join('FromModelica', 'package.mo')), readSource('FromModelica/package.mo'))
+      as.ok(files(cxf).get(path.join('FromModelica', 'package.mo')).startsWith('within ;\npackage FromModelica'))
     })
     mo.it('FR-4: a package of CDL, such as CDL.Reals.Sources, is an S231 ElementaryBlock and Package', function () {
       const cxf = { '@context': { S231: 'http://data.ashrae.org/S231#' }, '@graph': [{ '@id': 'S231:P.Sources', '@type': ['S231:ElementaryBlock', 'S231:Package'], 'S231:label': 'Sources' }] }
@@ -410,7 +460,7 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       return { ...result, output: result.stdout + result.stderr }
     }
 
-    mo.it('EQ-1: exports a package to CXF and back, with its package.mo and package.order', function () {
+    mo.it('EQ-1: formats a package, and exports it to CXF and back, with its package.mo and package.order', function () {
       const lib = writeFiles({
         'Lib/package.mo': 'within ;\npackage Lib "Library" // comment\n  annotation (version="1.2.3", uses(Buildings(version="12.1.0")));\nend Lib;\n',
         'Lib/package.order': 'Zed\nAlpha\n',
@@ -418,14 +468,19 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
         'Lib/Alpha.mo': 'within Lib;\nblock Alpha "A"\n  parameter Real k = 1.50;\nend Alpha;\n'
       })
       const out = makeTempDir()
-      const forward = run(['-i', path.join(lib, 'Lib'), '-o', 'cxf', '-d', out])
+      const format = run(['-i', path.join(lib, 'Lib'), '-o', 'formatted', '-d', out])
+      as.strictEqual(format.status, 0, format.output)
+      as.ok(/A comment is left out: \/\/ comment/.test(format.output), 'package.mo has no declaration')
+      const formatted = path.join(out, 'formatted', 'Lib')
+      as.strictEqual(fs.readFileSync(path.join(formatted, 'Zed.mo'), 'utf8'), 'within Lib;\nblock Zed "Z"\n  // one\n  Lib.Alpha alp;\nend Zed;\n')
+      const forward = run(['-i', formatted, '-o', 'cxf', '-d', out])
       as.strictEqual(forward.status, 0, forward.output)
       const zed = JSON.parse(fs.readFileSync(path.join(out, 'cxf', 'Lib', 'Zed.jsonld'), 'utf8'))
       as.strictEqual((zed['@graph'] ?? [zed]).find((node) => node['@id'] === 'ex:Lib.Zed')['LBL:version'], '1.2.3')
       const back = run(['-i', path.join(out, 'cxf'), '-d', out])
       as.strictEqual(back.status, 0, back.output)
       for (const file of ['package.mo', 'package.order', 'Zed.mo', 'Alpha.mo']) {
-        as.strictEqual(fs.readFileSync(path.join(out, 'modelica', 'Lib', file), 'utf8'), fs.readFileSync(path.join(lib, 'Lib', file), 'utf8'), file)
+        as.strictEqual(fs.readFileSync(path.join(out, 'modelica', 'Lib', file), 'utf8'), fs.readFileSync(path.join(formatted, file), 'utf8'), file)
       }
     })
 
@@ -437,7 +492,7 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       const cxf = JSON.parse(fs.readFileSync(path.join(out, 'cxf', 'Ext.jsonld'), 'utf8'))
       const node = cxf['@graph'].find((n) => n['@id'] === 'ex:Ext')
       as.deepStrictEqual([node['@type'], node['S231:hasFmuPath']], [['S231:Block', 'S231:ExtensionBlock'], 'Ext.fmu'])
-      as.ok(cxfToModelica(cxf, { sourceLayout: false, onWarning: () => {} }).includes('hasFmuPath="Ext.fmu"'))
+      as.ok(cxfToModelica(cxf, { onWarning: () => {} }).includes('hasFmuPath="Ext.fmu"'))
     })
 
     mo.it('ER-4: writes nothing and exits 1 if one of the files is not valid', function () {

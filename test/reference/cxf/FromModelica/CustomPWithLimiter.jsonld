@@ -33,18 +33,16 @@
         "@id": "ex:FromModelica.CustomPWithLimiter.k"
       },
       "S231:label": "CustomPWithLimiter",
-      "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs <code>y = min(yMax, k*e)</code>,\nwhere\n<code>yMax</code> and <code>e</code> are real-valued input signals and\n<code>k</code> is a parameter.\n</p>\n</html>\"))",
       "LBL:connectionDetail": [
-        "{\"from\":\"e\",\"to\":\"gain.u\",\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-92,-40},{-62,-40}}))\"}",
-        "{\"from\":\"gain.y\",\"to\":\"minValue.u2\",\"annotation\":\"(Line(color={0,0,127},points={{-39,-40},{-20,-40},{-20,-6},{18,-6}}))\"}",
-        "{\"from\":\"minValue.y\",\"to\":\"y\",\"annotation\":\"(Line(color={0,0,127},points={{41,0},{110,0}}))\"}",
-        "{\"from\":\"yMax\",\"to\":\"minValue.u1\",\"annotation\":\"(Line(color={0,0,127},points={{-120,40},{-120,40},{-20,40},{-20,6},{18,6}}))\"}"
+        "{\"from\":\"yMax\",\"to\":\"minValue.u1\",\"order\":1,\"annotation\":\"(Line(color={0,0,127},points={{-120,40},{-120,40},{-20,40},{-20,6},{18,6}}))\"}",
+        "{\"from\":\"e\",\"to\":\"gain.u\",\"order\":2,\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-92,-40},{-62,-40}}))\"}",
+        "{\"from\":\"gain.y\",\"to\":\"minValue.u2\",\"order\":3,\"annotation\":\"(Line(color={0,0,127},points={{-39,-40},{-20,-40},{-20,-6},{18,-6}}))\"}",
+        "{\"from\":\"minValue.y\",\"to\":\"y\",\"order\":4,\"annotation\":\"(Line(color={0,0,127},points={{41,0},{110,0}}))\"}"
       ],
       "LBL:sourceFile": "FromModelica/CustomPWithLimiter.mo",
       "LBL:uses": "Buildings(version=\"12.1.0\")",
       "S231:cdlLineNumStart": 2,
-      "S231:cdlLineNumEnd": 43,
-      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block CustomPWithLimiter\\n  \\\"Custom implementation of a P controller with variable output limiter\\\"\",\"digest\":\"28f67e553c47ecd8\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"k\"],\"line\":5,\"text\":\"parameter Real k = 2 \\\"Constant gain\\\";\",\"digest\":\"1fe0b1f197ad1432\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"yMax\"],\"line\":7,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput yMax \\\"Maximum value of output signal\\\"\\n    annotation (Placement(transformation(extent={{-140,20},{-100,60}})));\",\"digest\":\"c282886d5644037a\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"e\"],\"line\":10,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput e \\\"Control error\\\"\\n    annotation (Placement(transformation(extent={{-140,-60},{-100,-20}})));\",\"digest\":\"6f8344f1905ed5e8\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"y\"],\"line\":13,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y \\\"Control signal\\\"\\n    annotation (Placement(transformation(extent={{100,-10},{120,10}})));\",\"digest\":\"6ee0c6b7bfe7e622\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"gain\"],\"line\":16,\"text\":\"Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter gain(final k=k) \\\"Constant gain\\\"\\n    annotation (Placement(transformation(extent={{-60,-50},{-40,-30}})));\",\"digest\":\"be14545ee2615ff0\"},{\"text\":\"\\n\\n  \"},{\"part\":\"element\",\"names\":[\"minValue\"],\"line\":19,\"text\":\"Buildings.Controls.OBC.CDL.Reals.Min minValue \\\"Outputs the minimum of its inputs\\\"\\n    annotation (Placement(transformation(extent={{20,-10},{40,10}})));\",\"digest\":\"87544e8859ae6c53\"},{\"text\":\"\\n\"},{\"part\":\"section\",\"name\":\"equation\",\"line\":21,\"text\":\"equation\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"yMax\",\"to\":\"minValue.u1\",\"line\":22,\"text\":\"connect(yMax, minValue.u1) annotation (\\n    Line(points={{-120,40},{-120,40},{-20,40},{-20, 6},{18,6}},\\n         color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"e\",\"to\":\"gain.u\",\"line\":25,\"text\":\"connect(e, gain.u) annotation (\\n    Line(points={{-120,-40},{-92,-40},{-62,-40}},\\n         color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"gain.y\",\"to\":\"minValue.u2\",\"line\":28,\"text\":\"connect(gain.y, minValue.u2) annotation (\\n    Line(points={{-39,-40},{-20,-40},{-20,-6}, {18,-6}},\\n         color={0,0,127}));\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"minValue.y\",\"to\":\"y\",\"line\":31,\"text\":\"connect(minValue.y, y) annotation (\\n     Line(points={{41,0},{110,0}},\\n          color={0,0,127}));\"},{\"text\":\"\\n\\n  \"},{\"part\":\"annotation\",\"line\":35,\"text\":\"annotation (Documentation(info=\\\"<html>\\n<p>\\nBlock that outputs <code>y = min(yMax, k*e)</code>,\\nwhere\\n<code>yMax</code> and <code>e</code> are real-valued input signals and\\n<code>k</code> is a parameter.\\n</p>\\n</html>\\\"));\",\"digest\":\"7be76251cc261859\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":43,\"text\":\"end CustomPWithLimiter;\"},{\"text\":\"\\n\"}]"
+      "S231:cdlLineNumEnd": 43
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiter.e",
@@ -56,7 +54,6 @@
         "@id": "ex:FromModelica.CustomPWithLimiter.gain.u"
       },
       "S231:label": "e",
-      "LBL:annotation": "(Placement(transformation(extent={{-140,-60},{-100,-20}})))",
       "S231:cdlLineNumStart": 10,
       "S231:cdlLineNumEnd": 11
     },
@@ -78,7 +75,6 @@
         }
       ],
       "S231:label": "gain",
-      "LBL:annotation": "(Placement(transformation(extent={{-60,-50},{-40,-30}})))",
       "S231:cdlLineNumStart": 16,
       "S231:cdlLineNumEnd": 17
     },
@@ -124,7 +120,6 @@
         }
       ],
       "S231:label": "minValue",
-      "LBL:annotation": "(Placement(transformation(extent={{20,-10},{40,10}})))",
       "S231:cdlLineNumStart": 19,
       "S231:cdlLineNumEnd": 20
     },
@@ -141,7 +136,6 @@
       "S231:description": "Control signal",
       "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
       "S231:label": "y",
-      "LBL:annotation": "(Placement(transformation(extent={{100,-10},{120,10}})))",
       "S231:cdlLineNumStart": 13,
       "S231:cdlLineNumEnd": 14
     },
@@ -155,7 +149,6 @@
         "@id": "ex:FromModelica.CustomPWithLimiter.minValue.u1"
       },
       "S231:label": "yMax",
-      "LBL:annotation": "(Placement(transformation(extent={{-140,20},{-100,60}})))",
       "S231:cdlLineNumStart": 7,
       "S231:cdlLineNumEnd": 8
     }

@@ -1,11 +1,11 @@
 'use strict'
 /**
- * CDL -> CXF -> CDL without the source layout: the CDL that is translated back
+ * CDL -> CXF -> CDL without formatting: the CDL that is translated back
  * from the CXF reference of a fixture must be equivalent to the fixture, as
  * decided by roundtrip/cdlEquivalence.js.
  *
- * The first part tests the equivalence check itself. That the round trip with
- * the source layout is byte-identical (EQ-1 of lbl-srg/obc#174) is tested in
+ * The first part tests the equivalence check itself. That the round trip of
+ * formatted CDL is byte-identical (EQ-1 of lbl-srg/obc#174) is tested in
  * test_cxfToModelica.js, and CXF without any LBL: property in
  * test_cxfOtherTools.js.
  */
@@ -223,14 +223,14 @@ mo.describe('roundtrip/cdlEquivalence.js', function () {
 // The round trip
 // ---------------------------------------------------------------------------
 
-mo.describe('CDL -> CXF -> CDL without the source layout is lossless', function () {
+mo.describe('CDL -> CXF -> CDL without formatting is lossless', function () {
   for (const fixture of fixtures) {
     const cxfFile = path.join(testDir, 'reference', 'cxf', `${fixture}.jsonld`)
     // MisplacedInfoWithEquation is not valid CDL: its equation, which CXF doesn't record, is not allowed (7.9).
     if (!fs.existsSync(cxfFile) || fixture === 'FromModelica/MisplacedInfoWithEquation') continue
     mo.it(fixture, function () {
       const cxf = JSON.parse(fs.readFileSync(cxfFile, 'utf8'))
-      const roundTrip = translator.cxfToModelica(cxf, { sourceLayout: false, autoLayout: false, connectionLines: false, onWarning: () => {} })
+      const roundTrip = translator.cxfToModelica(cxf, { autoLayout: false, connectionLines: false, onWarning: () => {} })
       assertEquivalent(readFixture(fixture), roundTrip, eq.PROFILES.lossless)
     })
   }

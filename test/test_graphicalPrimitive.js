@@ -579,8 +579,8 @@ mo.describe('graphicalPrimitives.js', function () {
     mo.it('testing structure', function () {
       sinon.stub(gp, 'pointsObj').returns('mocked points')
       sinon.stub(gp, 'colorObj').returns('mocked color')
-      const names = ['pattern', 'thickness', 'arrowSize', 'smooth', 'visible', 'point']
-      const values = ['expression1', 2, 3, 'expression4', 'expression5', 'expression6', 'expression7']
+      const names = ['pattern', 'thickness', 'arrowSize', 'smooth', 'visible', 'points', 'color']
+      const values = ['expression1', 2, 3, 'expression4', 'expression5', '{{0,0},{1,1}}', '{0,0,0}']
       const jsonOutput = gp.lineAttribute(names, values)
       const referenceJsonOutput = {
         points: 'mocked points',
@@ -600,7 +600,7 @@ mo.describe('graphicalPrimitives.js', function () {
       sinon.stub(gp, 'colorObj').returns('mocked color')
       sinon.stub(gp, 'graIteFilShaObjs').returns('mocked gra_ite_fil_sha_obj')
       const names = ['extent', 'textString', 'fontSize', 'fontName', 'textColor', 'horizontalAlignment', 'string', 'index']
-      const values = ['expression1', 'expression2', 3, 'expression4', 'expression5', 'expression6', 'expression7', 8]
+      const values = ['{{0,0},{1,1}}', 'expression2', 3, 'expression4', '{0,0,0}', 'expression6', 'expression7', 8]
       const jsonOutput = gp.textAttribute(names, values)
       const referenceJsonOutput = {
         extent: 'mocked points',
@@ -620,7 +620,7 @@ mo.describe('graphicalPrimitives.js', function () {
       sinon.stub(gp, 'pointsObj').returns('mocked points')
       sinon.stub(gp, 'graIteFilShaObjs').returns('mocked gra_ite_fil_sha_obj')
       const names = ['extent', 'radius', 'borderPattern']
-      const values = ['expression1', 2, 'expression3']
+      const values = ['{{0,0},{1,1}}', 2, 'expression3']
       const jsonOutput = gp.rectangleAttribute(names, values)
       const referenceJsonOutput = {
         extent: 'mocked points',
@@ -635,7 +635,7 @@ mo.describe('graphicalPrimitives.js', function () {
       sinon.stub(gp, 'pointsObj').returns('mocked points')
       sinon.stub(gp, 'graIteFilShaObjs').returns('mocked gra_ite_fil_sha_obj')
       const names = ['points', 'smooth']
-      const values = ['expression1', 'expression2']
+      const values = ['{{0,0},{1,1}}', 'expression2']
       const jsonOutput = gp.polygonAttribute(names, values)
       const referenceJsonOutput = {
         points: 'mocked points',
@@ -649,7 +649,7 @@ mo.describe('graphicalPrimitives.js', function () {
       sinon.stub(gp, 'pointsObj').returns('mocked points')
       sinon.stub(gp, 'graIteFilShaObjs').returns('mocked gra_ite_fil_sha_obj')
       const names = ['extent', 'startAngle', 'endAngle', 'closure']
-      const values = ['expression1', 2, 3, 'expression4']
+      const values = ['{{0,0},{1,1}}', 2, 3, 'expression4']
       const jsonOutput = gp.ellipseAttribute(names, values)
       const referenceJsonOutput = {
         extent: 'mocked points',
@@ -665,7 +665,7 @@ mo.describe('graphicalPrimitives.js', function () {
       sinon.stub(gp, 'pointsObj').returns('mocked points')
       sinon.stub(gp, 'graIteFilShaObjs').returns('mocked gra_ite_fil_sha_obj')
       const names = ['extent', 'fileName', 'imageSource']
-      const values = ['expression1', 'expression2', 'expression3']
+      const values = ['{{0,0},{1,1}}', 'expression2', 'expression3']
       const jsonOutput = gp.bitmapAttribute(names, values)
       const referenceJsonOutput = {
         extent: 'mocked points',
@@ -673,6 +673,35 @@ mo.describe('graphicalPrimitives.js', function () {
         imageSource: 'expression3'
       }
       as.equal(equalObjects(jsonOutput, referenceJsonOutput), true, 'expected =' + JSON.stringify(referenceJsonOutput) + '; actual =' + JSON.stringify(jsonOutput))
+    })
+  })
+  mo.describe('attributes whose value is a Modelica expression', function () {
+    const { parse } = require('../json2mo/graphic.js')
+    const u = { x: -10, y: 0 }
+    const v = { x: 10, y: 20 }
+    const cases = {
+      'a color': ['Ellipse', 'fillColor', 'DynamicSelect({0,0,0}, if a then {0,255,0} else {1,2,3})', { r: 0, g: 0, b: 0 }],
+      'an extent': ['Rectangle', 'extent', 'DynamicSelect({{-10,0},{10,20}}, {{-10,0},{10,20*(y-yMin)/2}})', [u, v]],
+      points: ['Line', 'points', 'DynamicSelect({{-10,0},{10,20}},{{-10,0}, if a then {1,2} else {3,4}})', [u, v]],
+      'an origin': ['Text', 'origin', 'DynamicSelect({-10,0}, {x,0})', u],
+      'a number': ['Rectangle', 'rotation', 'DynamicSelect(0, 90*y)', 0],
+      'an attribute without a property': ['Rectangle', 'textColor', '{0,0,0}', undefined]
+    }
+    for (const [name, [primitive, attribute, expression, staticValue]] of Object.entries(cases)) {
+      mo.it(`${name}: has its static value and its expression, which is written back`, function () {
+        const json = gp.graphicAttributeObj(primitive, `visible=true,${attribute}=${expression}`)
+        as.deepStrictEqual(json[attribute], staticValue)
+        as.deepStrictEqual(json.expressions, { [attribute]: expression })
+        const text = parse({ [primitive]: json })
+        as.strictEqual(text.split(`${attribute}=`).length, 2, text)
+        as.ok(text.includes(`${attribute}=${expression}`) && text.includes('visible=true'), text)
+      })
+    }
+
+    mo.it('plain values have no expression', function () {
+      const json = gp.graphicAttributeObj('Text', 'extent={{-1.5, 0},{+2,1e2}},origin={0, 0},textColor={0,0,127},textString=DynamicSelect("a,b)", s),fontSize=8')
+      as.ok(!('expressions' in json), JSON.stringify(json))
+      as.strictEqual(parse({ Text: json }).split('fontSize=').length, 2)
     })
   })
   mo.describe('testing name_attribute_pair', function () {
