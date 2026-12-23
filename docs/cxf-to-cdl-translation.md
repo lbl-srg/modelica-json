@@ -165,6 +165,9 @@ What another tool can write differently from this package:
   `LBL:sourceLayout`, they are written in the order of the nodes in the file,
   which is alphabetical in the export of this package. This changes
   `Integer(x)` and `x < y`.
+- The export doesn't write attributes whose value is `fill(...)`, such as
+  `unit=fill("K", n)`, as S231 data (lbl-srg/modelica-json#232). Only
+  `LBL:sourceLayout` has them.
 - The export writes `message=msg`, with `msg` a String parameter, as it writes
   `message="msg"`. Without `LBL:sourceLayout`, both are the string `"msg"`.
 - A package that is stored in a directory and has no `LBL:sourceFile` is
