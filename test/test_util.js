@@ -87,6 +87,7 @@ mo.describe('util', function () {
         'RemovableInputs.mo',
         'ReplaceableBlock.mo',
         'ReplaceableCDL.mo',
+        'StringParameters.mo',
         'SubController.mo',
         'SubControllerWithSemantics.mo',
         'TestEvaluation_1.mo',
@@ -176,6 +177,45 @@ mo.describe('util', function () {
       const actualOutput = ut.createLookup().searchPath(['Enable'], 'Buildings.Templates.Plants.Controls.HeatRecoveryChillers', sourceFile)
       const expectedOutput = ut.getMoFiles('Buildings/Templates/Plants/Controls/HeatRecoveryChillers/Enable.mo')
       as.deepEqual(actualOutput, expectedOutput)
+    })
+  })
+  mo.describe('testing resolveTypeSpecifier()', function () {
+    // A declaration may name its type relative to any enclosing package:
+    // TrimAndRespond declares `CDL.Reals.Sources.Constant resAmoCon`, and `CDL`
+    // is found in `Buildings.Controls.OBC`.
+    const sourceFile = ut.getMoFiles('Buildings.Controls.OBC.ASHRAE.G36.Generic.TrimAndRespond.mo')[0]
+    const within = 'Buildings.Controls.OBC.ASHRAE.G36.Generic'
+    const lookup = ut.createLookup()
+
+    mo.it('qualifies a type named relative to an enclosing package', function () {
+      as.equal(lookup.resolveTypeSpecifier('CDL.Reals.Sources.Constant', within, sourceFile),
+        'Buildings.Controls.OBC.CDL.Reals.Sources.Constant')
+    })
+    mo.it('qualifies a type in a sub-package of the enclosing package', function () {
+      const controller = ut.getMoFiles('Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Controller.mo')[0]
+      as.equal(lookup.resolveTypeSpecifier('Subsequences.Alarms', 'Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF', controller),
+        'Buildings.Controls.OBC.ASHRAE.G36.TerminalUnits.SeriesFanVVF.Subsequences.Alarms')
+    })
+    mo.it('returns a fully qualified type unchanged', function () {
+      as.equal(lookup.resolveTypeSpecifier('Buildings.Controls.OBC.CDL.Logical.Not', within, sourceFile),
+        'Buildings.Controls.OBC.CDL.Logical.Not')
+    })
+    mo.it('qualifies a type named without a package', function () {
+      as.equal(lookup.resolveTypeSpecifier('TrimAndRespond', within, sourceFile),
+        'Buildings.Controls.OBC.ASHRAE.G36.Generic.TrimAndRespond')
+    })
+    mo.it('returns unchanged a type declared in the file of a package', function () {
+      // Buildings/Templates/Components/Types.mo declares several classes, so
+      // the file name is not the name of the class.
+      as.equal(lookup.resolveTypeSpecifier('Buildings.Templates.Components.Types.Damper', within, sourceFile),
+        'Buildings.Templates.Components.Types.Damper')
+    })
+    mo.it('qualifies the same type name according to the enclosing package', function () {
+      for (const pkg of ['Reals', 'Integers']) {
+        const scope = `Buildings.Controls.OBC.CDL.${pkg}`
+        as.equal(lookup.resolveTypeSpecifier('Sources.Constant', scope, ut.getMoFiles(`${scope}.Add.mo`)[0]),
+          `${scope}.Sources.Constant`)
+      }
     })
   })
   mo.describe('testing resolveEnumerationType()', function () {
@@ -401,12 +441,25 @@ mo.describe('util', function () {
       as.strictEqual(ut.createLookup([first]).resolveTypeSpecifier('B', 'Lib', first), 'B')
       const lookup = ut.createLookup([second])
       as.strictEqual(lookup.resolveTypeSpecifier('B', 'Lib', second), 'Lib.B')
+      // A qualified name resolves to itself
+      as.strictEqual(lookup.resolveTypeSpecifier('Lib.B', 'Lib', second), 'Lib.B')
       // The name is stored in the lookup, which does not look up the file again, and in this lookup only
       fs.rmSync(path.join(tmpDir, 'second', 'Lib', 'B.mo'))
       as.strictEqual(lookup.resolveTypeSpecifier('B', 'Lib', second), 'Lib.B')
       as.strictEqual(ut.createLookup([second]).resolveTypeSpecifier('B', 'Lib', second), 'B')
-      // A qualified name is returned unchanged
-      as.strictEqual(lookup.resolveTypeSpecifier('Lib.B', 'Lib', second), 'Lib.B')
+    })
+    mo.it('testing that resolveTypeSpecifier() only uses a file whose name has the case of the class name', function () {
+      writeFiles({
+        'Lib/package.mo': 'within ;\npackage Lib\nend Lib;\n',
+        'Lib/A.mo': 'within Lib;\nblock A\n  F.foo f;\nend A;\n',
+        'Lib/F/package.mo': 'within Lib;\npackage F\nend F;\n',
+        'Lib/F/foo.mo': 'within Lib.F;\nfunction foo\nend foo;\n'
+      })
+      const a = path.join(tmpDir, 'Lib', 'A.mo')
+      const lookup = ut.createLookup([a])
+      as.strictEqual(lookup.resolveTypeSpecifier('F.foo', 'Lib', a), 'Lib.F.foo')
+      // On a case-insensitive file system, 'F/Foo.mo' is found as 'F/foo.mo'
+      as.strictEqual(lookup.resolveTypeSpecifier('F.Foo', 'Lib', a), 'F.Foo')
     })
     mo.it('testing that getRelativePath() derives the path of Modelica files from their within clause', function () {
       const enable = path.join(__dirname, 'FromModelica', 'Enable.mo')

@@ -240,9 +240,6 @@ mo.describe('CDL -> CXF -> CDL without the source layout is lossless', function 
 mo.describe('lib/cxfToModelica.js', function () {
   const plain = { autoLayout: false, connectionLines: false }
 
-  // CXF stores a string value without its quotes, and doesn't record the type
-  // of a parameter that is set in a modification of a component. The CXF of
-  // the component's class, here CXF-Core.jsonld, gives that type.
   const cxf = {
     '@graph': [
       { '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:containsBlock': { '@id': 'ex:P.B.assMes' } },
@@ -252,17 +249,15 @@ mo.describe('lib/cxfToModelica.js', function () {
         'S231:label': 'assMes',
         'S231:hasInstance': [{ '@id': 'ex:P.B.assMes.message' }, { '@id': 'ex:P.B.assMes.u' }]
       },
-      { '@id': 'ex:P.B.assMes.message', 'S231:isFinal': true, 'S231:value': 'Above 10%, the fan is on!' }
+      { '@id': 'ex:P.B.assMes.message', 'S231:isFinal': true, 'S231:value': '"Above 10%, the fan is on!"' }
     ]
   }
   const original = 'within P;\nblock B\n  Buildings.Controls.OBC.CDL.Utilities.Assert assMes(final message="Above 10%, the fan is on!");\nend B;\n'
 
-  mo.it('quotes a String set in a modification of a component, given the CXF of its class', function () {
-    const library = [JSON.parse(read('reference/cxf-core/CXF-Core.jsonld'))]
-    assertEquivalent(original, translator.cxfToModelica(cxf, { ...plain, library }))
-  })
-  mo.it('does not know that it is a String without the CXF of its class', function () {
-    as.ok(translator.cxfToModelica(cxf).includes('final message = Above 10%, the fan is on!'))
+  mo.it('writes a String set in a modification of a component, and a parameter that it is set to', function () {
+    assertEquivalent(original, translator.cxfToModelica(cxf, plain))
+    const reference = JSON.parse(JSON.stringify(cxf).replace(/"\\"Above[^,]*,[^}]*"/, '"msg"'))
+    as.ok(translator.cxfToModelica(reference, plain).includes('final message = msg'))
   })
 
   // CXF records no type for an enumeration parameter without a value.
@@ -401,17 +396,15 @@ mo.describe('lib/cxfToModelica.js', function () {
   })
 
   mo.describe('lossy translation warnings', function () {
-    mo.it('warns on unquoted modification and unresolved reference without library, and clears them with library', function () {
+    mo.it('warns on an unresolved reference without library, and clears it with library', function () {
       const library = [JSON.parse(read('reference/cxf-core/CXF-Core.jsonld'))]
       const withoutLib = translator.cxfToModelicaWithWarnings(cxf)
       const codesWithout = withoutLib.warnings.map((w) => w.code)
-      as.ok(codesWithout.includes('unquoted-modification'))
       as.ok(codesWithout.includes('unresolved-reference'))
       as.ok(codesWithout.includes('missing-graphics'))
 
       const withLib = translator.cxfToModelicaWithWarnings(cxf, { library })
       const codesWith = withLib.warnings.map((w) => w.code)
-      as.ok(!codesWith.includes('unquoted-modification'))
       as.ok(!codesWith.includes('unresolved-reference'))
     })
     mo.it('warns on extension blocks and inferred parameter types', function () {

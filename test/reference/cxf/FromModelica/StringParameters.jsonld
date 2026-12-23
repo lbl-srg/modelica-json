@@ -1,0 +1,189 @@
+{
+  "@context": {
+    "S231": "http://data.ashrae.org/S231#",
+    "qudt": "http://qudt.org/schema/qudt/",
+    "unit": "http://qudt.org/vocab/unit/",
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:FromModelica.StringParameters",
+      "@type": "S231:Block",
+      "S231:containsBlock": {
+        "@id": "ex:FromModelica.StringParameters.assMes"
+      },
+      "S231:description": "String values keep their quotes; a unit comes from a literal or from a parameter",
+      "S231:hasInput": [
+        {
+          "@id": "ex:FromModelica.StringParameters.uLit"
+        },
+        {
+          "@id": "ex:FromModelica.StringParameters.uOk"
+        },
+        {
+          "@id": "ex:FromModelica.StringParameters.uRef"
+        }
+      ],
+      "S231:hasOutput": {
+        "@id": "ex:FromModelica.StringParameters.y"
+      },
+      "S231:hasParameter": [
+        {
+          "@id": "ex:FromModelica.StringParameters.compoundUnit"
+        },
+        {
+          "@id": "ex:FromModelica.StringParameters.isBoolean"
+        },
+        {
+          "@id": "ex:FromModelica.StringParameters.notABoolean"
+        },
+        {
+          "@id": "ex:FromModelica.StringParameters.quantityUnit"
+        },
+        {
+          "@id": "ex:FromModelica.StringParameters.unitAlias"
+        }
+      ],
+      "S231:label": "StringParameters",
+      "LBL:sourceFile": "FromModelica/StringParameters.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 23,
+      "LBL:sourceLayout": "[{\"part\":\"within\",\"line\":1,\"text\":\"within FromModelica;\"},{\"text\":\"\\n\"},{\"part\":\"header\",\"line\":2,\"text\":\"block StringParameters\\n  \\\"String values keep their quotes; a unit comes from a literal or from a parameter\\\"\",\"digest\":\"1baf3f9a96802509\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"quantityUnit\"],\"line\":4,\"text\":\"parameter String quantityUnit = \\\"W\\\" \\\"A string literal\\\";\",\"digest\":\"26620a0196af431e\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"unitAlias\"],\"line\":5,\"text\":\"parameter String unitAlias = quantityUnit \\\"A reference to another String parameter\\\";\",\"digest\":\"57b7b7c05be54597\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"compoundUnit\"],\"line\":6,\"text\":\"parameter String compoundUnit = \\\"kg/s\\\" \\\"A literal that looks like a division\\\";\",\"digest\":\"335417fdfdcf57fb\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"notABoolean\"],\"line\":7,\"text\":\"parameter String notABoolean = \\\"true\\\" \\\"A literal that spells a Boolean\\\";\",\"digest\":\"40d8b239e19aa67d\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"isBoolean\"],\"line\":8,\"text\":\"parameter Boolean isBoolean = true \\\"A real Boolean\\\";\",\"digest\":\"5e3e6bfc4d323464\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"uLit\"],\"line\":9,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput uLit(unit=\\\"W\\\")\\n    \\\"Unit from a literal\\\";\",\"digest\":\"504a67e14673210b\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"uRef\"],\"line\":11,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealInput uRef(unit=quantityUnit)\\n    \\\"Unit from a parameter reference\\\";\",\"digest\":\"b5495a5cc6aa8fd1\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"uOk\"],\"line\":13,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.BooleanInput uOk\\n    \\\"Condition of the assertion\\\";\",\"digest\":\"19628b261db1e310\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"y\"],\"line\":15,\"text\":\"Buildings.Controls.OBC.CDL.Interfaces.RealOutput y\\n    \\\"Output\\\";\",\"digest\":\"a70e20eb7de8bc04\"},{\"text\":\"\\n  \"},{\"part\":\"element\",\"names\":[\"assMes\"],\"line\":17,\"text\":\"Buildings.Controls.OBC.CDL.Utilities.Assert assMes(\\n    final message=\\\"Amount 'triAmo' must not be \\\\\\\"zero\\\\\\\"\\\")\\n    \\\"Message in a class modification, with single and escaped double quotes\\\";\",\"digest\":\"b659f10d69b91eb7\"},{\"text\":\"\\n\"},{\"part\":\"section\",\"name\":\"equation\",\"line\":20,\"text\":\"equation\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"uLit\",\"to\":\"y\",\"line\":21,\"text\":\"connect(uLit, y);\"},{\"text\":\"\\n  \"},{\"part\":\"connect\",\"from\":\"uOk\",\"to\":\"assMes.u\",\"line\":22,\"text\":\"connect(uOk, assMes.u);\"},{\"text\":\"\\n\"},{\"part\":\"end\",\"line\":23,\"text\":\"end StringParameters;\"},{\"text\":\"\\n\"}]"
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.assMes",
+      "@type": "ex:Buildings.Controls.OBC.CDL.Utilities.Assert",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Message in a class modification, with single and escaped double quotes",
+      "S231:hasInstance": [
+        {
+          "@id": "ex:FromModelica.StringParameters.assMes.message"
+        },
+        {
+          "@id": "ex:FromModelica.StringParameters.assMes.u"
+        }
+      ],
+      "S231:label": "assMes",
+      "S231:cdlLineNumStart": 17,
+      "S231:cdlLineNumEnd": 19
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.assMes.message",
+      "S231:isFinal": true,
+      "S231:value": "\"Amount 'triAmo' must not be \\\"zero\\\"\""
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.compoundUnit",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "A literal that looks like a division",
+      "S231:isOfDataType": {
+        "@id": "S231:String"
+      },
+      "S231:label": "compoundUnit",
+      "S231:value": "\"kg/s\"",
+      "S231:cdlLineNumStart": 6,
+      "S231:cdlLineNumEnd": 6
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.isBoolean",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "A real Boolean",
+      "S231:isOfDataType": {
+        "@id": "S231:Boolean"
+      },
+      "S231:label": "isBoolean",
+      "S231:value": true,
+      "S231:cdlLineNumStart": 8,
+      "S231:cdlLineNumEnd": 8
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.notABoolean",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "A literal that spells a Boolean",
+      "S231:isOfDataType": {
+        "@id": "S231:String"
+      },
+      "S231:label": "notABoolean",
+      "S231:value": "\"true\"",
+      "S231:cdlLineNumStart": 7,
+      "S231:cdlLineNumEnd": 7
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.quantityUnit",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "A string literal",
+      "S231:isOfDataType": {
+        "@id": "S231:String"
+      },
+      "S231:label": "quantityUnit",
+      "S231:value": "\"W\"",
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 4
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.uLit",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Unit from a literal",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.StringParameters.y"
+      },
+      "S231:label": "uLit",
+      "qudt:hasUnit": {
+        "@id": "unit:W"
+      },
+      "S231:cdlLineNumStart": 9,
+      "S231:cdlLineNumEnd": 10
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.unitAlias",
+      "@type": "S231:Parameter",
+      "S231:accessSpecifier": "public",
+      "S231:description": "A reference to another String parameter",
+      "S231:isOfDataType": {
+        "@id": "S231:String"
+      },
+      "S231:label": "unitAlias",
+      "S231:value": "quantityUnit",
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 5
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.uOk",
+      "@type": "S231:BooleanInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Condition of the assertion",
+      "S231:isConnectedTo": {
+        "@id": "ex:FromModelica.StringParameters.assMes.u"
+      },
+      "S231:label": "uOk",
+      "S231:cdlLineNumStart": 13,
+      "S231:cdlLineNumEnd": 14
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.uRef",
+      "@type": "S231:RealInput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Unit from a parameter reference",
+      "S231:hasUnit": "quantityUnit",
+      "S231:label": "uRef",
+      "S231:cdlLineNumStart": 11,
+      "S231:cdlLineNumEnd": 12
+    },
+    {
+      "@id": "ex:FromModelica.StringParameters.y",
+      "@type": "S231:RealOutput",
+      "S231:accessSpecifier": "public",
+      "S231:description": "Output",
+      "S231:label": "y",
+      "S231:cdlLineNumStart": 15,
+      "S231:cdlLineNumEnd": 16
+    }
+  ]
+}

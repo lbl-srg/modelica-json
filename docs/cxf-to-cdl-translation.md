@@ -115,7 +115,7 @@ of the class to a node that is not defined (ER-3).
 | `lost-attribute` | `S231_SSPC:finalAttribute` names an attribute whose value is not in the CXF. |
 | `literal-order` | The order of the literals of an enumeration is not in the S231 data. |
 | `missing-condition` | A conditional component has no condition. |
-| `inferred-type`, `unquoted-modification` | The type of a parameter is not recorded, so it is inferred, or a string may lack its quotes. |
+| `inferred-type` | The type of a parameter is not recorded, so it is inferred. |
 
 ## How a class is written from its S231 data
 
@@ -150,7 +150,7 @@ What another tool can write differently from this package:
 | The blocks inside of a composite block, at its instance | Not written: they are in its class |
 | `u2` or `u_2` for an element of the input `u[nin]` of a block | `u[2]` |
 | Several values of a parameter | A vector, in the order of the file, with a warning. Use a `@list`, or a string such as `"{1, 2}"`. |
-| A string with the quotes of Modelica | The same string |
+| A string as the value of a parameter | Modelica text, as in the export: `"W"` with its quotes is a string, and `W` is the name of a parameter |
 
 ## Known limits
 
@@ -168,8 +168,6 @@ What another tool can write differently from this package:
 - The export doesn't write attributes whose value is `fill(...)`, such as
   `unit=fill("K", n)`, as S231 data (lbl-srg/modelica-json#232). Only
   `LBL:sourceLayout` has them.
-- The export writes `message=msg`, with `msg` a String parameter, as it writes
-  `message="msg"`. Without `LBL:sourceLayout`, both are the string `"msg"`.
 - A package that is stored in a directory and has no `LBL:sourceFile` is
   written as a `package.mo`, also if its source was a file of its own.
 - CXF that an earlier version of this package exported is not supported.

@@ -113,7 +113,8 @@ Notes on the CXF that the translator reads:
 - `S231:graphics` is the `Placement` annotation of a component, and
   `S231:icon` and `S231:diagram` are the arguments of `Icon(...)` and
   `Diagram(...)` of the class.
-- String values are stored without the enclosing `"`, and keep their escapes.
+- `S231:value` is Modelica text, so a string has its quotes, and `W` without
+  quotes is the name of a parameter. Strings of annotations have no quotes.
 
 ## Running
 

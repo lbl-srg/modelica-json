@@ -11306,7 +11306,7 @@
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Types.Extrapolation",
-      "@type": "S231:EnumerationDataType",
+      "@type": "S231:EnumerationDatatype",
       "S231:description": "Enumeration defining the extrapolation of time table interpolation",
       "S231:label": "Extrapolation"
     },
@@ -11333,7 +11333,7 @@
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Types.SimpleController",
-      "@type": "S231:EnumerationDataType",
+      "@type": "S231:EnumerationDatatype",
       "S231:description": "Enumeration defining P, PI, PD, or PID simple controller type",
       "S231:label": "SimpleController"
     },
@@ -11367,7 +11367,7 @@
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Types.Smoothness",
-      "@type": "S231:EnumerationDataType",
+      "@type": "S231:EnumerationDatatype",
       "S231:description": "Enumeration defining the smoothness of table interpolation",
       "S231:label": "Smoothness"
     },
@@ -11387,7 +11387,7 @@
     },
     {
       "@id": "S231:Buildings.Controls.OBC.CDL.Types.ZeroTime",
-      "@type": "S231:EnumerationDataType",
+      "@type": "S231:EnumerationDatatype",
       "S231:description": "Use this to set the date corresponding to time = 0",
       "S231:label": "ZeroTime"
     },
@@ -12088,7 +12088,7 @@
           "@id": "S231:DataType"
         },
         "sh:maxCount": 1,
-        "sh:message": "This Connector must be associated with exactly 1 DataType.",
+        "sh:message": "This Connector must be associated with exactly 1 Datatype.",
         "sh:path": {
           "@id": "S231:isOfDataType"
         }
@@ -12301,7 +12301,7 @@
             "@id": "S231:DataType"
           },
           "sh:maxCount": 1,
-          "sh:message": "This Constant must be associated with exactly 1 DataType",
+          "sh:message": "This Constant must be associated with exactly 1 Datatype",
           "sh:path": {
             "@id": "S231:isOfDataType"
           },
@@ -12367,12 +12367,18 @@
       }
     },
     {
-      "@id": "S231:EnumerationDataType",
+      "@id": "S231:EnumerationDatatype",
       "@type": "rdfs:Class",
-      "rdfs:comment": "The base class of enumeration types; each element of an enumeration type is an instance of it",
       "rdfs:subClassOf": {
         "@id": "S231:DataType"
       }
+    },
+    {
+      "@id": "S231:EnumerationType",
+      "@type": [
+        "S231:DataType",
+        "S231:EnumerationDatatype"
+      ]
     },
     {
       "@id": "S231:extends",
@@ -13264,7 +13270,7 @@
             "@id": "S231:DataType"
           },
           "sh:maxCount": 1,
-          "sh:message": "This Parameter must be associated with exactly 1 DataType",
+          "sh:message": "This Parameter must be associated with exactly 1 Datatype",
           "sh:path": {
             "@id": "S231:isOfDataType"
           },
@@ -13281,11 +13287,11 @@
       "@id": "S231:Real",
       "@type": [
         "S231:DataType",
-        "S231:RealDataType"
+        "S231:RealDatatype"
       ]
     },
     {
-      "@id": "S231:RealDataType",
+      "@id": "S231:RealDatatype",
       "@type": "rdfs:Class",
       "rdfs:subClassOf": {
         "@id": "S231:DataType"
@@ -13304,7 +13310,7 @@
       "sh:property": {
         "@type": "sh:PropertyShape",
         "sh:class": {
-          "@id": "S231:RealDataType"
+          "@id": "S231:RealDatatype"
         },
         "sh:maxCount": 1,
         "sh:minCount": 1,
@@ -13329,7 +13335,7 @@
       "sh:property": {
         "@type": "sh:PropertyShape",
         "sh:class": {
-          "@id": "S231:RealDataType"
+          "@id": "S231:RealDatatype"
         },
         "sh:maxCount": 1,
         "sh:minCount": 1,
@@ -13359,12 +13365,12 @@
       "@id": "S231:String",
       "@type": [
         "S231:DataType",
-        "S231:StringDataType"
+        "S231:StringDatatype"
       ],
       "rdfs:comment": "A data type to represent text"
     },
     {
-      "@id": "S231:StringDataType",
+      "@id": "S231:StringDatatype",
       "@type": "rdfs:Class",
       "rdfs:subClassOf": {
         "@id": "S231:DataType"

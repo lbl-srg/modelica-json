@@ -254,20 +254,11 @@ mo.describe('CXF of other tools', function () {
       })).modelica.includes('connect(u, gai.u2)'))
     })
 
-    mo.it('strings: the data type of the node, with or without the quotes of Modelica', function () {
-      const getText = (value) => cxfToModelica(gainBlock(({ gai, k }) => {
-        gai['@type'] = 'ex:Vendor.Message'
-        Object.assign(k, { 'S231:isOfDataType': { '@id': 'S231:String' }, 'S231:value': value })
-      }), quiet)
-      as.ok(getText('Too "hot"'.replaceAll('"', '\\"')).includes('gai(k = "Too \\"hot\\"")'))
-      as.ok(getText('"Too \\"hot\\""').includes('gai(k = "Too \\"hot\\"")'))
-    })
-
     mo.it('an enumeration: warns that the order of its literals is not recorded', function () {
       const { modelica, warnings } = translate({
         '@context': { S231, ex: 'http://example.org#' },
         '@graph': [
-          { '@id': 'ex:P.E', '@type': 'S231:EnumerationDataType' },
+          { '@id': 'ex:P.E', '@type': 'S231:EnumerationDatatype' },
           { '@id': 'ex:P.E.b', '@type': 'ex:P.E' },
           { '@id': 'ex:P.E.a', '@type': 'ex:P.E', 'S231:description': 'A' }
         ]
