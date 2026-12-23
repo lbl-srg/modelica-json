@@ -12,7 +12,9 @@ block CdlConstructs "CDL constructs not covered by other fixtures"
     annotation (__cdl(InstanceInReference=false));
   Buildings.Controls.OBC.CDL.Interfaces.BooleanInput b if big "Removable Boolean input"
     annotation (__cdl(default=true));
-  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y[n] "Output array";
+  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y[n](
+    final unit=fill("1", n),
+    min=fill(0, n)) "Output array, with attributes by fill";
   Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter mul[n](k={2, 3}) "Instance array";
 equation
   connect(u, mul.u);

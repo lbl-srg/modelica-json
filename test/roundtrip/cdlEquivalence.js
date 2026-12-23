@@ -16,6 +16,8 @@
  * - the direction of connect clauses,
  * - the grouping of declarations (`Real a, b;` is `Real a; Real b;`),
  * - dotted modifications (`x(u.unit="K")` is `x(u(unit="K"))`),
+ * - an attribute of an array that is set with `each` or `fill` (`unit=fill("K", n)` is
+ *   `each unit="K"`),
  * - whitespace and the spelling of numeric literals within expressions
  *   (`k +1`, `k + 1`, `k+1.0` and `k+1e0` are the same, and so are `+1` and `1`),
  * - the spelling of units that map to the same QUDT unit (`1/s` and `s-1`),
@@ -68,10 +70,6 @@ const CXF_LOSSES = Object.freeze({
   // These types are Real with a unit and a quantity, which CXF records, so
   // such a type is compared as Real with these attributes.
   siTypes: 'the type of a parameter of a Modelica SI type (Modelica.SIunits.X, Modelica.Units.SI.X)',
-  // `u[n](unit=fill("K", n))` becomes an input u whose S231_SSPC:finalAttribute
-  // has `unit`, if it is final, but with no value. These attributes don't
-  // change what is computed, unlike start and fixed, which are compared.
-  arrayAttributes: 'an attribute (unit, quantity, displayUnit, min, max, nominal) whose value is fill(...)',
   // The description of an enumeration type is recorded, its Documentation isn't.
   enumerationDocumentation: 'the annotation of an enumeration type',
   // `block B "My block"` becomes a node B with no S231:description. The
@@ -125,9 +123,6 @@ const RECORDED_CDL_ENTRIES = Object.freeze({
   class: ['generatePointlist', 'controlledDevice', 'propagate', 'extensionBlock', 'hasFmuPath'],
   component: ['default', 'generatePointlist', 'controlledDevice', 'extensionBlock', 'hasFmuPath']
 })
-
-/** The attributes that CXF_LOSSES.arrayAttributes is about. */
-const DECLARATIVE_ATTRIBUTES = new Set(['quantity', 'unit', 'displayUnit', 'min', 'max', 'nominal'])
 
 /** The attributes of the predefined types, as named in a modification. */
 const ATTRIBUTES = new Set(['quantity', 'unit', 'displayUnit', 'min', 'max', 'start',
@@ -389,8 +384,12 @@ function normalizeClassModification (args, ctx) {
         delete flags.final
       }
       const value = normalizeValue({ ...flags, ...rest }, { ...ctx, nameIsType: false })
-      if (tail.length === 0 && DECLARATIVE_ATTRIBUTES.has(head) && ctx.options.cxfLosses.includes('arrayAttributes') &&
-        /^fill \(/.test(value?.modification?.expression)) continue
+      // `unit=fill("K", n)` is `each unit="K"`
+      const element = ATTRIBUTES.has(head) && tail.length === 0 && /^fill \( ("[^"]*"|[^\s,()]+) ,[^()]*\)$/.exec(value?.modification?.expression)?.[1]
+      if (element) {
+        value.each = true
+        value.modification.expression = element
+      }
       if (tail.length === 0) {
         add(head, normalizeUnit(head, value, ctx))
       } else {

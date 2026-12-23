@@ -72,6 +72,9 @@ mo.describe('roundtrip/cdlEquivalence.js', function () {
         { classExists: (name) => ['A.B.D', 'A.B.E'].includes(name) }],
       'dotted modifications': [block('  Q.C c(u(final unit="K", displayUnit="degC"));'), block('  Q.C c(u.displayUnit="degC", final u.unit="K");')],
       'unit spellings that map to the same QUDT unit': [block('  parameter Real k(unit="1/s");'), block('  parameter Real k(unit="s-1");')],
+      'each and fill() for an attribute of an array': [
+        block('  parameter Real k[2](each final unit="K", each min=0);'),
+        block('  parameter Real k[2](final unit=fill("K", 2), min=fill(0, 2));')],
       'grouped declarations': [block('  parameter Real a = 1;\n  parameter Real b = 2;'), block('  parameter Real b = 2, a = 1;')],
       'the order of arguments of a repeated name': [
         block('  annotation(__cdl(propagate(instance="a", generatePointlist=true), propagate(instance="b", generatePointlist=false)));'),
@@ -142,10 +145,6 @@ mo.describe('roundtrip/cdlEquivalence.js', function () {
         read('FromModelica/Parameter3.mo'),
         (t) => mutate(t, /Modelica\.SIunits\.Temperature myParUnit/, 'Real myParUnit(unit="K", displayUnit="degC", quantity="Temperature")'),
         /myParUnit\/component_clause\/type_specifier/],
-      arrayAttributes: [
-        block('  parameter Integer n = 2;\n  Buildings.Controls.OBC.CDL.Interfaces.RealInput u[n](unit=fill("K", n), each min=0);'),
-        (t) => mutate(t, /unit=fill\("K", n\), /, ''),
-        /\/u\/.*\/unit/],
       enumerationDocumentation: [
         'within P;\ntype E = enumeration(a, b) "E" annotation (Documentation(info="<html></html>"));\n',
         (t) => mutate(t, / annotation \(.*\)\)/, ''),

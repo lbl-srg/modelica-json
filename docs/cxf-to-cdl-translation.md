@@ -165,9 +165,10 @@ What another tool can write differently from this package:
   `LBL:sourceLayout`, they are written in the order of the nodes in the file,
   which is alphabetical in the export of this package. This changes
   `Integer(x)` and `x < y`.
-- The export doesn't write attributes whose value is `fill(...)`, such as
-  `unit=fill("K", n)`, as S231 data (lbl-srg/modelica-json#232). Only
-  `LBL:sourceLayout` has them.
+- An attribute of an array, such as `unit=fill("K", n)` or `each unit="K"`, is
+  exported as the value of one element. Without `LBL:sourceLayout`, it is
+  written with `each`. A `fill` of an expression, such as `fill(2*k, n)`, is
+  not exported.
 - A package that is stored in a directory and has no `LBL:sourceFile` is
   written as a `package.mo`, also if its source was a file of its own.
 - CXF that an earlier version of this package exported is not supported.
