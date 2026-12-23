@@ -22,11 +22,13 @@ mo.describe('lib/cdlFormat.js', function () {
     fixtures.forEach((file) => {
       mo.it(file, function () {
         const source = path.join(__dirname, file)
+        const text = fs.readFileSync(source, 'utf8')
         const formatted = formatCdlFile(source)
-        const { equivalent, diffs } = eq.compareModelica(fs.readFileSync(source, 'utf8'), formatted, {
+        const { equivalent, diffs } = eq.compareModelica(text, formatted, {
           classExists: eq.classExistsBelow([__dirname, ...process.env.MODELICAPATH.split(path.delimiter)])
         })
         as.ok(equivalent, eq.formatDiffs(diffs))
+        as.deepStrictEqual(eq.commentsOf(formatted), eq.commentsOf(text))
         as.strictEqual(formatCdl(formatted), formatted)
       })
     })
@@ -105,10 +107,31 @@ mo.describe('lib/cdlFormat.js', function () {
     for (const expected of ['extends P.Q.C(', 'redeclare P.Q.C c', 'P.Q.C x;', 'Unknown y;', 'Real C;']) as.ok(formatted.includes(expected), formatted)
   })
 
-  mo.it('reports a comment for which a class has no place', function () {
-    const messages = []
-    formatCdl('within P;\ntype E = enumeration(a, /* first */ b);\n', { onWarning: (message) => messages.push(message) })
-    as.deepStrictEqual(messages, ['A comment is left out: /* first */'])
+  mo.describe('keeps every comment', function () {
+    const cases = {
+      'before a class that has no declaration': [
+        'within P;\ntype E = enumeration(a, /* first */ b); // end\n',
+        'within P;\n/* first */\n// end\ntype E = enumeration(a, b);\n'],
+      'before a class that only has a base class': [
+        block('  // a\n  extends A;\n  annotation(Icon()); // b'),
+        'within P;\n// a\n// b\nblock B "b"\n  extends A;\n  annotation(Icon());\nend B;\n'],
+      'in an equation': [
+        block('  Real x;\nequation\n  // a\n  if x > 0 then // b\n    y = 1; // c\n    // d\n  else\n    // e\n    y = 2 + /* f */ 3;\n    /* g */\n  end if; // h\n  z = 1;'),
+        block('  Real x;\nequation\n  // a\n  // h\n  if x > 0 then\n    // b\n    // c\n    y = 1;\n  // d\n  else\n    // e\n    /* f */\n    y = 2 + 3;\n  /* g */\n  end if;\n  z = 1;')],
+      'in an algorithm': [
+        block('  Real x;\n// a\nalgorithm\n  // b\n  x := 1; // c\n  x := f(\n    1, // d\n    2);\n  x := 3; // e'),
+        block('  Real x;\n// a\nalgorithm\n  // b\n  // c\n  x := 1;\n  // d\n  x := f(1, 2);\n  // e\n  x := 3;')],
+      'in a function': [
+        block('  function f\n    input Real a; // a\n    // b\n    output P.C c;\n  algorithm\n    c := a; // c\n  end f;\n  Real x;'),
+        block('  function f\n    // a\n    input Real a;\n    // b\n    output P.C c;\n  algorithm\n    // c\n    c := a;\n  end f;\n  Real x;')]
+    }
+    for (const [name, [text, expected]] of Object.entries(cases)) {
+      mo.it(name, function () {
+        const formatted = formatCdl(text)
+        as.strictEqual(formatted, expected)
+        as.strictEqual(formatCdl(formatted), formatted)
+      })
+    }
   })
 
   mo.it('rejects a file that it can\'t read as a whole', function () {

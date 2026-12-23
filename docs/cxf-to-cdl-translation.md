@@ -66,8 +66,10 @@ The format (`lib/cdlFormat.js`) has two parts:
   arguments of modifications and annotations sorted by name, class names with
   all their packages, numbers in their shortest form,
   `each unit="K"` for `unit=fill("K", n)`, and comments before the declaration
-  or connect clause that they belong to. The order of the declarations and
-  of the connect clauses is kept.
+  or connect clause that they belong to, or before the class if it has none,
+  such as an enumeration. Comments inside of an equation, an algorithm or a
+  function stay there, before the line that they belong to. No comment is left
+  out. The order of the declarations and of the connect clauses is kept.
 - **The layout** (`lib/cdlLayout.js`: line breaks, indentation and blanks) only
   changes white space. Each declaration, equation and annotation starts on a
   line of its own. What fits on a line of 80 characters stays on it, and the

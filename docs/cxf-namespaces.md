@@ -39,7 +39,7 @@ Properties that preserve Modelica/CDL syntax, annotations, and graphics needed f
 | `LBL:connectionDetail` | `xsd:string` | `S231:Block` | A `connect` clause as JSON, `{ from, to, order, pairs, description, annotation, comment }`, see below |
 | `LBL:sourceFile` | `xsd:string` | class node | Path of the CDL source relative to the root of its library, such as `FromModelica/MyController.mo` |
 | `LBL:containsClass` | class node | package node | A class that is defined in the package and has only base classes and annotations, such as `Conventions` in `Buildings.Controls.OBC.UsersGuide` |
-| `LBL:comment` | `xsd:string` | class node, components | The Modelica comments before the class or the declaration |
+| `LBL:comment` | `xsd:string` | class node, components, contained classes | The Modelica comments (`//` and `/* */`) of a declaration, or of a class that has no declaration or connect clause, such as an enumeration |
 | `LBL:packageOrder` | `xsd:string` | package node | Content of `package.order` |
 | `LBL:version` | `xsd:string` | class node | Version of the library of the class, as the Modelica annotation `version` |
 | `LBL:uses` | `xsd:string` | class node | Each other library that the class uses, as the Modelica annotation `uses`, such as `Buildings(version="12.1.0")` |

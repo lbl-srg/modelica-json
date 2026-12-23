@@ -499,8 +499,7 @@ function formatFiles (args, outDir) {
   for (const moFile of args.files.filter(file => !args.isExcluded(ut.getClassName(file)))) {
     const output = path.join(outDir, OUTPUT_FOLDERS.formatted, ut.getClassPath(moFile))
     try {
-      const onWarning = message => logger.warn(`${moFile}: ${message}`)
-      ut.writeFile(output, cf.formatCdlFile(moFile, { lookup, onWarning }))
+      ut.writeFile(output, cf.formatCdlFile(moFile, { lookup }))
     } catch (e) {
       logger.error(`${moFile} is not formatted: ${e.message}`)
       process.exitCode = 1

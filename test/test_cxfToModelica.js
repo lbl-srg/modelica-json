@@ -179,6 +179,21 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.deepStrictEqual(readClasses(file).map(({ name }) => name), ['P.U'])
     })
 
+    mo.it('with the comments of a class that has no declaration, and of a documentation class in a package', function () {
+      const texts = {
+        E: 'within P;\ntype E = enumeration(\n  a "A", // first\n  b "B" /* second */) "e";\n',
+        U: '// license\nwithin P;\npackage U "Guide"\n  annotation(Documentation(info="<html>u</html>")); // end\nend U;\n',
+        V: 'within P;\npackage V "Guide"\n  // a\n  class C "Naming"\n    // b\n    extends Modelica.Icons.Information;\n  end C; // c\nend V;\n'
+      }
+      for (const [name, text] of Object.entries(texts)) {
+        const { cxf, messages } = toCxf(name, text)
+        const formatted = formatCdl(text)
+        as.strictEqual(toFormattedCdl(cxf), formatted)
+        as.strictEqual(formatted.match(/\/\/|\/\*/g).length, text.match(/\/\/|\/\*/g).length)
+        as.deepStrictEqual(messages, [])
+      }
+    })
+
     mo.it('the export warns about a class in a class that has more than documentation', function () {
       const { cxf, messages } = toCxf('M', 'within P;\nblock M\n  block N\n    parameter Real k = 1;\n  end N;\n  parameter Real a = 2;\nend M;\n')
       const modelica = cxfToModelica(cxf, quiet)
@@ -519,8 +534,8 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       const out = makeTempDir()
       const format = run(['-i', path.join(lib, 'Lib'), '-o', 'formatted', '-d', out])
       as.strictEqual(format.status, 0, format.output)
-      as.ok(/A comment is left out: \/\/ comment/.test(format.output), 'package.mo has no declaration')
       const formatted = path.join(out, 'formatted', 'Lib')
+      as.ok(fs.readFileSync(path.join(formatted, 'package.mo'), 'utf8').startsWith('within;\n// comment\npackage Lib "Library"\n'))
       as.strictEqual(fs.readFileSync(path.join(formatted, 'Zed.mo'), 'utf8'), 'within Lib;\nblock Zed "Z"\n  // one\n  Lib.Alpha alp;\nend Zed;\n')
       const forward = run(['-i', formatted, '-o', 'cxf', '-d', out])
       as.strictEqual(forward.status, 0, forward.output)

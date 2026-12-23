@@ -45,8 +45,10 @@
  *   is not detected.
  */
 
+const antlr4 = require('antlr4/index')
 const fs = require('fs')
 const path = require('path')
+const ModelicaLexer = require('../../jsParser/antlrFiles/modelicaLexer').modelicaLexer
 const mj = require('../../lib/modelicaToJSON.js')
 const jq = require('../../lib/jsonquery.js')
 const expressionPrinter = require('../../json2mo/expression.js')
@@ -910,4 +912,14 @@ function compareModelica (expectedText, actualText, options = {}) {
   return { equivalent: diffs.length === 0, diffs, expected, actual }
 }
 
-module.exports = { CXF_LOSSES, classExistsBelow, compareModelica, diff, formatDiffs, parseModelica, stableStringify }
+/**
+ * The `//` and `/*` comments of a Modelica source, sorted. 'compareModelica' ignores them, as they
+ * don't change what a class means, but no comment may be lost.
+ */
+function commentsOf (text) {
+  return new ModelicaLexer(new antlr4.InputStream(text)).getAllTokens()
+    .filter(({ type }) => type === ModelicaLexer.COMMENT || type === ModelicaLexer.LINE_COMMENT)
+    .map((token) => token.text.trimEnd()).sort()
+}
+
+module.exports = { CXF_LOSSES, classExistsBelow, commentsOf, compareModelica, diff, formatDiffs, parseModelica, stableStringify }

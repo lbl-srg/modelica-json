@@ -7,7 +7,7 @@
  * For a package of a Modelica library (by default Buildings.Controls.OBC), this script
  *
  *  1. formats the package (lib/cdlFormat.js), without the Validation packages, and
- *     checks with cdlEquivalence.js that each formatted file means the same as its source;
+ *     checks with cdlEquivalence.js that each formatted file means the same as its source and has all of its comments;
  *  2. exports the formatted package to CXF with app.js (`-o cxf`);
  *  3. translates the CXF back to Modelica with app.js;
  *  4. compares each file that is written with the formatted file, byte
@@ -99,7 +99,7 @@ function makeWorkDirectory (work) {
 /**
  * Formats the classes of a package into `outputRoot`, and links the rest of the library there, so that it can be exported.
  *
- * @returns {Promise<{file: string, error: string|undefined, warnings: string[]}[]>} see formatWorker.js
+ * @returns {Promise<{file: string, error: string|undefined}[]>} see formatWorker.js
  */
 async function formatPackage (libraryRoot, packagePath, outputRoot) {
   // The packages that contain the exported one are directories, and all else is a link to the library.

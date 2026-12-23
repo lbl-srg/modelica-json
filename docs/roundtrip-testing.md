@@ -7,17 +7,17 @@ The round trip is tested in two ways:
 
 ## Byte-identical round trip (`test/test_cxfToModelica.js`)
 
-EQ-1 of [lbl-srg/obc#174](https://github.com/lbl-srg/obc/issues/174) requires that CDL → CXF → CDL gives the same bytes. `test/test_cxfToModelica.js` checks this for every fixture after it is formatted with `lib/cdlFormat.js`, and tests the other requirements of the issue. `LOSSES` in the test lists the fixture with something that CXF doesn't record. `test/test_cdlFormat.js` checks that formatting keeps the meaning of each fixture, that it doesn't change a file that is formatted, and that the layout (`lib/cdlLayout.js`) only changes white space.
+EQ-1 of [lbl-srg/obc#174](https://github.com/lbl-srg/obc/issues/174) requires that CDL → CXF → CDL gives the same bytes. `test/test_cxfToModelica.js` checks this for every fixture after it is formatted with `lib/cdlFormat.js`, and tests the other requirements of the issue. `LOSSES` in the test lists the fixture with something that CXF doesn't record. `test/test_cdlFormat.js` checks that formatting keeps the meaning and the comments of each fixture, that it doesn't change a file that is formatted, and that the layout (`lib/cdlLayout.js`) only changes white space.
 
 ### On the library (`test/roundtrip/byteIdentical.js`)
 
-`npm test` only tests the fixtures, so the round trip of library code is a script that is run by hand. It formats a package (without the `Validation` packages) and checks that each formatted file is equivalent to its source, exports it with `app.js -o cxf`, translates the CXF back with `app.js`, and compares the files with the formatted ones:
+`npm test` only tests the fixtures, so the round trip of library code is a script that is run by hand. It formats a package (without the `Validation` packages) and checks that each formatted file is equivalent to its source and has all of its comments, exports it with `app.js -o cxf`, translates the CXF back with `app.js`, and compares the files with the formatted ones:
 
 - each class file, byte for byte;
 - `package.mo` of each exported package, byte for byte. The packages that contain the exported package aren't exported, and the `package.mo` that the translator writes for them isn't compared;
 - `package.order` of each exported package, with the file of the library without the classes that weren't exported (the `Validation` packages, the classes that the export rejects). The translator leaves them out, as Modelica tools reject a `package.order` with a class that doesn't exist.
 
-It reports each class as identical, differs (with the start of the diff), not translated (the elementary CDL blocks, and the CDL connectors, whose CXF is empty), not exported (with the reason the export gives) or translation failed, and exits with 1 if a file differs, a translation fails, or a formatted file is not equivalent to its source.
+It reports each class as identical, differs (with the start of the diff), not translated (the elementary CDL blocks, and the CDL connectors, whose CXF is empty), not exported (with the reason the export gives) or translation failed, and exits with 1 if a file differs, a translation fails, or a formatted file is not equivalent to its source or lacks a comment.
 
 ```bash
 node test/roundtrip/byteIdentical.js                 # Buildings.Controls.OBC, about 45 s
