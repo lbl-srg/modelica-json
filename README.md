@@ -114,6 +114,7 @@ Comma-separated list of the outputs to write, such as `-o json,cxf`. The default
 - **doc**: create the documentation of the sequence of operation in an HTML document, written to `doc/<class path>.html`, with the images in the subdirectory `img`.
 - **doc+**: create the documentation of the sequence of operation and the list of all variables in an HTML document, written as `doc`.
 - **modelica**: convert the files given by `-i`, either JSON files in the simplified JSON format or CXF files (`.jsonld`), to Modelica. This output cannot be combined with the other ones. For CXF, see [CXF-to-CDL Translator](docs/cxf-to-cdl-translation.md).
+- **formatted**: write the Modelica files of the input classes in the format in which the translation from CXF writes them, so that CDL that is formatted before it is exported to CXF is translated back to the same files. The input files are not changed. This output cannot be combined with the other ones. See [Byte-identical round trip](docs/cxf-to-cdl-translation.md#byte-identical-round-trip-eq-1).
 
 ##### --validate
 

@@ -6,7 +6,7 @@ has no copy of the source. `byteIdentical.js` checks it on library
 code: it formats a package of the Modelica Buildings Library (by default
 `Buildings.Controls.OBC`), checks that the formatted files are equivalent to
 the originals, exports them, translates them back, and compares every file. It
-needs `MODELICAPATH`, so it is run by hand, not by `npm test`; see
+needs `MODELICAPATH` and is run by hand, not by `npm test`; see
 `../../docs/roundtrip-testing.md` for its options and the recorded results.
 
 The tests in this directory don't use the formatter: they compare the original
@@ -56,17 +56,18 @@ Neither CDL nor the S231 part of CXF can be changed, so the translator
 works with the S231 data as it is. Where S231 doesn't record something, it can
 only be restored from `LBL:` properties, which the CXF of other tools doesn't
 have. These losses are named rules in `CXF_LOSSES`, all of which the profile `s231` ignores. None of them changes
-what a controller computes:
+what a controller computes. `finalOnDeclarations`, `classDescriptions` and the description in `constrainedComments`
+are recorded now, but the rules still ignore them:
 
 | Rule | CXF drops | Example |
 |---|---|---|
-| `finalOnAttributes` | `final` on attributes (`unit`, `min`, ...). CXF keeps `final` on values (`gain(final k=k)` gives `S231:isFinal`), and that one is still compared. | `abs(u(final unit="K"))` in VariableModification |
-| `finalOnDeclarations` | `final` on declarations | `final parameter Real TOutHigLimCutHig` in Enable |
+| `finalOnAttributes` | `final` on attributes (`unit`, `min`, ...). S231 has no term for it, but the export records it as `S231_SSPC:finalAttribute`. CXF keeps `final` on values (`gain(final k=k)` gives `S231:isFinal`), and that one is still compared. | `abs(u(final unit="K"))` in VariableModification |
+| `finalOnDeclarations` | nothing any more: `final` on declarations is now `S231:isFinal` | `final parameter Real TOutHigLimCutHig` in Enable |
 | `siTypes` | the type of a `Modelica.SIunits.*` parameter, which is compared as `Real` with the unit, quantity and display unit of the type | `parameter Modelica.SIunits.Area ARound` in ExtendsClause_1 |
 | `enumerationDocumentation` | the annotation of an enumeration type | `Documentation` of `G36.Types.CoolingCoil` |
-| `classDescriptions` | the description of a class (not of an enumeration type) | `block Block1 "A block that instantiates nothing"` |
-| `constrainedComments` | the description and annotation of a declaration with `constrainedby` | `con ... constrainedby ...CivilTime "Replaceable block, ..."` in ReplaceableBlock |
-| `quantityKinds` | the `quantity`, of which only the QUDT quantity kind is kept, so it is compared by that kind | `quantity="PressureDifference"` becomes `quantitykind:Pressure` in ParameterWithAttributes |
+| `classDescriptions` | nothing any more: the description of a class is now `S231:description` | `block Block1 "A block that instantiates nothing"` |
+| `constrainedComments` | the annotation of a declaration with `constrainedby`, but for its `Placement`. The description is now recorded. | `con ... constrainedby ...CivilTime "Replaceable block, ..."` in ReplaceableBlock |
+| `quantityKinds` | the `quantity`, of which only the QUDT quantity kind is kept, so it is compared by that kind | `quantity="AbsolutePressure"` becomes `quantitykind:Pressure`, and is written back as `"Pressure"`. `"PressureDifference"` is kept, through `qudt:isDeltaQuantity`. |
 | `unrecordedAnnotations` | the annotations for library management, dialogs and Modelica translators (`UNRECORDED_ANNOTATIONS`) | `Dialog(group="Gains")` in Parameter2, `defaultComponentName`, `uses` |
 | `componentDocumentation` | `Documentation` of a component (CXF keeps it for classes) | MisplacedInfoWithComponent |
 | `cdlEntries` | the `__cdl` entries that have no CXF property (`RECORDED_CDL_ENTRIES` lists those that do) | `__cdl(connection(hardwired=true), trend(...))` in MyController |

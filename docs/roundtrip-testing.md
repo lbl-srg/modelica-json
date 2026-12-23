@@ -8,11 +8,11 @@ The round trip is tested in three ways:
 
 ## Byte-identical round trip (`test/test_cxfToModelica.js`)
 
-EQ-1 of [lbl-srg/obc#174](https://github.com/lbl-srg/obc/issues/174) requires that CDL → CXF → CDL gives the same bytes. `test/test_cxfToModelica.js` checks this for every fixture after it is formatted with `lib/cdlFormat.js`, and tests the other requirements of the issue. `LOSSES` in the test lists the fixture with something that CXF doesn't record. `test/test_cdlFormat.js` checks that formatting keeps the meaning of each fixture, and that it doesn't change a file that is formatted.
+EQ-1 of [lbl-srg/obc#174](https://github.com/lbl-srg/obc/issues/174) requires that CDL → CXF → CDL gives the same bytes. `test/test_cxfToModelica.js` checks this for every fixture after it is formatted with `lib/cdlFormat.js`, and tests the other requirements of the issue. `LOSSES` in the test lists the fixture with something that CXF doesn't record. `test/test_cdlFormat.js` checks that formatting keeps the meaning of each fixture, that it doesn't change a file that is formatted, and that the layout (`lib/cdlLayout.js`) only changes white space.
 
 ### On the library (`test/roundtrip/byteIdentical.js`)
 
-`npm test` doesn't have the Modelica Buildings Library, so the round trip of library code is a script that is run by hand. It formats a package (without the `Validation` packages) and checks that each formatted file is equivalent to its source, exports it with `app.js -o cxf`, translates the CXF back with `app.js`, and compares the files with the formatted ones:
+`npm test` only tests the fixtures, so the round trip of library code is a script that is run by hand. It formats a package (without the `Validation` packages) and checks that each formatted file is equivalent to its source, exports it with `app.js -o cxf`, translates the CXF back with `app.js`, and compares the files with the formatted ones:
 
 - each class file, byte for byte;
 - `package.mo` of each exported package, byte for byte. The packages that contain the exported package aren't exported, and the `package.mo` that the translator writes for them isn't compared;
@@ -21,7 +21,7 @@ EQ-1 of [lbl-srg/obc#174](https://github.com/lbl-srg/obc/issues/174) requires th
 It reports each class as identical, differs (with the start of the diff), not translated (the elementary CDL blocks, and the CDL connectors, whose CXF is empty), not exported (with the reason the export gives) or translation failed, and exits with 1 if a file differs, a translation fails, or a formatted file is not equivalent to its source.
 
 ```bash
-node test/roundtrip/byteIdentical.js                 # Buildings.Controls.OBC, about 65 s
+node test/roundtrip/byteIdentical.js                 # Buildings.Controls.OBC, about 45 s
 node test/roundtrip/byteIdentical.js --g36           # Buildings.Controls.OBC.ASHRAE.G36
 node test/roundtrip/byteIdentical.js --package Buildings.Controls.OBC.CDL --json report.json --verbose
 ```
@@ -55,7 +55,7 @@ node test/roundtrip/byteIdentical.js --g36 --work DIR
 node test/roundtrip/withoutLbl.js DIR/cxf            # about 20 s
 ```
 
-Recorded results (2026-12-18, Buildings 12.1.0, `G36`, 166 CXF files): 160 are equivalent, graphics included. The other 6 are enumerations in `G36.Types` (`ControlEconomizer`, `CoolingCoil`, `FreezeStat`, `HeatingCoil`, `PressureControl`, `Title24ClimateZone`) whose literals are in another order, which S231 doesn't record. The export has it as `LBL:literalIndex`, which this script removes with the other `LBL:` properties. `npm test` does the same comparison for the fixtures, in `test/test_cxfOtherTools.js`. Run it on G36 only: the elementary blocks of `CDL` have equations, which CXF doesn't record.
+Recorded results (2026-12-23, Buildings 12.1.0, `G36`, 166 CXF files): 160 are equivalent, graphics included. The other 6 are enumerations in `G36.Types` (`ControlEconomizer`, `CoolingCoil`, `FreezeStat`, `HeatingCoil`, `PressureControl`, `Title24ClimateZone`) whose literals are in another order, which S231 doesn't record. The export has it as `LBL:literalIndex`, which this script removes with the other `LBL:` properties. `npm test` does the same comparison for the fixtures, in `test/test_cxfOtherTools.js`. Run it on G36 only: the elementary blocks of `CDL` have equations, which CXF doesn't record.
 
 ## CXF → CDL → CXF (`test/test_cxfOtherTools.js`)
 
