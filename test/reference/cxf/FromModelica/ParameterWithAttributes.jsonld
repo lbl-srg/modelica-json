@@ -4,7 +4,8 @@
     "qudt": "http://qudt.org/schema/qudt/",
     "unit": "http://qudt.org/vocab/unit/",
     "q": "http://qudt.org/vocab/quantitykind/",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -15,7 +16,10 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.ParameterWithAttributes.kP"
       },
-      "S231:label": "ParameterWithAttributes"
+      "S231:label": "ParameterWithAttributes",
+      "LBL:sourceFile": "FromModelica/ParameterWithAttributes.mo",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 18
     },
     {
       "@id": "ex:FromModelica.ParameterWithAttributes.kP",
@@ -47,7 +51,9 @@
       "qudt:hasUnit": {
         "@id": "unit:PA"
       },
-      "qudt:isDeltaQuantity": true
+      "qudt:isDeltaQuantity": true,
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 11
     },
     {
       "@id": "ex:FromModelica.ParameterWithAttributes.kP.stateSelect",

@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -19,7 +20,11 @@
           "@id": "ex:FromModelica.ParameterWithEnumeration.eWithDefault"
         }
       ],
-      "S231:label": "ParameterWithEnumeration"
+      "S231:label": "ParameterWithEnumeration",
+      "LBL:sourceFile": "FromModelica/ParameterWithEnumeration.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 10
     },
     {
       "@id": "ex:FromModelica.ParameterWithEnumeration.conTyp",
@@ -30,7 +35,9 @@
         "@id": "S231:Buildings.Controls.OBC.CDL.Types.SimpleController"
       },
       "S231:label": "conTyp",
-      "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI"
+      "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI",
+      "S231:cdlLineNumStart": 7,
+      "S231:cdlLineNumEnd": 9
     },
     {
       "@id": "ex:FromModelica.ParameterWithEnumeration.eNoDefault",
@@ -40,7 +47,9 @@
       "S231:isOfDataType": {
         "@id": "ex:FromModelica.Enumeration1"
       },
-      "S231:label": "eNoDefault"
+      "S231:label": "eNoDefault",
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 4
     },
     {
       "@id": "ex:FromModelica.ParameterWithEnumeration.eWithDefault",
@@ -51,7 +60,9 @@
         "@id": "ex:FromModelica.Enumeration1"
       },
       "S231:label": "eWithDefault",
-      "S231:value": "FromModelica.Enumeration1.e2"
+      "S231:value": "FromModelica.Enumeration1.e2",
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 6
     }
   ]
 }

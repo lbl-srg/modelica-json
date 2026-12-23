@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -23,14 +24,23 @@
         }
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:label": "GainOutputsTwo"
+      "S231:label": "GainOutputsTwo",
+      "LBL:connectionDetail": [
+        "{\"from\":\"u2\",\"to\":\"gain.u\",\"order\":1,\"annotation\":\"(Line(color={0,0,127},points={{-102,-18},{-30,-18},{-30,-2},{-20,-2}}))\"}",
+        "{\"from\":\"gain.y\",\"to\":\"y1\",\"order\":2,\"annotation\":\"(Line(color={0,0,127},points={{4,-2},{84,-2},{84,34}}))\"}",
+        "{\"from\":\"gain.y\",\"to\":\"y2\",\"order\":3,\"annotation\":\"(Line(color={0,0,127},points={{4,-2},{84,-2},{84,-36}}))\"}"
+      ],
+      "LBL:sourceFile": "FromModelica/GainOutputsTwo.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 24
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.gain",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Gain",
-      "S231:graphics": "Placement(transformation(extent={{-18,-12},{2,8}})))",
+      "S231:graphics": "Placement(transformation(extent={{-18,-12},{2,8}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:FromModelica.GainOutputsTwo.gain.k"
@@ -42,7 +52,9 @@
           "@id": "ex:FromModelica.GainOutputsTwo.gain.y"
         }
       ],
-      "S231:label": "gain"
+      "S231:label": "gain",
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.gain.k",
@@ -65,27 +77,33 @@
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Real input",
-      "S231:graphics": "Placement(transformation(extent={{-122,-38},{-82,2}})))",
+      "S231:graphics": "Placement(transformation(extent={{-122,-38},{-82,2}}))",
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.GainOutputsTwo.gain.u"
       },
-      "S231:label": "u2"
+      "S231:label": "u2",
+      "S231:cdlLineNumStart": 6,
+      "S231:cdlLineNumEnd": 8
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.y1",
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output 1",
-      "S231:graphics": "Placement(transformation(extent={{64,14},{104,54}})))",
-      "S231:label": "y1"
+      "S231:graphics": "Placement(transformation(extent={{64,14},{104,54}}))",
+      "S231:label": "y1",
+      "S231:cdlLineNumStart": 12,
+      "S231:cdlLineNumEnd": 14
     },
     {
       "@id": "ex:FromModelica.GainOutputsTwo.y2",
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output 2",
-      "S231:graphics": "Placement(transformation(extent={{64,-56},{104,-16}})))",
-      "S231:label": "y2"
+      "S231:graphics": "Placement(transformation(extent={{64,-56},{104,-16}}))",
+      "S231:label": "y2",
+      "S231:cdlLineNumStart": 9,
+      "S231:cdlLineNumEnd": 11
     }
   ]
 }

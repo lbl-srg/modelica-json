@@ -1,0 +1,217 @@
+{
+  "instances": {
+    "ArrayElementConnections": {
+      "within": "FromModelica",
+      "fullMoFilePath": "/home/lazlo/Desktop/semantics/modelica-json/test/FromModelica/ArrayElementConnections.mo",
+      "type": "long_class_specifier",
+      "description_string": "Connections of single elements of arrays of blocks",
+      "class_prefixes": "block"
+    },
+    "u": {
+      "type_specifier": "Buildings.Controls.OBC.CDL.Interfaces.RealInput",
+      "type": "element",
+      "compositionSpecifier": "public",
+      "long_class_specifier_identifier": "ArrayElementConnections",
+      "single_component_list": {
+        "declaration": {
+          "identifier": "u",
+          "array_subscripts": [
+            {
+              "expression": {
+                "simple_expression": "2"
+              }
+            }
+          ]
+        },
+        "description": {
+          "description_string": "Vector input"
+        }
+      },
+      "annotation": null,
+      "semantics": {},
+      "cdl_annotations": {},
+      "isVector": true,
+      "arraySubscripts": "[2]",
+      "replaceable": null,
+      "final": null,
+      "constraining_clause": null,
+      "within": "FromModelica",
+      "fullMoFilePath": "/home/lazlo/Desktop/semantics/modelica-json/test/FromModelica/ArrayElementConnections.mo"
+    },
+    "y": {
+      "type_specifier": "Buildings.Controls.OBC.CDL.Interfaces.RealOutput",
+      "type": "element",
+      "compositionSpecifier": "public",
+      "long_class_specifier_identifier": "ArrayElementConnections",
+      "single_component_list": {
+        "declaration": {
+          "identifier": "y",
+          "array_subscripts": [
+            {
+              "expression": {
+                "simple_expression": "2"
+              }
+            }
+          ]
+        },
+        "description": {
+          "description_string": "Vector output"
+        }
+      },
+      "annotation": null,
+      "semantics": {},
+      "cdl_annotations": {},
+      "isVector": true,
+      "arraySubscripts": "[2]",
+      "replaceable": null,
+      "final": null,
+      "constraining_clause": null,
+      "within": "FromModelica",
+      "fullMoFilePath": "/home/lazlo/Desktop/semantics/modelica-json/test/FromModelica/ArrayElementConnections.mo"
+    },
+    "ySum": {
+      "type_specifier": "Buildings.Controls.OBC.CDL.Interfaces.RealOutput",
+      "type": "element",
+      "compositionSpecifier": "public",
+      "long_class_specifier_identifier": "ArrayElementConnections",
+      "single_component_list": {
+        "declaration": {
+          "identifier": "ySum"
+        },
+        "description": {
+          "description_string": "Sum of the elements"
+        }
+      },
+      "annotation": null,
+      "semantics": {},
+      "cdl_annotations": {},
+      "isVector": false,
+      "arraySubscripts": "",
+      "replaceable": null,
+      "final": null,
+      "constraining_clause": null,
+      "within": "FromModelica",
+      "fullMoFilePath": "/home/lazlo/Desktop/semantics/modelica-json/test/FromModelica/ArrayElementConnections.mo"
+    },
+    "mul": {
+      "type_specifier": "Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
+      "type": "element",
+      "compositionSpecifier": "public",
+      "long_class_specifier_identifier": "ArrayElementConnections",
+      "single_component_list": {
+        "declaration": {
+          "identifier": "mul",
+          "array_subscripts": [
+            {
+              "expression": {
+                "simple_expression": "2"
+              }
+            }
+          ],
+          "modification": {
+            "class_modification": [
+              {
+                "element_modification_or_replaceable": {
+                  "element_modification": {
+                    "name": "k",
+                    "modification": {
+                      "equal": true,
+                      "expression": {
+                        "simple_expression": "{2,3}"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "description": {
+          "description_string": "Array of gains"
+        }
+      },
+      "annotation": null,
+      "semantics": {},
+      "cdl_annotations": {},
+      "isVector": true,
+      "arraySubscripts": "[2]",
+      "replaceable": null,
+      "final": null,
+      "constraining_clause": null,
+      "within": "FromModelica",
+      "fullMoFilePath": "/home/lazlo/Desktop/semantics/modelica-json/test/FromModelica/ArrayElementConnections.mo"
+    },
+    "mulSum": {
+      "type_specifier": "Buildings.Controls.OBC.CDL.Reals.MultiSum",
+      "type": "element",
+      "compositionSpecifier": "public",
+      "long_class_specifier_identifier": "ArrayElementConnections",
+      "single_component_list": {
+        "declaration": {
+          "identifier": "mulSum",
+          "array_subscripts": [
+            {
+              "expression": {
+                "simple_expression": "1"
+              }
+            }
+          ],
+          "modification": {
+            "class_modification": [
+              {
+                "element_modification_or_replaceable": {
+                  "each": true,
+                  "element_modification": {
+                    "name": "nin",
+                    "modification": {
+                      "equal": true,
+                      "expression": {
+                        "simple_expression": "2"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "description": {
+          "description_string": "Array of blocks with a vector input"
+        }
+      },
+      "annotation": null,
+      "semantics": {},
+      "cdl_annotations": {},
+      "isVector": true,
+      "arraySubscripts": "[1]",
+      "replaceable": null,
+      "final": null,
+      "constraining_clause": null,
+      "within": "FromModelica",
+      "fullMoFilePath": "/home/lazlo/Desktop/semantics/modelica-json/test/FromModelica/ArrayElementConnections.mo"
+    }
+  },
+  "requiredReferences": {
+    "connections": {
+      "u[1]": [
+        "mul[1].u"
+      ],
+      "u[2]": [
+        "mul[2].u"
+      ],
+      "mul[1].y": [
+        "y[1]",
+        "mulSum[1].u[1]"
+      ],
+      "y[2]": [
+        "mul[2].y"
+      ],
+      "mul[2].y": [
+        "mulSum[1].u[2]"
+      ],
+      "mulSum[1].y": [
+        "ySum"
+      ]
+    }
+  }
+}

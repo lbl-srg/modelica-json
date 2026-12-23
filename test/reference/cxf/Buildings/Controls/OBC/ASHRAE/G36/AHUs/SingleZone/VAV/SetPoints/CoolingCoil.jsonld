@@ -4,7 +4,9 @@
     "qudt": "http://qudt.org/schema/qudt/",
     "unit": "http://qudt.org/vocab/unit/",
     "q": "http://qudt.org/vocab/quantitykind/",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -30,8 +32,9 @@
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.switch"
         }
       ],
+      "S231:description": "Controller for cooling coil valve",
       "S231:diagram": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:documentation": "info=<html>\n<p>\nThis block outputs the cooling coil control signal if the fan is on and the zone is\nin cooling status (see\n<a href=\\modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates\\>\nBuildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates</a>).\nOtherwise, the control signal for the coil is set to <code>0</code>.\nThe implementation is according to the Section 5.18.5.3 of ASHRAE Guideline 36, May 2020.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nAugust 1, 2020, by Jianjun Hu:<br/>\nFirst implementation based on G36 official version.\n</li>\n</ul>\n</html>",
+      "S231:documentation": "info=<html>\n<p>\nThis block outputs the cooling coil control signal if the fan is on and the zone is\nin cooling status (see\n<a href=\\\"modelica://Buildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates\\\">\nBuildings.Controls.OBC.ASHRAE.G36.Types.ZoneStates</a>).\nOtherwise, the control signal for the coil is set to <code>0</code>.\nThe implementation is according to the Section 5.18.5.3 of ASHRAE Guideline 36, May 2020.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nAugust 1, 2020, by Jianjun Hu:<br/>\nFirst implementation based on G36 official version.\n</li>\n</ul>\n</html>",
       "S231:hasInput": [
         {
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.TAirSup"
@@ -64,14 +67,32 @@
         }
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={0,0,127},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}})}",
-      "S231:label": "CoolingCoil"
+      "S231:label": "CoolingCoil",
+      "LBL:annotation": "(defaultComponentName=\"cooCoi\")",
+      "LBL:connectionDetail": [
+        "{\"from\":\"const.y\",\"to\":\"switch.u3\",\"order\":1,\"annotation\":\"(Line(color={0,0,127},points={{42,-40},{60,-40},{60,-8},{70,-8}}))\"}",
+        "{\"from\":\"conCoi.trigger\",\"to\":\"u1SupFan\",\"order\":2,\"annotation\":\"(Line(color={255,0,255},points={{-6,68},{-6,-80},{-120,-80}}))\"}",
+        "{\"from\":\"conCoi.u_s\",\"to\":\"TSupCooSet\",\"order\":3,\"annotation\":\"(Line(color={0,0,127},points={{-12,80},{-120,80}}))\"}",
+        "{\"from\":\"conCoi.u_m\",\"to\":\"TAirSup\",\"order\":4,\"annotation\":\"(Line(color={0,0,127},points={{0,68},{0,40},{-120,40}}))\"}",
+        "{\"from\":\"switch.y\",\"to\":\"yCooCoi\",\"order\":5,\"annotation\":\"(Line(color={0,0,127},points={{94,0},{120,0}}))\"}",
+        "{\"from\":\"intEqu.y\",\"to\":\"and2.u1\",\"order\":6,\"annotation\":\"(Line(color={255,0,255},points={{-18,0},{-2,0}}))\"}",
+        "{\"from\":\"and2.u2\",\"to\":\"u1SupFan\",\"order\":7,\"annotation\":\"(Line(color={255,0,255},points={{-2,-8},{-6,-8},{-6,-80},{-120,-80}}))\"}",
+        "{\"from\":\"and2.y\",\"to\":\"switch.u2\",\"order\":8,\"annotation\":\"(Line(color={255,0,255},points={{22,0},{70,0}}))\"}",
+        "{\"from\":\"conInt.y\",\"to\":\"intEqu.u1\",\"order\":9,\"annotation\":\"(Line(color={255,127,0},points={{-58,0},{-42,0}}))\"}",
+        "{\"from\":\"uZonSta\",\"to\":\"intEqu.u2\",\"order\":10,\"annotation\":\"(Line(color={255,127,0},points={{-120,-20},{-50,-20},{-50,-8},{-42,-8}}))\"}",
+        "{\"from\":\"conCoi.y\",\"to\":\"switch.u1\",\"order\":11,\"annotation\":\"(Line(color={0,0,127},points={{12,80},{60,80},{60,8},{70,8}}))\"}"
+      ],
+      "LBL:sourceFile": "Buildings/Controls/OBC/ASHRAE/G36/AHUs/SingleZone/VAV/SetPoints/CoolingCoil.mo",
+      "LBL:version": "12.1.0",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 124
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.and2",
       "@type": "ex:Buildings.Controls.OBC.CDL.Logical.And",
       "S231:accessSpecifier": "protected",
       "S231:description": "Conditions for cooling state",
-      "S231:graphics": "Placement(transformation(extent={{0,-10},{20,10}})))",
+      "S231:graphics": "Placement(transformation(extent={{0,-10},{20,10}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.and2.u1"
@@ -83,7 +104,9 @@
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.and2.y"
         }
       ],
-      "S231:label": "and2"
+      "S231:label": "and2",
+      "S231:cdlLineNumStart": 70,
+      "S231:cdlLineNumEnd": 71
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.and2.u2",
@@ -102,7 +125,7 @@
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.PIDWithReset",
       "S231:accessSpecifier": "public",
       "S231:description": "Cooling coil control signal",
-      "S231:graphics": "Placement(transformation(extent={{-10,70},{10,90}})))",
+      "S231:graphics": "Placement(transformation(extent={{-10,70},{10,90}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.conCoi.controllerType"
@@ -132,7 +155,9 @@
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.conCoi.y"
         }
       ],
-      "S231:label": "conCoi"
+      "S231:label": "conCoi",
+      "S231:cdlLineNumStart": 49,
+      "S231:cdlLineNumEnd": 56
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.conCoi.controllerType",
@@ -188,7 +213,7 @@
       "@type": "ex:Buildings.Controls.OBC.CDL.Integers.Sources.Constant",
       "S231:accessSpecifier": "protected",
       "S231:description": "Cooling state value",
-      "S231:graphics": "Placement(transformation(extent={{-80,-10},{-60,10}})))",
+      "S231:graphics": "Placement(transformation(extent={{-80,-10},{-60,10}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.conInt.k"
@@ -197,7 +222,9 @@
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.conInt.y"
         }
       ],
-      "S231:label": "conInt"
+      "S231:label": "conInt",
+      "S231:cdlLineNumStart": 62,
+      "S231:cdlLineNumEnd": 65
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.conInt.k",
@@ -215,7 +242,7 @@
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
       "S231:accessSpecifier": "protected",
       "S231:description": "Cooling off mode",
-      "S231:graphics": "Placement(transformation(extent={{20,-50},{40,-30}})))",
+      "S231:graphics": "Placement(transformation(extent={{20,-50},{40,-30}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.const.k"
@@ -224,7 +251,9 @@
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.const.y"
         }
       ],
-      "S231:label": "const"
+      "S231:label": "const",
+      "S231:cdlLineNumStart": 68,
+      "S231:cdlLineNumEnd": 69
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.const.k",
@@ -245,14 +274,18 @@
         "@id": "S231:Buildings.Controls.OBC.CDL.Types.SimpleController"
       },
       "S231:label": "controllerTypeCooCoi",
-      "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI"
+      "S231:value": "Buildings.Controls.OBC.CDL.Types.SimpleController.PI",
+      "S231_SSPC:valueInReference": false,
+      "LBL:annotation": "(__cdl(\n\tValueInReference=false), Dialog(\n\tgroup=\"Cooling coil loop signal\"))",
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 8
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.intEqu",
       "@type": "ex:Buildings.Controls.OBC.CDL.Integers.Equal",
       "S231:accessSpecifier": "protected",
       "S231:description": "Logical block to check if zone is in cooling state",
-      "S231:graphics": "Placement(transformation(extent={{-40,-10},{-20,10}})))",
+      "S231:graphics": "Placement(transformation(extent={{-40,-10},{-20,10}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.intEqu.u1"
@@ -264,7 +297,9 @@
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.intEqu.y"
         }
       ],
-      "S231:label": "intEqu"
+      "S231:label": "intEqu",
+      "S231:cdlLineNumStart": 59,
+      "S231:cdlLineNumEnd": 61
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.intEqu.y",
@@ -287,14 +322,19 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:PER-K"
-      }
+      },
+      "S231_SSPC:finalAttribute": "unit",
+      "S231_SSPC:valueInReference": false,
+      "LBL:annotation": "(__cdl(\n\tValueInReference=false), Dialog(\n\tgroup=\"Cooling coil loop signal\"))",
+      "S231:cdlLineNumStart": 9,
+      "S231:cdlLineNumEnd": 12
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.switch",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Switch",
       "S231:accessSpecifier": "protected",
       "S231:description": "Switch to assign cooling coil control signal",
-      "S231:graphics": "Placement(transformation(extent={{72,-10},{92,10}})))",
+      "S231:graphics": "Placement(transformation(extent={{72,-10},{92,10}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.switch.u1"
@@ -309,7 +349,9 @@
           "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.switch.y"
         }
       ],
-      "S231:label": "switch"
+      "S231:label": "switch",
+      "S231:cdlLineNumStart": 66,
+      "S231:cdlLineNumEnd": 67
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.switch.y",
@@ -323,14 +365,21 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Supply air temperature measurement",
       "S231:displayUnit": "degC",
-      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,60}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,60}}))",
       "S231:label": "TAirSup",
       "qudt:hasQuantityKind": {
         "@id": "q:ThermodynamicTemperature"
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "displayUnit",
+        "quantity",
+        "unit"
+      ],
+      "S231:cdlLineNumStart": 32,
+      "S231:cdlLineNumEnd": 37
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.TdCooCoi",
@@ -347,7 +396,12 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:SEC"
-      }
+      },
+      "S231_SSPC:finalAttribute": "unit",
+      "S231_SSPC:valueInReference": false,
+      "LBL:annotation": "(__cdl(\n\tValueInReference=false), Dialog(\n\tgroup=\"Cooling coil loop signal\",\n\tenable=controllerTypeCooCoi == Buildings.Controls.OBC.CDL.Types.SimpleController.PD or controllerTypeCooCoi == Buildings.Controls.OBC.CDL.Types.SimpleController.PID))",
+      "S231:cdlLineNumStart": 19,
+      "S231:cdlLineNumEnd": 24
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.TiCooCoi",
@@ -361,7 +415,12 @@
       "S231:value": 900,
       "qudt:hasUnit": {
         "@id": "unit:SEC"
-      }
+      },
+      "S231_SSPC:finalAttribute": "unit",
+      "S231_SSPC:valueInReference": false,
+      "LBL:annotation": "(__cdl(\n\tValueInReference=false), Dialog(\n\tgroup=\"Cooling coil loop signal\",\n\tenable=controllerTypeCooCoi == Buildings.Controls.OBC.CDL.Types.SimpleController.PI or controllerTypeCooCoi == Buildings.Controls.OBC.CDL.Types.SimpleController.PID))",
+      "S231:cdlLineNumStart": 13,
+      "S231:cdlLineNumEnd": 18
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.TSupCooSet",
@@ -369,41 +428,54 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Cooling supply air temperature setpoint",
       "S231:displayUnit": "degC",
-      "S231:graphics": "Placement(transformation(extent={{-140,60},{-100,100}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,60},{-100,100}}))",
       "S231:label": "TSupCooSet",
       "qudt:hasQuantityKind": {
         "@id": "q:ThermodynamicTemperature"
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231_SSPC:finalAttribute": [
+        "displayUnit",
+        "quantity",
+        "unit"
+      ],
+      "S231:cdlLineNumStart": 26,
+      "S231:cdlLineNumEnd": 31
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.u1SupFan",
       "@type": "S231:BooleanInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Supply fan proven on",
-      "S231:graphics": "Placement(transformation(extent={{-140,-100},{-100,-60}})))",
-      "S231:label": "u1SupFan"
+      "S231:graphics": "Placement(transformation(extent={{-140,-100},{-100,-60}}))",
+      "S231:label": "u1SupFan",
+      "S231:cdlLineNumStart": 41,
+      "S231:cdlLineNumEnd": 43
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.uZonSta",
       "@type": "S231:IntegerInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Zone state",
-      "S231:graphics": "Placement(transformation(extent={{-140,-40},{-100,0}})),iconTransformation(extent={{-140,-60},{-100,-20}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,-40},{-100,0}}),iconTransformation(extent={{-140,-60},{-100,-20}}))",
       "S231:isConnectedTo": {
         "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.intEqu.u2"
       },
-      "S231:label": "uZonSta"
+      "S231:label": "uZonSta",
+      "S231:cdlLineNumStart": 38,
+      "S231:cdlLineNumEnd": 40
     },
     {
       "@id": "ex:Buildings.Controls.OBC.ASHRAE.G36.AHUs.SingleZone.VAV.SetPoints.CoolingCoil.yCooCoi",
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Cooling coil valve commanded position",
-      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})),iconTransformation(extent={{100,-20},{140,20}})))",
-      "S231:label": "yCooCoi"
+      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{100,-20},{140,20}}))",
+      "S231:label": "yCooCoi",
+      "S231:cdlLineNumStart": 44,
+      "S231:cdlLineNumEnd": 47
     }
   ]
 }

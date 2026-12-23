@@ -75,10 +75,10 @@ function placementParse (obj) {
     strArr.push('iconVisible=' + util.format('%s', iconVisible))
   }
   if (transformation != null) {
-    strArr.push('transformation' + transformationParse(transformation) + ')')
+    strArr.push('transformation' + transformationParse(transformation))
   }
   if (iconTransformation != null) {
-    strArr.push('iconTransformation' + transformationParse(iconTransformation) + ')')
+    strArr.push('iconTransformation' + transformationParse(iconTransformation))
   }
   return 'Placement(' + strArr.join(',') + ')'
 }
@@ -226,9 +226,6 @@ function commonGraphicItems (obj) {
   if (fontName != null) {
     strArr.push('fontName=' + util.format('%s', fontName))
   }
-  if (fontSize != null) {
-    strArr.push('fontSize=' + util.format('%s', fontSize))
-  }
   if (textColor != null) {
     strArr.push('textColor=' + colorParse(textColor))
   }
@@ -279,6 +276,11 @@ function commonGraphicItems (obj) {
   }
   if (lineThickness != null) {
     strArr.push('lineThickness=' + util.format('%s', lineThickness))
+  }
+  // The attributes whose value is not fully held by their own property, see 'graphicalPrimitives.getExpressions'
+  for (const [name, expression] of Object.entries(obj.expressions ?? {})) {
+    const index = strArr.findIndex((item) => item.startsWith(name + '='))
+    strArr.splice(index === -1 ? strArr.length : index, 1, `${name}=${expression}`)
   }
   return strArr
 }

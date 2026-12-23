@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -26,7 +27,11 @@
         }
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:label": "TestEvaluation_3"
+      "S231:label": "TestEvaluation_3",
+      "LBL:sourceFile": "FromModelica/TestEvaluation_3.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 16
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_3.con",
@@ -34,12 +39,14 @@
       "S231:accessSpecifier": "public",
       "S231:conditionalExpression": "not k1",
       "S231:description": "Constant",
-      "S231:graphics": "Placement(transformation(extent={{-10,10},{10,30}})))",
+      "S231:graphics": "Placement(transformation(extent={{-10,10},{10,30}}))",
       "S231:hasInstance": {
         "@id": "ex:FromModelica.TestEvaluation_3.con.k"
       },
       "S231:isConditionalComponent": true,
-      "S231:label": "con"
+      "S231:label": "con",
+      "S231:cdlLineNumStart": 6,
+      "S231:cdlLineNumEnd": 9
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_3.con.k",
@@ -51,11 +58,13 @@
       "@type": "ex:Buildings.Controls.OBC.CDL.Logical.Sources.Constant",
       "S231:accessSpecifier": "public",
       "S231:description": "Constant",
-      "S231:graphics": "Placement(transformation(extent={{-8,-30},{12,-10}})))",
+      "S231:graphics": "Placement(transformation(extent={{-8,-30},{12,-10}}))",
       "S231:hasInstance": {
         "@id": "ex:FromModelica.TestEvaluation_3.con1.k"
       },
-      "S231:label": "con1"
+      "S231:label": "con1",
+      "S231:cdlLineNumStart": 10,
+      "S231:cdlLineNumEnd": 12
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_3.con1.k",
@@ -71,7 +80,9 @@
         "@id": "S231:Boolean"
       },
       "S231:label": "k1",
-      "S231:value": true
+      "S231:value": true,
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 4
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_3.k2",
@@ -82,7 +93,9 @@
         "@id": "S231:Boolean"
       },
       "S231:label": "k2",
-      "S231:value": "not k1"
+      "S231:value": "not k1",
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 5
     }
   ]
 }

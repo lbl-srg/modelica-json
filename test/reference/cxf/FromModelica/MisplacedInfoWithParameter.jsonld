@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -11,7 +12,10 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.MisplacedInfoWithParameter.kP"
       },
-      "S231:label": "MisplacedInfoWithParameter"
+      "S231:label": "MisplacedInfoWithParameter",
+      "LBL:sourceFile": "FromModelica/MisplacedInfoWithParameter.mo",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 10
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithParameter.kP",
@@ -22,7 +26,10 @@
         "@id": "S231:Real"
       },
       "S231:label": "kP",
-      "S231:value": 1
+      "S231:value": 1,
+      "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nThis is the info section.\n</p>\n</html>\"))",
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 9
     }
   ]
 }

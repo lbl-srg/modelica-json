@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -16,21 +17,28 @@
         }
       ],
       "S231:description": "A block that instantiates another public and protected block",
-      "S231:label": "BlockWithBlock1"
+      "S231:label": "BlockWithBlock1",
+      "LBL:sourceFile": "FromModelica/BlockWithBlock1.mo",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 6
     },
     {
       "@id": "ex:FromModelica.BlockWithBlock1.bloPro",
       "@type": "ex:FromModelica.Block1",
       "S231:accessSpecifier": "protected",
       "S231:description": "A protected block",
-      "S231:label": "bloPro"
+      "S231:label": "bloPro",
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.BlockWithBlock1.bloPub",
       "@type": "ex:FromModelica.Block1",
       "S231:accessSpecifier": "public",
       "S231:description": "A public block",
-      "S231:label": "bloPub"
+      "S231:label": "bloPub",
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 3
     }
   ]
 }

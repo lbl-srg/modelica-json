@@ -1,17 +1,24 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
       "@id": "ex:NoWithin",
-      "@type": "S231:Block",
+      "@type": [
+        "S231:Block",
+        "S231:Package"
+      ],
       "S231:description": "Top-level package without within clause",
       "S231:hasConstant": {
         "@id": "ex:NoWithin.one"
       },
-      "S231:label": "NoWithin"
+      "S231:label": "NoWithin",
+      "LBL:sourceFile": "NoWithin.mo",
+      "S231:cdlLineNumStart": 1,
+      "S231:cdlLineNumEnd": 3
     },
     {
       "@id": "ex:NoWithin.one",
@@ -22,7 +29,9 @@
         "@id": "S231:Integer"
       },
       "S231:label": "one",
-      "S231:value": 1
+      "S231:value": 1,
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 2
     }
   ]
 }

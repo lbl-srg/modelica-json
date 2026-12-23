@@ -4,7 +4,9 @@
     "qudt": "http://qudt.org/schema/qudt/",
     "unit": "http://qudt.org/vocab/unit/",
     "q": "http://qudt.org/vocab/quantitykind/",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "S231_SSPC": "urn:231_SSPC#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -22,14 +24,18 @@
           "@id": "ex:FromModelica.VariableModification.u"
         }
       ],
-      "S231:label": "VariableModification"
+      "S231:label": "VariableModification",
+      "LBL:sourceFile": "FromModelica/VariableModification.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 21
     },
     {
       "@id": "ex:FromModelica.VariableModification.abs",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Abs",
       "S231:accessSpecifier": "public",
       "S231:description": "Instance with modified input and output attributes",
-      "S231:graphics": "Placement(transformation(extent={{-8,-10},{12,10}})))",
+      "S231:graphics": "Placement(transformation(extent={{-8,-10},{12,10}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:FromModelica.VariableModification.abs.u"
@@ -38,14 +44,17 @@
           "@id": "ex:FromModelica.VariableModification.abs.y"
         }
       ],
-      "S231:label": "abs"
+      "S231:label": "abs",
+      "S231:cdlLineNumStart": 16,
+      "S231:cdlLineNumEnd": 20
     },
     {
       "@id": "ex:FromModelica.VariableModification.abs.u",
       "S231:displayUnit": "degC",
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231_SSPC:finalAttribute": "unit"
     },
     {
       "@id": "ex:FromModelica.VariableModification.abs.y",
@@ -59,22 +68,27 @@
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Temperature input",
-      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,60}})),iconTransformation(extent={{-140,20},{-100,60}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,60}}),iconTransformation(extent={{-140,20},{-100,60}}))",
       "S231:label": "TOut",
       "qudt:hasQuantityKind": {
         "@id": "q:ThermodynamicTemperature"
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231_SSPC:finalAttribute": "unit",
+      "S231:cdlLineNumStart": 9,
+      "S231:cdlLineNumEnd": 14
     },
     {
       "@id": "ex:FromModelica.VariableModification.u",
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input connector",
-      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})),iconTransformation(extent={{-140,-40},{-100,0}})))",
-      "S231:label": "u"
+      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-40},{-100,0}}))",
+      "S231:label": "u",
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 7
     }
   ]
 }

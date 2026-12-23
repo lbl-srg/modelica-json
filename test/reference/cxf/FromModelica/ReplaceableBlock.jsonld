@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -10,18 +11,25 @@
       "S231:containsBlock": {
         "@id": "ex:FromModelica.ReplaceableBlock.con"
       },
-      "S231:label": "ReplaceableBlock"
+      "S231:label": "ReplaceableBlock",
+      "LBL:sourceFile": "FromModelica/ReplaceableBlock.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 7
     },
     {
       "@id": "ex:FromModelica.ReplaceableBlock.con",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
       "S231:accessSpecifier": "public",
       "S231:constrainedBy": "Buildings.Controls.OBC.CDL.Reals.Sources.CivilTime",
+      "S231:description": "Replaceable block, constrained by a block that imposes as a requirement \n    that the redeclaration provides a block with output y (but no parameter k is needed)",
       "S231:hasInstance": {
         "@id": "ex:FromModelica.ReplaceableBlock.con.k"
       },
       "S231:isReplaceable": true,
-      "S231:label": "con"
+      "S231:label": "con",
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 6
     },
     {
       "@id": "ex:FromModelica.ReplaceableBlock.con.k",

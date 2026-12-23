@@ -4,7 +4,8 @@
     "qudt": "http://qudt.org/schema/qudt/",
     "unit": "http://qudt.org/vocab/unit/",
     "q": "http://qudt.org/vocab/quantitykind/",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -23,7 +24,10 @@
           "@id": "ex:FromModelica.ParameterWithInvalidUnits.unmappedUnitValidQuantity"
         }
       ],
-      "S231:label": "ParameterWithInvalidUnits"
+      "S231:label": "ParameterWithInvalidUnits",
+      "LBL:sourceFile": "FromModelica/ParameterWithInvalidUnits.mo",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 19
     },
     {
       "@id": "ex:FromModelica.ParameterWithInvalidUnits.customPar",
@@ -31,43 +35,49 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Parameter with unmapped unit, displayUnit, and quantity",
       "S231:displayUnit": "customDisplayUnit",
+      "S231:hasQuantityKind": "CustomQuantity",
+      "S231:hasUnit": "customUnit",
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
       "S231:label": "customPar",
-      "S231:hasQuantityKind": "CustomQuantity",
-      "S231:hasUnit": "customUnit",
-      "S231:value": 1
+      "S231:value": 1,
+      "S231:cdlLineNumStart": 6,
+      "S231:cdlLineNumEnd": 9
     },
     {
       "@id": "ex:FromModelica.ParameterWithInvalidUnits.dpDes",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Design pressure difference with typo in quantity",
+      "S231:hasQuantityKind": "PresureDifference",
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
       "S231:label": "dpDes",
-      "S231:hasQuantityKind": "PresureDifference",
       "S231:value": 1,
       "qudt:hasUnit": {
         "@id": "unit:PA"
-      }
+      },
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.ParameterWithInvalidUnits.unmappedUnitValidQuantity",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Parameter with unmapped unit and valid quantity",
+      "S231:hasUnit": "invalidUnit",
       "S231:isOfDataType": {
         "@id": "S231:Real"
       },
       "S231:label": "unmappedUnitValidQuantity",
-      "S231:hasUnit": "invalidUnit",
       "S231:value": 1,
       "qudt:hasQuantityKind": {
         "@id": "q:Time"
-      }
+      },
+      "S231:cdlLineNumStart": 10,
+      "S231:cdlLineNumEnd": 12
     }
   ]
 }

@@ -1,0 +1,349 @@
+@prefix S231: <http://data.ashrae.org/S231#> .
+@prefix S231_SSPC: <urn:231_SSPC#> .
+@prefix LBL: <urn:lbl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------------------------------------------------------------------------
+# SHACL shapes extending S231 classes with S231_SSPC and LBL properties
+# ---------------------------------------------------------------------------
+
+S231_SSPC:BlockExtensionShape
+  a sh:NodeShape ;
+  sh:targetClass S231:Block, S231:Package ;
+  rdfs:label "Block extension shape" ;
+  rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Block" ;
+  sh:property [
+    sh:path S231_SSPC:valueInReference ;
+    rdfs:comment "Boolean flag from __cdl(ValueInReference=...) on a class or component" ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path S231_SSPC:instanceInReference ;
+    rdfs:comment "Boolean flag from __cdl(InstanceInReference=...) on a class or component" ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:annotation ;
+    rdfs:comment "Serialized Modelica annotation(...) clause for lossless round-trip reconstruction" ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path LBL:connectionDetail ;
+    rdfs:comment "JSON-serialized connect-clause description and Line(...) annotation for lossless round-trip reconstruction" ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path LBL:sourceFile ;
+    rdfs:comment "Path of the CDL source relative to the root of its library" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:comment ;
+    rdfs:comment "Modelica comments of the class" ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path LBL:packageOrder ;
+    rdfs:comment "Content of the file package.order of a package" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:version ;
+    rdfs:comment "Version of the library of the class" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:uses ;
+    rdfs:comment "Another library that the class uses, with its version" ;
+    sh:datatype xsd:string ;
+  ] ;
+.
+
+S231_SSPC:ConnectorExtensionShape
+  a sh:NodeShape ;
+  sh:targetClass S231:Connector ;
+  rdfs:label "Connector extension shape" ;
+  rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Connector" ;
+  sh:property [
+    sh:path LBL:quantity ;
+    rdfs:comment "Original text of the quantity, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:unit ;
+    rdfs:comment "Original text of the unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:displayUnit ;
+    rdfs:comment "Original text of the display unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path S231_SSPC:finalAttribute ;
+    rdfs:comment "Name of an attribute on this connector declared with the final prefix (e.g. unit, min)" ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path S231_SSPC:instanceInReference ;
+    rdfs:comment "Boolean flag from __cdl(InstanceInReference=...) on a connector" ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path S231_SSPC:valueInReference ;
+    rdfs:comment "Boolean flag from __cdl(ValueInReference=...) on a connector" ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:annotation ;
+    rdfs:comment "Serialized Modelica annotation(...) clause on this connector" ;
+    sh:datatype xsd:string ;
+  ] ;
+.
+
+S231_SSPC:ParameterExtensionShape
+  a sh:NodeShape ;
+  sh:targetClass S231:Parameter ;
+  rdfs:label "Parameter extension shape" ;
+  rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Parameter" ;
+  sh:property [
+    sh:path LBL:quantity ;
+    rdfs:comment "Original text of the quantity, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:unit ;
+    rdfs:comment "Original text of the unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:displayUnit ;
+    rdfs:comment "Original text of the display unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:hasSIType ;
+    rdfs:comment "Qualified name of the Modelica SI type (Modelica.SIunits.* / Modelica.Units.SI.*), for the round trip only" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path S231_SSPC:finalAttribute ;
+    rdfs:comment "Name of an attribute on this parameter declared with the final prefix" ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path S231_SSPC:valueInReference ;
+    rdfs:comment "Boolean flag from __cdl(ValueInReference=...) on a parameter" ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path S231_SSPC:instanceInReference ;
+    rdfs:comment "Boolean flag from __cdl(InstanceInReference=...) on a parameter" ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:annotation ;
+    rdfs:comment "Serialized Modelica annotation(...) clause on this parameter" ;
+    sh:datatype xsd:string ;
+  ] ;
+.
+
+S231_SSPC:ConstantExtensionShape
+  a sh:NodeShape ;
+  sh:targetClass S231:Constant ;
+  rdfs:label "Constant extension shape" ;
+  rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Constant" ;
+  sh:property [
+    sh:path LBL:quantity ;
+    rdfs:comment "Original text of the quantity, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:unit ;
+    rdfs:comment "Original text of the unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:displayUnit ;
+    rdfs:comment "Original text of the display unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:hasSIType ;
+    rdfs:comment "Qualified name of the Modelica SI type (Modelica.SIunits.* / Modelica.Units.SI.*), for the round trip only" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path S231_SSPC:finalAttribute ;
+    rdfs:comment "Name of an attribute on this constant declared with the final prefix" ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path S231_SSPC:valueInReference ;
+    rdfs:comment "Boolean flag from __cdl(ValueInReference=...) on a constant" ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:annotation ;
+    rdfs:comment "Serialized Modelica annotation(...) clause on this constant" ;
+    sh:datatype xsd:string ;
+  ] ;
+.
+
+LBL:EnumerationLiteralShape
+  a sh:NodeShape ;
+  sh:targetSubjectsOf LBL:literalIndex ;
+  rdfs:label "Enumeration literal shape" ;
+  rdfs:comment "SHACL shape for the LBL property on the literals of an S231:EnumerationDatatype" ;
+  sh:property [
+    sh:path LBL:literalIndex ;
+    rdfs:comment "Position of the literal in its enumeration, starting at 1" ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 1 ;
+    sh:maxCount 1 ;
+  ] ;
+.
+
+# ---------------------------------------------------------------------------
+# S231_SSPC RDF property declarations (proposed S231 standard extensions)
+# ---------------------------------------------------------------------------
+
+S231_SSPC:finalAttribute
+  a rdf:Property ;
+  rdfs:label "final attribute" ;
+  rdfs:comment "Name of a variable or connector attribute (e.g. unit, min) whose modification carries the final prefix" ;
+  rdfs:range xsd:string ;
+.
+
+S231_SSPC:valueInReference
+  a rdf:Property ;
+  rdfs:label "value in reference" ;
+  rdfs:comment "Boolean flag from __cdl(ValueInReference=...) indicating whether the value is included in reference documentation" ;
+  rdfs:range xsd:boolean ;
+.
+
+S231_SSPC:instanceInReference
+  a rdf:Property ;
+  rdfs:label "instance in reference" ;
+  rdfs:comment "Boolean flag from __cdl(InstanceInReference=...) indicating whether the instance is included in reference documentation" ;
+  rdfs:range xsd:boolean ;
+.
+
+# ---------------------------------------------------------------------------
+# LBL RDF property declarations (lossless CDL <-> CXF round-trip metadata)
+# ---------------------------------------------------------------------------
+
+LBL:annotation
+  a rdf:Property ;
+  rdfs:label "Modelica annotation" ;
+  rdfs:comment "Serialized Modelica annotation(...) clause preserved on a class, component, parameter, or connector for lossless round-trip translation" ;
+  rdfs:range xsd:string ;
+.
+
+LBL:hasSIType
+  a rdf:Property ;
+  rdfs:label "has SI type" ;
+  rdfs:comment "Qualified name of the Modelica SI type (Modelica.SIunits.* / Modelica.Units.SI.*) of a parameter or constant. S231:isOfDataType S231:Real, qudt:hasUnit and qudt:hasQuantityKind already record what the type means, and several SI types share a quantity kind and a unit (Length, Distance, Position). This property only lets the round trip retrieve the exact type name, and is not needed otherwise." ;
+  rdfs:range xsd:string ;
+.
+
+LBL:quantity
+  a rdf:Property ;
+  rdfs:label "quantity" ;
+  rdfs:comment "Original text of the Modelica attribute quantity, such as AbsolutePressure for quantitykind:Pressure. Only written if the translator would not write it from the other terms, and only read if it means the same as they do." ;
+  rdfs:range xsd:string ;
+.
+
+LBL:unit
+  a rdf:Property ;
+  rdfs:label "unit" ;
+  rdfs:comment "Original text of the Modelica attribute unit, such as s-1 for unit:PER-SEC. Written and read as LBL:quantity." ;
+  rdfs:range xsd:string ;
+.
+
+LBL:displayUnit
+  a rdf:Property ;
+  rdfs:label "display unit" ;
+  rdfs:comment "Original text of the Modelica attribute displayUnit, if it is empty or the one of the Modelica SI type. Written and read as LBL:quantity." ;
+  rdfs:range xsd:string ;
+.
+
+LBL:connectionDetail
+  a rdf:Property ;
+  rdfs:label "connection detail" ;
+  rdfs:comment "JSON-serialized connect clause: its endpoints, its position among the connect clauses, the pairs of connectors for a clause between arrays, and its description, Line(...) annotation and comment. The connections themselves are S231:isConnectedTo, without which the clause is not written." ;
+  rdfs:domain S231:Block ;
+  rdfs:range xsd:string ;
+.
+
+LBL:sourceFile
+  a rdf:Property ;
+  rdfs:label "source file" ;
+  rdfs:comment "Path of the CDL source of a class, relative to the root of its library, such as A/B/C.mo" ;
+  rdfs:range xsd:string ;
+.
+
+LBL:comment
+  a rdf:Property ;
+  rdfs:label "comment" ;
+  rdfs:comment "Modelica comments (// or /* */) that precede a class or the declaration of a component in the CDL source" ;
+  rdfs:range xsd:string ;
+.
+
+LBL:containsClass
+  a rdf:Property ;
+  rdfs:label "contains class" ;
+  rdfs:comment "Class that is defined in the CDL source of this class, and has only base classes and annotations, such as a class with documentation in a package" ;
+.
+
+LBL:packageOrder
+  a rdf:Property ;
+  rdfs:label "package order" ;
+  rdfs:comment "Content of the file package.order of a package" ;
+  rdfs:range xsd:string ;
+.
+
+LBL:version
+  a rdf:Property ;
+  rdfs:label "version" ;
+  rdfs:comment "Version of the library of a class, as in the Modelica annotation version" ;
+  rdfs:range xsd:string ;
+.
+
+LBL:uses
+  a rdf:Property ;
+  rdfs:label "uses" ;
+  rdfs:comment "Library that a class uses, with its version, as in the Modelica annotation uses, such as Buildings(version=12.1.0) with the version in quotes" ;
+  rdfs:range xsd:string ;
+.
+
+LBL:literalIndex
+  a rdf:Property ;
+  rdfs:label "literal index" ;
+  rdfs:comment "Position of a literal in its enumeration, starting at 1, which is the value of Integer(x) in Modelica. S231 doesn't record the order of the literals." ;
+  rdfs:range xsd:integer ;
+.

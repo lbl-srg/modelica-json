@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -27,13 +28,22 @@
         }
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:label": "TestEvaluation_2"
+      "S231:label": "TestEvaluation_2",
+      "LBL:annotation": "(uses(\n\tBuildings(\n\tversion=\"8.0.0\")))",
+      "LBL:connectionDetail": [
+        "{\"from\":\"hys.u\",\"to\":\"u\",\"order\":1,\"annotation\":\"(Line(color={0,0,127},points={{-12,0},{-120,0}}))\"}",
+        "{\"from\":\"hys.y\",\"to\":\"y\",\"order\":2,\"annotation\":\"(Line(color={255,0,255},points={{12,0},{120,0}}))\"}"
+      ],
+      "LBL:sourceFile": "FromModelica/TestEvaluation_2.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 28
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_2.hys",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Hysteresis",
       "S231:accessSpecifier": "public",
-      "S231:graphics": "Placement(transformation(extent={{-10,-10},{10,10}})))",
+      "S231:graphics": "Placement(transformation(extent={{-10,-10},{10,10}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:FromModelica.TestEvaluation_2.hys.u"
@@ -48,7 +58,9 @@
           "@id": "ex:FromModelica.TestEvaluation_2.hys.y"
         }
       ],
-      "S231:label": "hys"
+      "S231:label": "hys",
+      "S231:cdlLineNumStart": 14,
+      "S231:cdlLineNumEnd": 17
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_2.hys.u",
@@ -76,8 +88,10 @@
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Real input signal",
-      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})),iconTransformation(extent={{-118,-20},{-78,20}})))",
-      "S231:label": "u"
+      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-118,-20},{-78,20}}))",
+      "S231:label": "u",
+      "S231:cdlLineNumStart": 6,
+      "S231:cdlLineNumEnd": 8
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_2.uHigh",
@@ -88,7 +102,9 @@
         "@id": "S231:Real"
       },
       "S231:label": "uHigh",
-      "S231:value": "2*uLow"
+      "S231:value": "2*uLow",
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 4
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_2.uLow",
@@ -103,15 +119,19 @@
       "S231:value": {
         "@value": "0.5",
         "@type": "http://www.w3.org/2001/XMLSchema#decimal"
-      }
+      },
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 3
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_2.y",
       "@type": "S231:BooleanOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Boolean output signal",
-      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})),iconTransformation(extent={{80,-20},{120,20}})))",
-      "S231:label": "y"
+      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}),iconTransformation(extent={{80,-20},{120,20}}))",
+      "S231:label": "y",
+      "S231:cdlLineNumStart": 9,
+      "S231:cdlLineNumEnd": 12
     }
   ]
 }

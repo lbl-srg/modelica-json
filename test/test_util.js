@@ -38,14 +38,17 @@ mo.describe('util', function () {
       process.env.MODELICAPATH = path.join(__dirname)
       const moFiles = ut.getMoFiles('FromModelica')
       const expectedFilesInTestFolder = [
+        'ArrayElementConnections.mo',
         'Block1.mo',
         'BlockInputOutput.mo',
         'BlockWithArray1.mo',
         'BlockWithArray2.mo',
         'BlockWithBlock1.mo',
+        'CdlConstructs.mo',
         'ConditionalBlock.mo',
         'ConditionalBlockWithCompoundGuard.mo',
         'ConditionalBlockWithDefaultValue.mo',
+        'CoolingCoil.mo',
         'CustomPWithLimiter.mo',
         'CustomPWithLimiterExtensionBlock.mo',
         'CustomPWithLimiterNoDescription.mo',
@@ -57,6 +60,7 @@ mo.describe('util', function () {
         'ExtendsClause_2.mo',
         'ExtendsClause_3.mo',
         'ExtendsClause_4.mo',
+        'ExtendsClause_5.mo',
         'GainOutputsTwo.mo',
         'IndexedArrayConnections.mo',
         'MisplacedInfoWithComponent.mo',

@@ -3,7 +3,8 @@
     "S231": "http://data.ashrae.org/S231#",
     "qudt": "http://qudt.org/schema/qudt/",
     "unit": "http://qudt.org/vocab/unit/",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -44,7 +45,15 @@
           "@id": "ex:FromModelica.StringParameters.unitAlias"
         }
       ],
-      "S231:label": "StringParameters"
+      "S231:label": "StringParameters",
+      "LBL:connectionDetail": [
+        "{\"from\":\"uLit\",\"to\":\"y\",\"order\":1}",
+        "{\"from\":\"uOk\",\"to\":\"assMes.u\",\"order\":2}"
+      ],
+      "LBL:sourceFile": "FromModelica/StringParameters.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 23
     },
     {
       "@id": "ex:FromModelica.StringParameters.assMes",
@@ -59,7 +68,9 @@
           "@id": "ex:FromModelica.StringParameters.assMes.u"
         }
       ],
-      "S231:label": "assMes"
+      "S231:label": "assMes",
+      "S231:cdlLineNumStart": 17,
+      "S231:cdlLineNumEnd": 19
     },
     {
       "@id": "ex:FromModelica.StringParameters.assMes.message",
@@ -75,7 +86,9 @@
         "@id": "S231:String"
       },
       "S231:label": "compoundUnit",
-      "S231:value": "\"kg/s\""
+      "S231:value": "\"kg/s\"",
+      "S231:cdlLineNumStart": 6,
+      "S231:cdlLineNumEnd": 6
     },
     {
       "@id": "ex:FromModelica.StringParameters.isBoolean",
@@ -86,7 +99,9 @@
         "@id": "S231:Boolean"
       },
       "S231:label": "isBoolean",
-      "S231:value": true
+      "S231:value": true,
+      "S231:cdlLineNumStart": 8,
+      "S231:cdlLineNumEnd": 8
     },
     {
       "@id": "ex:FromModelica.StringParameters.notABoolean",
@@ -97,7 +112,9 @@
         "@id": "S231:String"
       },
       "S231:label": "notABoolean",
-      "S231:value": "\"true\""
+      "S231:value": "\"true\"",
+      "S231:cdlLineNumStart": 7,
+      "S231:cdlLineNumEnd": 7
     },
     {
       "@id": "ex:FromModelica.StringParameters.quantityUnit",
@@ -108,7 +125,9 @@
         "@id": "S231:String"
       },
       "S231:label": "quantityUnit",
-      "S231:value": "\"W\""
+      "S231:value": "\"W\"",
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 4
     },
     {
       "@id": "ex:FromModelica.StringParameters.uLit",
@@ -121,7 +140,9 @@
       "S231:label": "uLit",
       "qudt:hasUnit": {
         "@id": "unit:W"
-      }
+      },
+      "S231:cdlLineNumStart": 9,
+      "S231:cdlLineNumEnd": 10
     },
     {
       "@id": "ex:FromModelica.StringParameters.unitAlias",
@@ -132,7 +153,9 @@
         "@id": "S231:String"
       },
       "S231:label": "unitAlias",
-      "S231:value": "quantityUnit"
+      "S231:value": "quantityUnit",
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.StringParameters.uOk",
@@ -142,7 +165,9 @@
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.StringParameters.assMes.u"
       },
-      "S231:label": "uOk"
+      "S231:label": "uOk",
+      "S231:cdlLineNumStart": 13,
+      "S231:cdlLineNumEnd": 14
     },
     {
       "@id": "ex:FromModelica.StringParameters.uRef",
@@ -150,14 +175,18 @@
       "S231:accessSpecifier": "public",
       "S231:description": "Unit from a parameter reference",
       "S231:hasUnit": "quantityUnit",
-      "S231:label": "uRef"
+      "S231:label": "uRef",
+      "S231:cdlLineNumStart": 11,
+      "S231:cdlLineNumEnd": 12
     },
     {
       "@id": "ex:FromModelica.StringParameters.y",
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output",
-      "S231:label": "y"
+      "S231:label": "y",
+      "S231:cdlLineNumStart": 15,
+      "S231:cdlLineNumEnd": 16
     }
   ]
 }

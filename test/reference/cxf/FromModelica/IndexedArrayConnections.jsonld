@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -38,7 +39,19 @@
           "@id": "ex:FromModelica.IndexedArrayConnections.ySca"
         }
       ],
-      "S231:label": "IndexedArrayConnections"
+      "S231:label": "IndexedArrayConnections",
+      "LBL:connectionDetail": [
+        "{\"from\":\"con[2,3].y\",\"to\":\"ySca\",\"order\":1}",
+        "{\"from\":\"con[1,:].y\",\"to\":\"y\",\"order\":2,\"pairs\":[[\"con[1,1].y\",\"y[1]\"],[\"con[1,2].y\",\"y[2]\"],[\"con[1,3].y\",\"y[3]\"]]}",
+        "{\"from\":\"u[1]\",\"to\":\"gai[1].u\",\"order\":3}",
+        "{\"from\":\"u[2]\",\"to\":\"gai[2].u\",\"order\":4}",
+        "{\"from\":\"gai.y\",\"to\":\"yGai\",\"order\":5,\"pairs\":[[\"gai[1].y\",\"yGai[1]\"],[\"gai[2].y\",\"yGai[2]\"]]}",
+        "{\"from\":\"uDir[1]\",\"to\":\"yDir[2]\",\"order\":6}"
+      ],
+      "LBL:sourceFile": "FromModelica/IndexedArrayConnections.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 27
     },
     {
       "@id": "ex:FromModelica.IndexedArrayConnections.con",
@@ -65,7 +78,9 @@
       "S231:isArray": true,
       "S231:label": "con[2,3]",
       "S231:numberDimensions": 2,
-      "S231:sizeOfDimensions": "(2,3)"
+      "S231:sizeOfDimensions": "(2,3)",
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.IndexedArrayConnections.con.k",
@@ -150,7 +165,9 @@
       "S231:isArray": true,
       "S231:label": "gai[2]",
       "S231:numberDimensions": 1,
-      "S231:sizeOfDimensions": "(2)"
+      "S231:sizeOfDimensions": "(2)",
+      "S231:cdlLineNumStart": 6,
+      "S231:cdlLineNumEnd": 7
     },
     {
       "@id": "ex:FromModelica.IndexedArrayConnections.gai.k",
@@ -220,7 +237,9 @@
       "S231:isArray": true,
       "S231:label": "u[2]",
       "S231:numberDimensions": 1,
-      "S231:sizeOfDimensions": "(2)"
+      "S231:sizeOfDimensions": "(2)",
+      "S231:cdlLineNumStart": 8,
+      "S231:cdlLineNumEnd": 9
     },
     {
       "@id": "http://example.org#FromModelica.IndexedArrayConnections.u%5B1%5D",
@@ -249,7 +268,9 @@
       "S231:isArray": true,
       "S231:label": "uDir[3]",
       "S231:numberDimensions": 1,
-      "S231:sizeOfDimensions": "(3)"
+      "S231:sizeOfDimensions": "(3)",
+      "S231:cdlLineNumStart": 10,
+      "S231:cdlLineNumEnd": 11
     },
     {
       "@id": "http://example.org#FromModelica.IndexedArrayConnections.uDir%5B1%5D",
@@ -278,7 +299,9 @@
       "S231:isArray": true,
       "S231:label": "y[3]",
       "S231:numberDimensions": 1,
-      "S231:sizeOfDimensions": "(3)"
+      "S231:sizeOfDimensions": "(3)",
+      "S231:cdlLineNumStart": 12,
+      "S231:cdlLineNumEnd": 13
     },
     {
       "@id": "http://example.org#FromModelica.IndexedArrayConnections.y%5B1%5D",
@@ -306,7 +329,9 @@
       "S231:isArray": true,
       "S231:label": "yDir[3]",
       "S231:numberDimensions": 1,
-      "S231:sizeOfDimensions": "(3)"
+      "S231:sizeOfDimensions": "(3)",
+      "S231:cdlLineNumStart": 18,
+      "S231:cdlLineNumEnd": 19
     },
     {
       "@id": "http://example.org#FromModelica.IndexedArrayConnections.yDir%5B2%5D",
@@ -329,7 +354,9 @@
       "S231:isArray": true,
       "S231:label": "yGai[2]",
       "S231:numberDimensions": 1,
-      "S231:sizeOfDimensions": "(2)"
+      "S231:sizeOfDimensions": "(2)",
+      "S231:cdlLineNumStart": 16,
+      "S231:cdlLineNumEnd": 17
     },
     {
       "@id": "http://example.org#FromModelica.IndexedArrayConnections.yGai%5B1%5D",
@@ -346,7 +373,9 @@
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Scalar output connected from an element of a two-dimensional instance array",
-      "S231:label": "ySca"
+      "S231:label": "ySca",
+      "S231:cdlLineNumStart": 14,
+      "S231:cdlLineNumEnd": 15
     }
   ]
 }

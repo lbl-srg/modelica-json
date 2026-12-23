@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -11,7 +12,10 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.BlockWithArray2.k"
       },
-      "S231:label": "BlockWithArray2"
+      "S231:label": "BlockWithArray2",
+      "LBL:sourceFile": "FromModelica/BlockWithArray2.mo",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 4
     },
     {
       "@id": "ex:FromModelica.BlockWithArray2.k",
@@ -24,7 +28,9 @@
       "S231:label": "k[2,3]",
       "S231:numberDimensions": 2,
       "S231:sizeOfDimensions": "(2,3)",
-      "S231:value": "{i*0.5 +j for i in 1:2, j in 1:3}"
+      "S231:value": "{i*0.5 +j for i in 1:2, j in 1:3}",
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 3
     }
   ]
 }

@@ -158,6 +158,14 @@ mo.describe('app.js', function () {
       as.equal(files.length, 18, files.join('\n'))
       as.ok(files.includes(join('Buildings', 'Controls', 'OBC', 'CDL', 'Reals', 'Hysteresis.jsonld')))
     })
+    mo.it('does not export the Modelica classes that implement an elementary block', function () {
+      const dir = makeTempDir()
+      // It uses Buildings.Utilities.Time.CalendarTime, which has equations and algorithms.
+      const result = runApp(['-i', join(getCdlDir(), 'Reals', 'Sources', 'CalendarTime.mo'), '-o', 'cxf', '-d', dir])
+      as.equal(result.status, 0, result.output)
+      as.deepEqual(listFiles(join(dir, 'cxf')), [join('Buildings', 'Controls', 'OBC', 'CDL', 'Reals', 'Sources', 'CalendarTime.jsonld')])
+      as.ok(!result.output.includes('does not record'), result.output)
+    })
     mo.it('exports a CDL-compliant class and the composite blocks it uses', function () {
       const dir = makeTempDir()
       const result = runApp(['-i', join(fromModelica, 'BlockWithBlock1.mo'), '-o', 'cxf', '-d', dir])
@@ -292,7 +300,7 @@ mo.describe('app.js', function () {
       '--elementary with cxf-core': [['-i', enable, '-o', 'cxf-core', '--elementary'], /--elementary only applies to the output cxf/],
       'a missing schema': [['-i', enable, '--validate', 'missing.json'], /--validate missing\.json is neither one of/],
       'an invalid schema': [['-i', enable, '--validate', app], /cannot be compiled/],
-      'a .json input without -o modelica': [['-i', 'a.json', '-o', 'json'], /A JSON input requires the output modelica/],
+      'a .json input without -o modelica': [['-i', 'a.json', '-o', 'json'], /A JSON or CXF input requires the output modelica/],
       'a .mo input with -o modelica': [['-i', enable, '-o', 'modelica'], /requires a JSON file or a directory/],
       'modelica with another output': [['-i', 'a.json', '-o', 'modelica,json'], /cannot be combined/],
       'an unknown output': [['-i', enable, '-o', 'json,foo'], /invalid choice/],

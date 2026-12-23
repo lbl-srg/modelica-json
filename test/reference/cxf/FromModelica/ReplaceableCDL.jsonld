@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -19,23 +20,36 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.ReplaceableCDL.k"
       },
-      "S231:label": "ReplaceableCDL"
+      "S231:label": "ReplaceableCDL",
+      "LBL:annotation": "(uses(\n\tBuildings(\n\tversion=\"12.0.0\")))",
+      "LBL:sourceFile": "FromModelica/ReplaceableCDL.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 21
     },
     {
       "@id": "ex:FromModelica.ReplaceableCDL.conPID",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.PID",
       "S231:accessSpecifier": "public",
       "S231:constrainedBy": "Buildings.Controls.OBC.CDL.Reals.PID(k=k)",
+      "S231:description": "PID controller",
+      "S231:graphics": "Placement(transformation(extent={{-10,-10},{10,10}}))",
       "S231:isReplaceable": true,
-      "S231:label": "conPID"
+      "S231:label": "conPID",
+      "S231:cdlLineNumStart": 6,
+      "S231:cdlLineNumEnd": 10
     },
     {
       "@id": "ex:FromModelica.ReplaceableCDL.conPID2",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.PID",
       "S231:accessSpecifier": "public",
       "S231:constrainedBy": "Buildings.Controls.OBC.CDL.Reals.PID",
+      "S231:description": "PID controller",
+      "S231:graphics": "Placement(transformation(extent={{-15,-15},{15,15}}))",
       "S231:isReplaceable": true,
-      "S231:label": "conPID2"
+      "S231:label": "conPID2",
+      "S231:cdlLineNumStart": 12,
+      "S231:cdlLineNumEnd": 16
     },
     {
       "@id": "ex:FromModelica.ReplaceableCDL.k",
@@ -46,7 +60,9 @@
         "@id": "S231:Real"
       },
       "S231:label": "k",
-      "S231:value": 2
+      "S231:value": 2,
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 4
     }
   ]
 }

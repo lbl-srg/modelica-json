@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -12,7 +13,11 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.ParameterWithVendorAnnotationInInfo.kP"
       },
-      "S231:label": "ParameterWithVendorAnnotationInInfo"
+      "S231:label": "ParameterWithVendorAnnotationInInfo",
+      "LBL:annotation": "(__cdl(\n\thaystack=\"{ \\\"dis\\\": \\\"site\\\",\n   \\\"area\\\": 400 }\",\n\tbrick=\"xxxxx\",\n\tpoint=digital))",
+      "LBL:sourceFile": "FromModelica/ParameterWithVendorAnnotationInInfo.mo",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 12
     },
     {
       "@id": "ex:FromModelica.ParameterWithVendorAnnotationInInfo.kP",
@@ -23,7 +28,9 @@
         "@id": "S231:Real"
       },
       "S231:label": "kP",
-      "S231:value": 1
+      "S231:value": 1,
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 3
     }
   ]
 }

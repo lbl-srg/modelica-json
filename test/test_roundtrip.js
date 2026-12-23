@@ -1,0 +1,380 @@
+'use strict'
+/**
+ * Tests the check that two CDL sources are equivalent (roundtrip/cdlEquivalence.js), and
+ * the translation of single CXF constructs to CDL (lib/cxfToModelica.js).
+ *
+ * The round trip of the fixtures is tested in test_cxfToModelica.js, where it is
+ * byte-identical (EQ-1 of lbl-srg/obc#174), and in test_cxfOtherTools.js, without
+ * any LBL: property.
+ */
+const as = require('assert')
+const mo = require('mocha')
+const fs = require('fs')
+const path = require('path')
+const eq = require('./roundtrip/cdlEquivalence.js')
+const translator = require('../lib/cxfToModelica.js')
+
+const testDir = __dirname
+const read = (relPath) => fs.readFileSync(path.join(testDir, relPath), 'utf8')
+
+/** Returns `text` with `pattern` replaced, and fails if it does not occur. */
+function mutate (text, pattern, replacement) {
+  const out = text.replace(pattern, replacement)
+  as.notStrictEqual(out, text, `the pattern ${pattern} does not occur`)
+  return out
+}
+
+function assertEquivalent (expectedText, actualText, options) {
+  const result = eq.compareModelica(expectedText, actualText, options)
+  as.ok(result.equivalent, eq.formatDiffs(result.diffs))
+}
+
+/**
+ * Asserts that the sources differ, with a difference whose path, or whose
+ * value if it is missing on one side, matches `pattern`.
+ */
+function assertDifferent (expectedText, actualText, pattern, options) {
+  const result = eq.compareModelica(expectedText, actualText, options)
+  as.ok(!result.equivalent, 'the sources were found equivalent')
+  as.ok(result.diffs.some((d) => pattern.test(d.path) ||
+    (d.expected === undefined && pattern.test(eq.stableStringify(d.actual))) ||
+    (d.actual === undefined && pattern.test(eq.stableStringify(d.expected)))),
+  `no difference matching ${pattern}; ` + eq.formatDiffs(result.diffs))
+}
+
+const block = (body) => `within P;\nblock B\n${body}\nend B;\n`
+
+mo.describe('roundtrip/cdlEquivalence.js', function () {
+  const s231Only = { s231Only: true }
+
+  mo.describe('ignores what does not change a class', function () {
+    const cases = {
+      'the order of declarations and equations, the direction of connections, and relative class names': [
+        'within A.B;\nblock C\n  D d;\n  A.B.E e;\nequation\n  connect(d.y, e.u);\n  connect(e.y, d.u);\nend C;\n',
+        'within A.B;\nblock C\n  A.B.E e;\n  A.B.D d;\nequation\n  connect(d.u, e.y);\n  connect(d.y, e.u);\nend C;\n',
+        { classExists: (name) => ['A.B.D', 'A.B.E'].includes(name) }],
+      'dotted modifications': [block('  Q.C c(u(final unit="K", displayUnit="degC"));'), block('  Q.C c(u.displayUnit="degC", final u.unit="K");')],
+      'unit spellings that map to the same QUDT unit': [block('  parameter Real k(unit="1/s");'), block('  parameter Real k(unit="s-1");')],
+      'each and fill() for an attribute of an array': [
+        block('  parameter Real k[2](each final unit="K", each min=0);'),
+        block('  parameter Real k[2](final unit=fill("K", 2), min=fill(0, 2));')],
+      'grouped declarations': [block('  parameter Real a = 1;\n  parameter Real b = 2;'), block('  parameter Real b = 2, a = 1;')],
+      'the order of arguments of a repeated name': [
+        block('  annotation(__cdl(propagate(instance="a", generatePointlist=true), propagate(instance="b", generatePointlist=false)));'),
+        block('  annotation(__cdl(propagate(instance="b", generatePointlist=false), propagate(instance="a", generatePointlist=true)));')],
+      'whitespace and the spelling of numeric literals': [
+        block('  parameter Real k = 1e3*(x +1);\n  parameter Real x = +0.50;'),
+        block('  parameter Real k=1000.0 * ( x+1 );\n  parameter Real x=5e-1;')]
+    }
+    for (const [name, [a, b, options]] of Object.entries(cases)) {
+      mo.it(name, function () { assertEquivalent(a, b, options) })
+    }
+  })
+
+  mo.describe('detects what changes a class, also with s231Only', function () {
+    const myController = read('FromModelica/MyController.mo')
+    const conditional = read('FromModelica/ConditionalBlock.mo')
+    const variableModification = read('FromModelica/VariableModification.mo')
+    const extendsClause = read('FromModelica/ExtendsClause_1.mo')
+    const pressure = block('  Buildings.Controls.OBC.CDL.Interfaces.RealInput dp(final unit="Pa", final quantity="PressureDifference");')
+    const cases = {
+      'a missing connection': [myController, /connect\(u2, subCon2\.u\)[^;]*;/, '', /equations/],
+      'a connection to another connector': [myController, /connect\(u2, subCon1\.u\)/, 'connect(u1, subCon1.u)', /equations/],
+      'an instance of another class': [myController, /Reals\.Add add2/, 'Reals.Subtract add2', /add2\/component_clause\/type_specifier/],
+      'another description': [myController, /"Real input 1"/, '"Input"', /description_string/],
+      'another placement': [myController, /extent=\{\{-10,-10\},\{10,10\}\}/, 'extent={{-10,-12},{10,8}}', /add2\/.*Placement/],
+      'a missing condition of a conditional instance': [conditional, / if not enaBlo/, '', /abs\/component_clause\/component\/condition_attribute/],
+      'another parameter value': [conditional, /enaBlo = true/, 'enaBlo = false', /enaBlo\/.*expression/],
+      'a missing final prefix of a modification': [extendsClause, /gain\(final k=k\)/, 'gain(k=k)', /gain\/.*\/k\/final/],
+      'another modification of an extends clause': [extendsClause, /k=2,/, 'k=3,', /extends Buildings\.Controls\.OBC\.CDL\.Reals\.PID\/.*\/k\//],
+      'a protected element made public': [extendsClause, /\nprotected\n/, '\n', /(public|protected)\/ARound/],
+      'another unit': [variableModification, /u\(final unit="K"/, 'u(final unit="degC"', /\/unit\/modification\/expression/],
+      // A removed input with unit="Pa" defaults to 0 Pa for a PressureDifference and to 101325 Pa otherwise (CDL specification, 7.7.4).
+      'a pressure difference made an absolute pressure': [pressure, /"PressureDifference"/, '"Pressure"', /dp\/.*\/quantity\//],
+      'a missing final prefix of an attribute': [variableModification, /u\(final unit="K"/, 'u(unit="K"', /abs\/.*\/u\/.*\/unit\/final/],
+      'a missing final prefix of a declaration': [read('FromModelica/Enable.mo'), /final parameter Real TOutHigLimCutHig/, 'parameter Real TOutHigLimCutHig', /TOutHigLimCutHig\/final/],
+      'a missing description of a class': [read('FromModelica/Block1.mo'), / "A block that instantiates nothing"/, '', /Block1\/.*description_string/],
+      'a missing description of a replaceable instance': [read('FromModelica/ReplaceableBlock.mo'), /\n\s*"Replaceable block[^"]*"/, '', /con\/description/],
+      'an unknown annotation': [block('  parameter Real k = 1 annotation(__vendor(x=1));'), / annotation\(__vendor\(x=1\)\)/, '', /__vendor/]
+    }
+    for (const [name, [text, pattern, replacement, difference]] of Object.entries(cases)) {
+      mo.it(name, function () {
+        for (const options of [{}, s231Only]) assertDifferent(text, mutate(text, pattern, replacement), difference, options)
+      })
+    }
+  })
+
+  // Connections of array elements, as in IndexedArrayConnections.mo of
+  // lbl-srg/modelica-json#357, which the export writes one per element.
+  const arrays = block(
+    '  parameter Integer n = 2;\n' +
+    '  Buildings.Controls.OBC.CDL.Reals.Sources.Constant con[2, 3](each k=1);\n' +
+    '  Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter gai[n](each k=2);\n' +
+    '  Buildings.Controls.OBC.CDL.Interfaces.RealInput u[n];\n' +
+    '  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y[3];\n' +
+    '  Buildings.Controls.OBC.CDL.Interfaces.RealOutput yGai[n];\n' +
+    'equation\n' +
+    '  connect(con[1, :].y, y);\n' +
+    '  connect(u, gai.u);\n' +
+    '  connect(gai.y, yGai);')
+
+  mo.describe('only ignores what CXF does not record with s231Only', function () {
+    const cases = {
+      siTypes: [
+        read('FromModelica/Parameter3.mo'),
+        (t) => mutate(t, /Modelica\.SIunits\.Temperature myParUnit/, 'Real myParUnit(unit="K", displayUnit="degC", quantity="Temperature")'),
+        /myParUnit\/component_clause\/type_specifier/],
+      enumerationDocumentation: [
+        'within P;\ntype E = enumeration(a, b) "E" annotation (Documentation(info="<html></html>"));\n',
+        (t) => mutate(t, / annotation \(.*\)\)/, ''),
+        /value\/description\/annotation/],
+      quantityKinds: [
+        mutate(read('FromModelica/ParameterWithAttributes.mo'), /quantity="PressureDifference"/, 'quantity="AbsolutePressure"'),
+        (t) => mutate(t, /quantity="AbsolutePressure"/, 'quantity="Pressure"'),
+        /kP\/.*\/quantity\//],
+      unrecordedAnnotations: [
+        read('FromModelica/Parameter2.mo'),
+        (t) => mutate(t, / annotation\(Dialog\(group="Gains"\)\)/, ''),
+        /myParInGroup\/.*annotation/],
+      componentDocumentation: [
+        read('FromModelica/MisplacedInfoWithComponent.mo'),
+        (t) => mutate(t, /\n\n {2}annotation \(Documentation\(info="[^"]*"\)\);/, ';'),
+        /bloPub\/.*annotation/],
+      cdlEntries: [
+        read('FromModelica/MyController.mo'),
+        (t) => mutate(t, /,\n\s*__cdl\(connection\(hardwired=true\), trend\(interval=60, enable=true\)\)/, ''),
+        /u1\/.*annotation/],
+      propagatedPointlists: [
+        read('FromModelica/MyControllerWithPropagate.mo'),
+        // subCon1 has its own generatePointlist=true, as propagated.
+        (t) => mutate(t, /propagate\(instance="subCon1", generatePointlist=true\),/, ''),
+        /propagate/],
+      connectionComments: [
+        read('FromModelica/MyController.mo'),
+        (t) => mutate(t, /connect\(add2\.y, y\)\s*annotation \(Line\(points=\{\{12,0\},\{120,0\}\}, color=\{0,0,127\}\)\)/, 'connect(add2.y, y)'),
+        /equations/],
+      arrayConnections: [
+        arrays,
+        (t) => mutate(t, /connect\(con\[1, :\]\.y, y\);/,
+          'connect(con[1,1].y, y[1]);\n  connect(con[1,2].y, y[2]);\n  connect(con[1,3].y, y[3]);'),
+        /equations/]
+    }
+    as.deepStrictEqual(Object.keys(cases).sort(), Object.keys(eq.CXF_LOSSES).sort(), 'every CXF loss has a test')
+    for (const [loss, [text, change, pattern]] of Object.entries(cases)) {
+      mo.it(loss, function () {
+        assertEquivalent(text, change(text), s231Only)
+        assertDifferent(text, change(text), pattern)
+      })
+    }
+    mo.it('arrayConnections expands the connections as the export does', function () {
+      const elements = (t) => mutate(t, /connect\(con\[1, :\]\.y, y\);/,
+        'connect(con[1,1].y, y[1]);\n  connect(con[1,2].y, y[2]);\n  connect(con[1,3].y, y[3]);')
+      // Elements paired differently are a different class.
+      assertDifferent(arrays, mutate(elements(arrays), /con\[1,2\]\.y, y\[2\]/, 'con[1,2].y, y[3]'), /equations/, s231Only)
+      assertDifferent(arrays, mutate(elements(arrays), /\n {2}connect\(con\[1,3\]\.y, y\[3\]\);/, ''), /equations/, s231Only)
+      // The size n is a parameter that is not final, so the export keeps
+      // connect(u, gai.u) as written, and so does the comparison.
+      const uElements = mutate(arrays, /connect\(u, gai\.u\);/, 'connect(u[1], gai[1].u);\n  connect(u[2], gai[2].u);')
+      assertDifferent(arrays, uElements, /equations/, s231Only)
+      // With n final, the export writes one connection per element.
+      const final = (t) => mutate(t, /parameter Integer n = 2;/, 'final parameter Integer n = 2;')
+      assertEquivalent(final(arrays), final(uElements), s231Only)
+    })
+  })
+
+  mo.it('throws on a syntax error instead of recovering from it', function () {
+    as.throws(() => eq.parseModelica(block('  parameter Real k = 1\n  parameter Real j = 2;')), /syntax errors/)
+  })
+})
+
+mo.describe('lib/cxfToModelica.js', function () {
+  const plain = { autoLayout: false, connectionLines: false }
+
+  const cxf = {
+    '@graph': [
+      { '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:containsBlock': { '@id': 'ex:P.B.assMes' } },
+      {
+        '@id': 'ex:P.B.assMes',
+        '@type': 'ex:Buildings.Controls.OBC.CDL.Utilities.Assert',
+        'S231:label': 'assMes',
+        'S231:hasInstance': [{ '@id': 'ex:P.B.assMes.message' }, { '@id': 'ex:P.B.assMes.u' }]
+      },
+      { '@id': 'ex:P.B.assMes.message', 'S231:isFinal': true, 'S231:value': '"Above 10%, the fan is on!"' }
+    ]
+  }
+  const original = 'within P;\nblock B\n  Buildings.Controls.OBC.CDL.Utilities.Assert assMes(final message="Above 10%, the fan is on!");\nend B;\n'
+
+  mo.it('writes a String set in a modification of a component, and a parameter that it is set to', function () {
+    assertEquivalent(original, translator.cxfToModelica(cxf, plain))
+    const reference = JSON.parse(JSON.stringify(cxf).replace(/"\\"Above[^,]*,[^}]*"/, '"msg"'))
+    as.ok(translator.cxfToModelica(reference, plain).includes('final message = msg'))
+  })
+
+  // CXF records no type for an enumeration parameter without a value.
+  const enumType = 'Buildings.Controls.OBC.ASHRAE.G36.Types.VentilationStandard'
+  mo.it('takes the type of an enumeration parameter without a value from a comparison', function () {
+    const original = `within P;\nblock B\n  parameter ${enumType} venStd "Standard";\n` +
+      `  Buildings.Controls.OBC.CDL.Interfaces.RealInput u if venStd == ${enumType}.California_Title_24 "Input";\nend B;\n`
+    const enumCxf = {
+      '@graph': [
+        { '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:hasParameter': { '@id': 'ex:P.B.venStd' }, 'S231:hasInput': { '@id': 'ex:P.B.u' } },
+        { '@id': 'ex:P.B.venStd', 'S231:label': 'venStd', 'S231:description': 'Standard' },
+        { '@id': 'ex:P.B.u', '@type': 'S231:RealInput', 'S231:label': 'u', 'S231:description': 'Input', 'S231:conditionalExpression': `venStd == ${enumType}.California_Title_24` }
+      ]
+    }
+    assertEquivalent(original, translator.cxfToModelica(enumCxf, plain))
+  })
+  mo.it('takes the type of an enumeration parameter without a value from a binding to a component', function () {
+    const original = `within P;\nblock B\n  parameter ${enumType} venStd "Standard";\n` +
+      '  Q.C c(final std=venStd) "Component";\nend B;\n'
+    const library = [{
+      '@graph': [
+        { '@id': 'ex:Q.C', '@type': 'S231:Block', 'S231:label': 'C', 'S231:hasParameter': { '@id': 'ex:Q.C.std' } },
+        { '@id': 'ex:Q.C.std', 'S231:label': 'std', 'S231:value': `${enumType}.ASHRAE62_1` }
+      ]
+    }]
+    const enumCxf = {
+      '@graph': [
+        { '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:hasParameter': { '@id': 'ex:P.B.venStd' }, 'S231:containsBlock': { '@id': 'ex:P.B.c' } },
+        { '@id': 'ex:P.B.venStd', 'S231:label': 'venStd', 'S231:description': 'Standard' },
+        { '@id': 'ex:P.B.c', '@type': 'ex:Q.C', 'S231:label': 'c', 'S231:description': 'Component', 'S231:hasInstance': { '@id': 'ex:P.B.c.std' } },
+        { '@id': 'ex:P.B.c.std', 'S231:isFinal': true, 'S231:value': 'venStd' }
+      ]
+    }
+    assertEquivalent(original, translator.cxfToModelica(enumCxf, { ...plain, library }))
+    as.ok(translator.cxfToModelica(enumCxf).includes('parameter Real venStd'), 'without the library, the type is unknown')
+  })
+
+  // A connection of one element of an array, as exported by
+  // lbl-srg/modelica-json#357, refers to the element by a full IRI with
+  // percent escapes, as JSON-LD serializers do not compact it.
+  mo.it('reads the ids of array elements that are full IRIs with percent escapes', function () {
+    const mul = 'Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter'
+    const original = 'within P;\nblock B\n  Buildings.Controls.OBC.CDL.Interfaces.RealOutput y[2];\n' +
+      `  ${mul} mul[2](k={2, 3});\nequation\n  connect(mul[1].y, y[1]);\nend B;\n`
+    const ex = 'http://example.org#'
+    const arrayCxf = {
+      '@context': { S231: 'http://data.ashrae.org/S231#', ex },
+      '@graph': [
+        { '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:hasOutput': { '@id': 'ex:P.B.y' }, 'S231:containsBlock': { '@id': 'ex:P.B.mul' } },
+        {
+          '@id': 'ex:P.B.y',
+          '@type': 'S231:RealOutput',
+          'S231:label': 'y[2]',
+          'S231:isArray': true,
+          'S231:numberDimensions': 1,
+          'S231:sizeOfDimensions': '(2)',
+          'S231:hasInstance': { '@id': `${ex}P.B.y%5B1%5D` }
+        },
+        { '@id': `${ex}P.B.y%5B1%5D`, '@type': 'S231:RealOutput', 'S231:label': 'y[1]' },
+        {
+          '@id': 'ex:P.B.mul',
+          '@type': `ex:${mul}`,
+          'S231:label': 'mul[2]',
+          'S231:isArray': true,
+          'S231:numberDimensions': 1,
+          'S231:sizeOfDimensions': '(2)',
+          'S231:hasInstance': [{ '@id': 'ex:P.B.mul.k' }, { '@id': `${ex}P.B.mul%5B1%5D` }]
+        },
+        { '@id': 'ex:P.B.mul.k', 'S231:value': '{2,3}' },
+        { '@id': `${ex}P.B.mul%5B1%5D`, '@type': `ex:${mul}`, 'S231:label': 'mul[1]', 'S231:hasInstance': { '@id': `${ex}P.B.mul%5B1%5D.y` } },
+        { '@id': `${ex}P.B.mul%5B1%5D.y`, '@type': 'S231:RealOutput', 'S231:isConnectedTo': { '@id': `${ex}P.B.y%5B1%5D` } }
+      ]
+    }
+    assertEquivalent(original, translator.cxfToModelica(arrayCxf, plain))
+  })
+
+  // CXF doesn't record `each`, which a scalar modification of an array of
+  // components needs.
+  mo.it('writes each in a scalar modification of an array of components', function () {
+    const mul = 'Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter'
+    const original = 'within P;\nblock B\n  parameter Real k = 2;\n  parameter Real ks[2] = {2, 3};\n' +
+      `  ${mul} gai[2](each k=k);\n  ${mul} gaiLit[2](each final k=1.5);\n  ${mul} gaiVec[2](k={2, 3});\n  ${mul} gaiArr[2](k=ks);\nend B;\n`
+    const component = (name, value, isFinal) => [
+      {
+        '@id': `ex:P.B.${name}`,
+        '@type': `ex:${mul}`,
+        'S231:label': `${name}[2]`,
+        'S231:isArray': true,
+        'S231:numberDimensions': 1,
+        'S231:sizeOfDimensions': '(2)',
+        'S231:hasInstance': { '@id': `ex:P.B.${name}.k` }
+      },
+      { '@id': `ex:P.B.${name}.k`, 'S231:value': value, ...(isFinal ? { 'S231:isFinal': true } : {}) }
+    ]
+    const eachCxf = {
+      '@graph': [
+        {
+          '@id': 'ex:P.B',
+          '@type': 'S231:Block',
+          'S231:label': 'B',
+          'S231:hasParameter': [{ '@id': 'ex:P.B.k' }, { '@id': 'ex:P.B.ks' }],
+          'S231:containsBlock': ['gai', 'gaiLit', 'gaiVec', 'gaiArr'].map((name) => ({ '@id': `ex:P.B.${name}` }))
+        },
+        { '@id': 'ex:P.B.k', '@type': 'S231:Parameter', 'S231:label': 'k', 'S231:isOfDataType': { '@id': 'S231:Real' }, 'S231:value': 2 },
+        {
+          '@id': 'ex:P.B.ks',
+          '@type': 'S231:Parameter',
+          'S231:label': 'ks[2]',
+          'S231:isArray': true,
+          'S231:isOfDataType': { '@id': 'S231:Real' },
+          'S231:value': '{2, 3}'
+        },
+        ...component('gai', 'k'),
+        ...component('gaiLit', 1.5, true),
+        ...component('gaiVec', '{2, 3}'),
+        ...component('gaiArr', 'ks')
+      ]
+    }
+    assertEquivalent(original, translator.cxfToModelica(eachCxf, plain))
+  })
+
+  mo.describe('S231 schema validation', function () {
+    mo.it('rejects non-object or missing @graph', function () {
+      as.throws(() => translator.cxfToModelica(null), /Invalid CXF input/)
+      as.throws(() => translator.cxfToModelica({}), /non-empty "@graph"/)
+      as.throws(() => translator.cxfToModelica({ '@graph': [{ 'S231:label': 'B' }] }), /missing "@id"/)
+    })
+    mo.it('rejects unknown S231 types and predicates with the node id', function () {
+      as.throws(() => translator.cxfToModelica({
+        '@graph': [{ '@id': 'ex:P.B', '@type': 'S231:BogusBlock', 'S231:label': 'B' }]
+      }), /Unknown S231 type "S231:BogusBlock" on node ex:P\.B/)
+      as.throws(() => translator.cxfToModelica({
+        '@graph': [{ '@id': 'ex:P.B', '@type': 'S231:Block', 'S231:label': 'B', 'S231:bogusProp': 1 }]
+      }), /Unknown S231 predicate "S231:bogusProp" on node ex:P\.B/)
+    })
+  })
+
+  mo.describe('lossy translation warnings', function () {
+    mo.it('warns on an unresolved reference without library, and clears it with library', function () {
+      const library = [JSON.parse(read('reference/cxf-core/CXF-Core.jsonld'))]
+      const withoutLib = translator.cxfToModelicaWithWarnings(cxf)
+      const codesWithout = withoutLib.warnings.map((w) => w.code)
+      as.ok(codesWithout.includes('unresolved-reference'))
+      as.ok(codesWithout.includes('missing-graphics'))
+
+      const withLib = translator.cxfToModelicaWithWarnings(cxf, { library })
+      const codesWith = withLib.warnings.map((w) => w.code)
+      as.ok(!codesWith.includes('unresolved-reference'))
+    })
+    mo.it('warns on extension blocks and inferred parameter types', function () {
+      const extCxf = {
+        '@graph': [
+          {
+            '@id': 'ex:P.B',
+            '@type': 'S231:Block',
+            'S231:label': 'B',
+            'S231:hasParameter': { '@id': 'ex:P.B.p' },
+            'S231:containsBlock': { '@id': 'ex:P.B.ext' }
+          },
+          { '@id': 'ex:P.B.p', 'S231:label': 'p' },
+          { '@id': 'ex:P.B.ext', '@type': ['ex:P.Ext', 'S231:ExtensionBlock'], 'S231:label': 'ext' }
+        ]
+      }
+      const { warnings } = translator.cxfToModelicaWithWarnings(extCxf)
+      const codes = warnings.map((w) => w.code)
+      as.ok(codes.includes('extension-block'))
+      as.ok(codes.includes('inferred-type'))
+    })
+  })
+})

@@ -1,35 +1,38 @@
 {
   "@context": {
-    "S231": "http://data.ashrae.org/S231#"
+    "S231": "http://data.ashrae.org/S231#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter",
       "@type": "S231:ElementaryBlock",
+      "S231:description": "Filter an integer vector based on a boolean mask",
       "S231:diagram": "coordinateSystem(preserveAspectRatio=false)",
       "S231:documentation": "revisions=<html>\n<ul>\n<li>\nJune 22, 2021, by Baptiste Ravache:<br/>\nFirst implementation\n</li>\n</ul>\n</html>,info=<html>\n<p>\nThis block filters a Integer vector of size <code>nin</code> to\na vector of size <code>nout</code> given a Boolean mask\n<code>msk</code>.\n</p>\n<p>\nIf an entry in <code>msk</code> is <code>true</code>, then the value\nof this input will be sent to the output <code>y</code>, otherwise it\nwill be discarded.\n</p>\n<p>\nThe parameter <code>msk</code> must have exactly <code>nout</code> entries\nset to <code>true</code>, otherwise an error message is issued.\n</p>\n</html>",
       "S231:hasInput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.u"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.u"
       },
       "S231:hasOutput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.y"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.y"
       },
       "S231:hasParameter": [
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.msk"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.msk"
         },
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.nin"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.nin"
         },
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.nout"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.nout"
         }
       ],
       "S231:icon": "coordinateSystem(preserveAspectRatio=false),graphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={255,127,0},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,110},{150,150}}),Polygon(points={{-60,80},{-60,-80},{20,-10},{60,-10},{80,10},{20,10},{-60,80}},lineColor={0,0,0},fillColor={255,127,0},fillPattern=FillPattern.Solid,lineThickness=0.5),Line(color={255,127,0},points={{-100,0},{-60,0}}),Line(color={255,127,0},points={{70,0},{100,0}})}",
-      "S231:label": "IntegerVectorFilter"
+      "S231:label": "IntegerVectorFilter",
+      "LBL:annotation": "(defaultComponentName=\"intVecFil\", Icon(\n\tcoordinateSystem(preserveAspectRatio=false),\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},lineColor={255,127,0},fillColor={255,255,255},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,110},{150,150}}),Polygon(points={{-60,80},{-60,-80},{20,-10},{60,-10},{80,10},{20,10},{-60,80}},lineColor={0,0,0},fillColor={255,127,0},fillPattern=FillPattern.Solid,lineThickness=0.5),Line(color={255,127,0},points={{-100,0},{-60,0}}),Line(color={255,127,0},points={{70,0},{100,0}})}), Diagram(\n\tcoordinateSystem(preserveAspectRatio=false)), Documentation(\n\trevisions=\"<html>\n<ul>\n<li>\nJune 22, 2021, by Baptiste Ravache:<br/>\nFirst implementation\n</li>\n</ul>\n</html>\",\n\tinfo=\"<html>\n<p>\nThis block filters a Integer vector of size <code>nin</code> to\na vector of size <code>nout</code> given a Boolean mask\n<code>msk</code>.\n</p>\n<p>\nIf an entry in <code>msk</code> is <code>true</code>, then the value\nof this input will be sent to the output <code>y</code>, otherwise it\nwill be discarded.\n</p>\n<p>\nThe parameter <code>msk</code> must have exactly <code>nout</code> entries\nset to <code>true</code>, otherwise an error message is issued.\n</p>\n</html>\"))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.msk",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.msk",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Array mask",
@@ -43,7 +46,7 @@
       "S231:value": "fill(true,nin)"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.nin",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.nin",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Size of input vector",
@@ -53,7 +56,7 @@
       "S231:label": "nin"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.nout",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.nout",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Size of output vector",
@@ -63,26 +66,28 @@
       "S231:label": "nout"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.u",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.u",
       "@type": "S231:IntegerInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input signals from which values are extracted",
-      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}))",
       "S231:isArray": true,
       "S231:label": "u[nin]",
       "S231:numberDimensions": 1,
-      "S231:sizeOfDimensions": "(nin)"
+      "S231:sizeOfDimensions": "(nin)",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}})))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.y",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Routing.IntegerVectorFilter.y",
       "@type": "S231:IntegerOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output with extracted input signals",
-      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
+      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}))",
       "S231:isArray": true,
       "S231:label": "y[nout]",
       "S231:numberDimensions": 1,
-      "S231:sizeOfDimensions": "(nout)"
+      "S231:sizeOfDimensions": "(nout)",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}})))"
     }
   ]
 }

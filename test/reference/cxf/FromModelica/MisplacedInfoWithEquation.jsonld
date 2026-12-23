@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -25,14 +26,22 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.MisplacedInfoWithEquation.k"
       },
-      "S231:label": "MisplacedInfoWithEquation"
+      "S231:label": "MisplacedInfoWithEquation",
+      "LBL:connectionDetail": [
+        "{\"from\":\"u\",\"to\":\"gain.u\",\"order\":1,\"annotation\":\"(Line(color={0,0,127},points={{-120,0},{-2,0}}))\"}",
+        "{\"from\":\"gain.y\",\"to\":\"y1\",\"order\":2,\"annotation\":\"(Line(color={0,0,127},points={{22,0},{110,0}}))\"}"
+      ],
+      "LBL:sourceFile": "FromModelica/MisplacedInfoWithEquation.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 32
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Constant gain",
-      "S231:graphics": "Placement(transformation(extent={{0,-10},{20,10}})))",
+      "S231:graphics": "Placement(transformation(extent={{0,-10},{20,10}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain.k"
@@ -44,7 +53,9 @@
           "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain.y"
         }
       ],
-      "S231:label": "gain"
+      "S231:label": "gain",
+      "S231:cdlLineNumStart": 17,
+      "S231:cdlLineNumEnd": 18
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain.k",
@@ -66,34 +77,42 @@
         "@id": "S231:Real"
       },
       "S231:label": "k",
-      "S231:value": 2
+      "S231:value": 2,
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.u",
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input signal",
-      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})),iconTransformation(extent={{-140,20},{-100,60}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,20},{-100,60}}))",
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.MisplacedInfoWithEquation.gain.u"
       },
-      "S231:label": "u"
+      "S231:label": "u",
+      "S231:cdlLineNumStart": 7,
+      "S231:cdlLineNumEnd": 9
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.y1",
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output signal",
-      "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}})))",
-      "S231:label": "y1"
+      "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
+      "S231:label": "y1",
+      "S231:cdlLineNumStart": 11,
+      "S231:cdlLineNumEnd": 12
     },
     {
       "@id": "ex:FromModelica.MisplacedInfoWithEquation.y2",
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output signal",
-      "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}})))",
-      "S231:label": "y2"
+      "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
+      "S231:label": "y2",
+      "S231:cdlLineNumStart": 14,
+      "S231:cdlLineNumEnd": 15
     }
   ]
 }

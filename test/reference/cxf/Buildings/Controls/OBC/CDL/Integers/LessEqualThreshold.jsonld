@@ -1,26 +1,29 @@
 {
   "@context": {
-    "S231": "http://data.ashrae.org/S231#"
+    "S231": "http://data.ashrae.org/S231#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold",
       "@type": "S231:ElementaryBlock",
-      "S231:documentation": "info=<html>\n<p>\nBlock that outputs <code>true</code> if the Integer input is less than or equal to\nthe parameter <code>t</code>.\nOtherwise the output is <code>false</code>.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nAugust 6, 2020, by Michael Wetter:<br/>\nRenamed <code>threshold</code> to <code>t</code>.<br/>\nThis is for <a href=\\https://github.com/lbl-srg/modelica-buildings/issues/2076\\>Buildings, issue 2076</a>.\n</li>\n<li>\nAugust 30, 2017, by Jianjun Hu:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>",
+      "S231:description": "Output y is true, if input u is less or equal than a threshold",
+      "S231:documentation": "info=<html>\n<p>\nBlock that outputs <code>true</code> if the Integer input is less than or equal to\nthe parameter <code>t</code>.\nOtherwise the output is <code>false</code>.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nAugust 6, 2020, by Michael Wetter:<br/>\nRenamed <code>threshold</code> to <code>t</code>.<br/>\nThis is for <a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2076\\\">Buildings, issue 2076</a>.\n</li>\n<li>\nAugust 30, 2017, by Jianjun Hu:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>",
       "S231:hasInput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.u"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.u"
       },
       "S231:hasOutput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.y"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.y"
       },
       "S231:hasParameter": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.t"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.t"
       },
-      "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),graphics={Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,lineColor={0,0,0},fillColor={210,210,210},fillPattern=FillPattern.Solid),Ellipse(extent={{71,7},{85,-7}},lineColor={235,235,235},fillColor={235,235,235},fillPattern=FillPattern.Solid),Text(textString=\"%t\",textColor={0,0,0},extent={{-150,-140},{150,-110}}),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Line(color={255,127,0},thickness=0.5,points={{-54,-18},{-14,-34}}),Line(color={255,127,0},thickness=0.5,points={{-10,20},{-54,0},{-10,-18}})}",
-      "S231:label": "LessEqualThreshold"
+      "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),graphics={Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,lineColor={0,0,0},fillColor={210,210,210},fillPattern=FillPattern.Solid),Ellipse(extent={{71,7},{85,-7}},lineColor=DynamicSelect({235,235,235},if y then {0,255,0} else {235,235,235}),fillColor=DynamicSelect({235,235,235},if y then {0,255,0} else {235,235,235}),fillPattern=FillPattern.Solid),Text(textString=\"%t\",textColor={0,0,0},extent={{-150,-140},{150,-110}}),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Line(color={255,127,0},thickness=0.5,points={{-54,-18},{-14,-34}}),Line(color={255,127,0},thickness=0.5,points={{-10,20},{-54,0},{-10,-18}})}",
+      "S231:label": "LessEqualThreshold",
+      "LBL:annotation": "(defaultComponentName=\"intLesEquThr\", Icon(\n\tcoordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),\n\tgraphics={Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,lineColor={0,0,0},fillColor={210,210,210},fillPattern=FillPattern.Solid),Ellipse(extent={{71,7},{85,-7}},lineColor=DynamicSelect({235,235,235},if y then {0,255,0} else {235,235,235}),fillColor=DynamicSelect({235,235,235},if y then {0,255,0} else {235,235,235}),fillPattern=FillPattern.Solid),Text(textString=\"%t\",textColor={0,0,0},extent={{-150,-140},{150,-110}}),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Line(color={255,127,0},thickness=0.5,points={{-54,-18},{-14,-34}}),Line(color={255,127,0},thickness=0.5,points={{-10,20},{-54,0},{-10,-18}})}), Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs <code>true</code> if the Integer input is less than or equal to\nthe parameter <code>t</code>.\nOtherwise the output is <code>false</code>.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nAugust 6, 2020, by Michael Wetter:<br/>\nRenamed <code>threshold</code> to <code>t</code>.<br/>\nThis is for <a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/2076\\\">Buildings, issue 2076</a>.\n</li>\n<li>\nAugust 30, 2017, by Jianjun Hu:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>\"))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.t",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.t",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Threshold for comparison",
@@ -31,20 +34,22 @@
       "S231:value": 0
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.u",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.u",
       "@type": "S231:IntegerInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Input to be compared",
-      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})))",
-      "S231:label": "u"
+      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}))",
+      "S231:label": "u",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}})))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.y",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Integers.LessEqualThreshold.y",
       "@type": "S231:BooleanOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Outputs true if u is less or equal than the threshold",
-      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
-      "S231:label": "y"
+      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}))",
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}})))"
     }
   ]
 }

@@ -98,13 +98,13 @@ Each option answers one question: `-i` gives the input, `-o` the outputs to writ
 #### Arguments :
 
 ##### --input / -i
-The only required input: a Modelica file, a package directory, or a class name such as `Buildings.Controls.OBC.CDL.Reals.Add`, which is looked up in `MODELICAPATH`. With the output `modelica`, a JSON file, or a directory that contains JSON files.
+The only required input: a Modelica file, a package directory, or a class name such as `Buildings.Controls.OBC.CDL.Reals.Add`, which is looked up in `MODELICAPATH`. With the output `modelica`, a JSON file, or a directory that contains JSON files, or a CXF file (`.jsonld`), or a directory that contains CXF files.
 
 `-f` / `--file` is a deprecated alias of `-i` / `--input`.
 
 ##### --output / -o
 
-Comma-separated list of the outputs to write, such as `-o json,cxf`. The default is `modelica` for a JSON file, or a directory that contains JSON files and no Modelica file, and `json` otherwise, that is for a Modelica file, a package directory or a class name. Only the requested outputs are written: the intermediate files, such as the `json` files used to generate the `cxf` files, are only written if they are requested. Each output is written to `<directory>/<format>/`, at the path of the class given by its `within` clause and its name, such as `json/Buildings/Controls/OBC/CDL/Reals/Add.json`.
+Comma-separated list of the outputs to write, such as `-o json,cxf`. The default is `modelica` for a JSON or CXF file, or a directory that contains such files and no Modelica file, and `json` otherwise, that is for a Modelica file, a package directory or a class name. Only the requested outputs are written: the intermediate files, such as the `json` files used to generate the `cxf` files, are only written if they are requested. Each output is written to `<directory>/<format>/`, at the path of the class given by its `within` clause and its name, such as `json/Buildings/Controls/OBC/CDL/Reals/Add.json`.
 
 - **raw-json** : detailed transcription of a Modelica file in JSON. Only the input is read.
 - **json**: simplified JSON format, easier to read and interpret, for the input classes and all their used classes, including the CDL elementary blocks.
@@ -113,7 +113,8 @@ Comma-separated list of the outputs to write, such as `-o json,cxf`. The default
 - **cxf-core**: generate `cxf-core/CXF-Core.jsonld`, which merges the CXF of the input classes, except the classes of the `Validation` packages, with the classes and properties of S231, see [CXF-Core.jsonld](#5-cxf-corejsonld). The classes used by the input classes are not added, so the CDL elementary blocks are only included if they are input classes, as with `-i .../CDL`.
 - **doc**: create the documentation of the sequence of operation in an HTML document, written to `doc/<class path>.html`, with the images in the subdirectory `img`.
 - **doc+**: create the documentation of the sequence of operation and the list of all variables in an HTML document, written as `doc`.
-- **modelica**: convert the JSON files given by `-i`, in the simplified JSON format, to Modelica. Only the input is read, so this output cannot be combined with the other ones.
+- **modelica**: convert the files given by `-i`, either JSON files in the simplified JSON format or CXF files (`.jsonld`), to Modelica. This output cannot be combined with the other ones. For CXF, see [CXF-to-CDL Translator](docs/cxf-to-cdl-translation.md).
+- **formatted**: write the Modelica files of the input classes in the format in which the translation from CXF writes them, so that CDL that is formatted before it is exported to CXF is translated back to the same files. The input files are not changed. This output cannot be combined with the other ones. See [Byte-identical round trip](docs/cxf-to-cdl-translation.md#byte-identical-round-trip-eq-1).
 
 ##### --validate
 
@@ -155,6 +156,10 @@ node app.js -i Buildings/Controls/OBC -o json --validate cdl-mbl --exclude '**.V
 ##### --elementary
 
 With the output `cxf`, also write the CXF of the CDL elementary blocks used by the exported classes. The input classes are always exported, even if they are elementary blocks. This option is rejected for the other outputs.
+
+##### --recursive, --cxf-path, --no-connection-lines
+
+Only for the translation of CXF files to Modelica. `--recursive` also translates the composite blocks that the input classes use, if their CXF is in one of the directories of `--cxf-path` (default: the environment variable `CXFPATH`). `--no-connection-lines` does not draw the connections for which the CXF has no line. See [CXF-to-CDL Translator](docs/cxf-to-cdl-translation.md).
 
 ##### --log / -l
 
@@ -209,6 +214,16 @@ The search also descends into sub-models, so a control block nested inside an in
 When the control block is redeclared in an extends clause, the redeclared type must satisfy the constrainedby constraint of the replaceable declaration it overrides, that is, it must be a subtype of the constraining type. If it is not, the parser stops with an error that names the redeclared type and the constraining type.
 
 To keep the translation focused on the control sequence, the parser does not instantiate the whole dependency tree of the Modelica model with the output `cxf` alone. Classes from the Buildings library or the Modelica Standard Library are skipped unless they belong to a Templates, Examples or Controls package, so non-control components such as a fan from Buildings.Fluid are not parsed. User defined classes are always parsed.
+
+Besides the S231 data, the CXF of each class contains `LBL:` properties that other tools can ignore. They hold what CDL has and S231 has no term for, such as comments and `Dialog` annotations. The CXF has no copy of the Modelica source. See [CXF Namespaces & Schema Extensions](docs/cxf-namespaces.md).
+
+#### Translating CXF to CDL
+
+```
+node app.js -i <path of a .jsonld file, or of a directory of them> -d <output directory>
+```
+
+This writes a `.mo` file for each class, and the `package.mo` and `package.order` of its packages, to `<output directory>/modelica/`. The files are formatted. If the CDL was formatted in the same way before it was exported, with `-o formatted`, the `.mo` files are byte-identical to it. CXF of other tools is translated from its S231 data. If any file cannot be translated, nothing is written, and the exit code is 1. See [CXF-to-CDL Translator](docs/cxf-to-cdl-translation.md) for the options, the warnings and the JavaScript API.
 
 Examples of models that can be exported this way are provided in test/ModelicaMode. They include templates that redeclare their controller in an extends clause (VAVBoxCoolingOnly and VAVBoxCoolingOnlyOpenLoop) and models that instantiate a control block directly or through a sub-model (ModelWithControlsBlock and ModelWithControlsBlock2).
 

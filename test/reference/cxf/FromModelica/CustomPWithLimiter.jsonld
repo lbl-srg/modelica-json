@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -31,25 +32,37 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.CustomPWithLimiter.k"
       },
-      "S231:label": "CustomPWithLimiter"
+      "S231:label": "CustomPWithLimiter",
+      "LBL:connectionDetail": [
+        "{\"from\":\"yMax\",\"to\":\"minValue.u1\",\"order\":1,\"annotation\":\"(Line(color={0,0,127},points={{-120,40},{-120,40},{-20,40},{-20,6},{18,6}}))\"}",
+        "{\"from\":\"e\",\"to\":\"gain.u\",\"order\":2,\"annotation\":\"(Line(color={0,0,127},points={{-120,-40},{-92,-40},{-62,-40}}))\"}",
+        "{\"from\":\"gain.y\",\"to\":\"minValue.u2\",\"order\":3,\"annotation\":\"(Line(color={0,0,127},points={{-39,-40},{-20,-40},{-20,-6},{18,-6}}))\"}",
+        "{\"from\":\"minValue.y\",\"to\":\"y\",\"order\":4,\"annotation\":\"(Line(color={0,0,127},points={{41,0},{110,0}}))\"}"
+      ],
+      "LBL:sourceFile": "FromModelica/CustomPWithLimiter.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 43
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiter.e",
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Control error",
-      "S231:graphics": "Placement(transformation(extent={{-140,-60},{-100,-20}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,-60},{-100,-20}}))",
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.CustomPWithLimiter.gain.u"
       },
-      "S231:label": "e"
+      "S231:label": "e",
+      "S231:cdlLineNumStart": 10,
+      "S231:cdlLineNumEnd": 11
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiter.gain",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.MultiplyByParameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Constant gain",
-      "S231:graphics": "Placement(transformation(extent={{-60,-50},{-40,-30}})))",
+      "S231:graphics": "Placement(transformation(extent={{-60,-50},{-40,-30}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:FromModelica.CustomPWithLimiter.gain.k"
@@ -61,7 +74,9 @@
           "@id": "ex:FromModelica.CustomPWithLimiter.gain.y"
         }
       ],
-      "S231:label": "gain"
+      "S231:label": "gain",
+      "S231:cdlLineNumStart": 16,
+      "S231:cdlLineNumEnd": 17
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiter.gain.k",
@@ -83,14 +98,16 @@
         "@id": "S231:Real"
       },
       "S231:label": "k",
-      "S231:value": 2
+      "S231:value": 2,
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiter.minValue",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Min",
       "S231:accessSpecifier": "public",
       "S231:description": "Outputs the minimum of its inputs",
-      "S231:graphics": "Placement(transformation(extent={{20,-10},{40,10}})))",
+      "S231:graphics": "Placement(transformation(extent={{20,-10},{40,10}}))",
       "S231:hasInstance": [
         {
           "@id": "ex:FromModelica.CustomPWithLimiter.minValue.u1"
@@ -102,7 +119,9 @@
           "@id": "ex:FromModelica.CustomPWithLimiter.minValue.y"
         }
       ],
-      "S231:label": "minValue"
+      "S231:label": "minValue",
+      "S231:cdlLineNumStart": 19,
+      "S231:cdlLineNumEnd": 20
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiter.minValue.y",
@@ -115,19 +134,23 @@
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Control signal",
-      "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}})))",
-      "S231:label": "y"
+      "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
+      "S231:label": "y",
+      "S231:cdlLineNumStart": 13,
+      "S231:cdlLineNumEnd": 14
     },
     {
       "@id": "ex:FromModelica.CustomPWithLimiter.yMax",
       "@type": "S231:RealInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Maximum value of output signal",
-      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,60}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,60}}))",
       "S231:isConnectedTo": {
         "@id": "ex:FromModelica.CustomPWithLimiter.minValue.u1"
       },
-      "S231:label": "yMax"
+      "S231:label": "yMax",
+      "S231:cdlLineNumStart": 7,
+      "S231:cdlLineNumEnd": 8
     }
   ]
 }

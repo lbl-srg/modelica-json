@@ -1,10 +1,17 @@
 {
   "@context": {
-    "S231": "http://data.ashrae.org/S231#"
+    "S231": "http://data.ashrae.org/S231#",
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
-  "@id": "http://example.org#Buildings.Controls.OBC.CDL.package",
-  "@type": "S231:Block",
+  "@id": "ex:Buildings.Controls.OBC.CDL.Integers",
+  "@type": [
+    "S231:Block",
+    "S231:Package"
+  ],
+  "S231:description": "Package with blocks for integer variables",
   "S231:documentation": "info=<html>\n<p>\nPackage with blocks for elementary mathematical functions\nfor integer variables.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nDecember 22, 2016, by Michael Wetter:<br/>\nFirt implementation, based on the blocks from the Modelica Standard Library.\n</li>\n</ul>\n</html>",
   "S231:icon": "graphics={Rectangle(extent={{-100,-100},{100,100}},radius=25,lineColor={200,200,200},fillColor={248,248,248},fillPattern=FillPattern.HorizontalCylinder),Rectangle(extent={{-100,-100},{100,100}},radius=25,lineColor={128,128,128}),Text(textString=\"Z\",textColor={0,0,0},extent={{-56,90},{48,-88}},fillColor={0,0,0},fillPattern=FillPattern.Solid)}",
-  "S231:label": "Integers"
+  "S231:label": "Integers",
+  "LBL:annotation": "(Documentation(\n\tinfo=\"<html>\n<p>\nPackage with blocks for elementary mathematical functions\nfor integer variables.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nDecember 22, 2016, by Michael Wetter:<br/>\nFirt implementation, based on the blocks from the Modelica Standard Library.\n</li>\n</ul>\n</html>\"), Icon(\n\tgraphics={Rectangle(extent={{-100,-100},{100,100}},radius=25,lineColor={200,200,200},fillColor={248,248,248},fillPattern=FillPattern.HorizontalCylinder),Rectangle(extent={{-100,-100},{100,100}},radius=25,lineColor={128,128,128}),Text(textString=\"Z\",textColor={0,0,0},extent={{-56,90},{48,-88}},fillColor={0,0,0},fillPattern=FillPattern.Solid)}))"
 }

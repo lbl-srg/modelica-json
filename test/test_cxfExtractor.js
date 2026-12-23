@@ -196,9 +196,10 @@ mo.describe('cxfExtractor.js', function () {
         const graph = rdflib.graph()
         const node = s231Ns('TestUnmappedParam')
         const modDict = {
-          unit: { value: 'kpa' },
-          displayUnit: { value: 'customDisplayUnit' },
-          quantity: { value: 'PresureDifference' }
+          // A string keeps its quotes, see 'parseModification'.
+          unit: { value: '"kpa"' },
+          displayUnit: { value: '"customDisplayUnit"' },
+          quantity: { value: '"PresureDifference"' }
         }
         addAttributesToNode(graph, s231Ns, 'unit', modDict, node)
         addAttributesToNode(graph, s231Ns, 'displayUnit', modDict, node)
@@ -766,6 +767,121 @@ end Plant;
         as.throws(() => ce.getCxfGraph({}, {}, 'Top', false, false, new Set(), null, tempDir),
           /getCxfGraph needs the lookup of the classes to read the objects in/)
       })
+    })
+  })
+
+  mo.describe('Enumerations in the CXF files (obc#175)', function () {
+    // The IRI of a node, with its compact prefix expanded through the @context.
+    const expand = (id, context) => {
+      const i = id.indexOf(':')
+      const prefix = i > 0 ? id.slice(0, i) : undefined
+      return typeof context[prefix] === 'string' ? context[prefix] + id.slice(i + 1) : id
+    }
+    const cxfFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+      const p = path.join(dir, e.name)
+      return e.isDirectory() ? cxfFiles(p) : (e.name.endsWith('.jsonld') ? [p] : [])
+    })
+
+    mo.it('references each element by its enumeration type, a period and its name', function () {
+      const files = [...cxfFiles(path.join(__dirname, 'reference', 'cxf')), path.join(__dirname, '..', 'CXF-Core.jsonld')]
+      const misnamed = []
+      let elements = 0
+      for (const file of files) {
+        const cxf = JSON.parse(fs.readFileSync(file, 'utf8'))
+        const context = cxf['@context'] || {}
+        const nodes = cxf['@graph'] || []
+        const typesOf = (n) => [].concat(n['@type'] || []).map((t) => expand(t, context))
+        const enumerations = new Set(nodes
+          .filter((n) => typesOf(n).includes('http://data.ashrae.org/S231#EnumerationDatatype'))
+          .map((n) => expand(n['@id'], context)))
+        for (const n of nodes) {
+          const enumeration = typesOf(n).find((t) => enumerations.has(t))
+          if (enumeration !== undefined) {
+            elements++
+            if (expand(n['@id'], context) !== `${enumeration}.${n['S231:label']}`) {
+              misnamed.push(`${path.relative(__dirname, file)}: ${n['@id']}`)
+            }
+          }
+        }
+      }
+      as.ok(elements > 0, 'No enumeration element found in the reference CXF files')
+      as.deepStrictEqual(misnamed, [], `Element(s) not referenced as <enumeration type>.<name>:\n  ${misnamed.join('\n  ')}`)
+    })
+  })
+
+  mo.it('CXF-Core.jsonld has a type for each node of an elementary block', function () {
+    // The protected elements of an elementary block are not exported, not even in part.
+    const core = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'CXF-Core.jsonld'), 'utf8'))
+    const orphans = core['@graph'].filter((n) => n['@type'] === undefined && n['S231:isFinal'] !== undefined && Object.keys(n).length === 2)
+    as.deepStrictEqual(orphans.map((n) => n['@id']), [])
+  })
+
+  mo.describe('Modelica text in the CXF files', function () {
+    // Returns the position of the first bracket that is not matched, or -1 if they all match.
+    // Brackets in Modelica string literals, e.g. in a Documentation annotation, are not counted.
+    function firstUnmatchedBracket (text) {
+      const opening = { ')': '(', '}': '{', ']': '[' }
+      const stack = []
+      let inString = false
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i]
+        if (inString) {
+          if (c === '\\') i++
+          else if (c === '"') inString = false
+        } else if (c === '"') {
+          inString = true
+        } else if ('({['.includes(c)) {
+          stack.push(i)
+        } else if (c in opening) {
+          if (stack.length === 0 || text[stack.pop()] !== opening[c]) return i
+        }
+      }
+      return stack.length > 0 ? stack.pop() : (inString ? text.length : -1)
+    }
+
+    mo.it('finds unmatched brackets, outside string literals only', function () {
+      as.equal(firstUnmatchedBracket('Placement(transformation(extent={{-10,-10},{10,10}}))'), -1)
+      as.equal(firstUnmatchedBracket('Placement(transformation(extent={{-10,-10},{10,10}})))'), 53)
+      as.equal(firstUnmatchedBracket('Placement(transformation(extent={{-10,-10},{10,10}})'), 9)
+      as.equal(firstUnmatchedBracket('f({1,2)}'), 6)
+      as.equal(firstUnmatchedBracket('Documentation(info="<p>(x</p>", revisions="a \\"(\\" b")'), -1)
+    })
+
+    mo.it('has balanced brackets in the graphics and annotations of the reference CXF files and CXF-Core.jsonld', function () {
+      // json2mo/graphic.js once closed each transformation of a Placement twice, and the references were
+      // regenerated with the extra parenthesis. The comparison with the references cannot find such an error.
+      function collectJsonldFiles (dir) {
+        return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+          const full = path.join(dir, entry.name)
+          if (entry.isDirectory()) return collectJsonldFiles(full)
+          return entry.name.endsWith('.jsonld') ? [full] : []
+        })
+      }
+      const cxfFiles = collectJsonldFiles(path.join(__dirname, 'reference', 'cxf'))
+        .concat([path.join(__dirname, '..', 'CXF-Core.jsonld')])
+
+      let checked = 0
+      const unbalanced = []
+      function check (value, key, file) {
+        if (Array.isArray(value)) {
+          value.forEach(item => check(item, key, file))
+        } else if (value !== null && typeof value === 'object') {
+          if (typeof value['@value'] === 'string') return check(value['@value'], key, file)
+          Object.entries(value).forEach(([childKey, child]) => check(child, childKey, file))
+        } else if (typeof value === 'string' && /(^|:)(graphics|annotation)$/.test(key)) {
+          checked++
+          const position = firstUnmatchedBracket(value)
+          if (position !== -1) {
+            unbalanced.push(`${path.relative(path.join(__dirname, '..'), file)} ${key}: ` +
+              `${value.slice(Math.max(0, position - 60), position)} >>>${value.slice(position, position + 20)}`)
+          }
+        }
+      }
+      cxfFiles.forEach(file => check(JSON.parse(fs.readFileSync(file, 'utf8')), null, file))
+
+      as.ok(checked > 0, 'No graphics or annotations were found in the CXF files.')
+      as.deepStrictEqual(unbalanced, [],
+        `${unbalanced.length} graphics or annotation string(s) with unmatched brackets:\n  ${unbalanced.slice(0, 20).join('\n  ')}`)
     })
   })
 

@@ -4,7 +4,8 @@
     "qudt": "http://qudt.org/schema/qudt/",
     "unit": "http://qudt.org/vocab/unit/",
     "q": "http://qudt.org/vocab/quantitykind/",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -45,7 +46,11 @@
           "@id": "ex:FromModelica.RemovableInputs.have_winSen"
         }
       ],
-      "S231:label": "RemovableInputs"
+      "S231:label": "RemovableInputs",
+      "LBL:sourceFile": "FromModelica/RemovableInputs.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 42
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.abs",
@@ -53,9 +58,11 @@
       "S231:accessSpecifier": "public",
       "S231:conditionalExpression": "not enaBlo",
       "S231:description": "Instance could be conditional disabled",
-      "S231:graphics": "Placement(transformation(extent={{-8,-10},{12,10}})))",
+      "S231:graphics": "Placement(transformation(extent={{-8,-10},{12,10}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "abs"
+      "S231:label": "abs",
+      "S231:cdlLineNumStart": 39,
+      "S231:cdlLineNumEnd": 41
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.enaBlo",
@@ -66,7 +73,9 @@
         "@id": "S231:Boolean"
       },
       "S231:label": "enaBlo",
-      "S231:value": true
+      "S231:value": true,
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 3
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.have_occSen",
@@ -76,7 +85,9 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
-      "S231:label": "have_occSen"
+      "S231:label": "have_occSen",
+      "S231:cdlLineNumStart": 5,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.have_winSen",
@@ -86,7 +97,9 @@
       "S231:isOfDataType": {
         "@id": "S231:Boolean"
       },
-      "S231:label": "have_winSen"
+      "S231:label": "have_winSen",
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 4
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.nOcc",
@@ -94,9 +107,11 @@
       "S231:accessSpecifier": "public",
       "S231:conditionalExpression": "have_occSen",
       "S231:description": "Occupancy",
-      "S231:graphics": "Placement(transformation(extent={{-140,60},{-100,100}})),iconTransformation(extent={{-140,60},{-100,100}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,60},{-100,100}}),iconTransformation(extent={{-140,60},{-100,100}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "nOcc"
+      "S231:label": "nOcc",
+      "S231:cdlLineNumStart": 31,
+      "S231:cdlLineNumEnd": 34
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.TOut",
@@ -104,7 +119,7 @@
       "S231:accessSpecifier": "public",
       "S231:conditionalExpression": "enaBlo",
       "S231:description": "Temperature input",
-      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,60}})),iconTransformation(extent={{-140,20},{-100,60}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,20},{-100,60}}),iconTransformation(extent={{-140,20},{-100,60}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "TOut",
       "qudt:hasQuantityKind": {
@@ -112,7 +127,9 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "S231:cdlLineNumStart": 12,
+      "S231:cdlLineNumEnd": 17
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.TOutWitDef",
@@ -124,7 +141,7 @@
         "@type": "http://www.w3.org/2001/XMLSchema#decimal"
       },
       "S231:description": "Temperature input with specified default value",
-      "S231:graphics": "Placement(transformation(extent={{-140,-70},{-100,-30}})),iconTransformation(extent={{-140,-80},{-100,-40}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,-70},{-100,-30}}),iconTransformation(extent={{-140,-80},{-100,-40}}))",
       "S231:isConditionalComponent": true,
       "S231:label": "TOutWitDef",
       "qudt:hasQuantityKind": {
@@ -132,7 +149,10 @@
       },
       "qudt:hasUnit": {
         "@id": "unit:K"
-      }
+      },
+      "LBL:annotation": "(__cdl(\n\tdefault=300.15))",
+      "S231:cdlLineNumStart": 19,
+      "S231:cdlLineNumEnd": 24
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.u",
@@ -140,9 +160,11 @@
       "S231:accessSpecifier": "public",
       "S231:conditionalExpression": "enaBlo",
       "S231:description": "Input connector",
-      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})),iconTransformation(extent={{-140,-40},{-100,0}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}),iconTransformation(extent={{-140,-40},{-100,0}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "u"
+      "S231:label": "u",
+      "S231:cdlLineNumStart": 7,
+      "S231:cdlLineNumEnd": 10
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.uWin",
@@ -150,17 +172,21 @@
       "S231:accessSpecifier": "public",
       "S231:conditionalExpression": "have_winSen",
       "S231:description": "Window opening status",
-      "S231:graphics": "Placement(transformation(extent={{-140,-100},{-100,-60}})),iconTransformation(extent={{-140,-110},{-100,-70}})))",
+      "S231:graphics": "Placement(transformation(extent={{-140,-100},{-100,-60}}),iconTransformation(extent={{-140,-110},{-100,-70}}))",
       "S231:isConditionalComponent": true,
-      "S231:label": "uWin"
+      "S231:label": "uWin",
+      "S231:cdlLineNumStart": 26,
+      "S231:cdlLineNumEnd": 29
     },
     {
       "@id": "ex:FromModelica.RemovableInputs.y",
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Output connector",
-      "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}})))",
-      "S231:label": "y"
+      "S231:graphics": "Placement(transformation(extent={{100,-10},{120,10}}))",
+      "S231:label": "y",
+      "S231:cdlLineNumStart": 36,
+      "S231:cdlLineNumEnd": 37
     }
   ]
 }

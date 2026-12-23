@@ -1,31 +1,34 @@
 {
   "@context": {
-    "S231": "http://data.ashrae.org/S231#"
+    "S231": "http://data.ashrae.org/S231#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Conversions.BooleanToReal",
       "@type": "S231:ElementaryBlock",
-      "S231:documentation": "info=<html>\n<p>\nBlock that outputs the <code>Real</code>\nequivalent of the <code>Boolean</code> input.\n</p>\n<pre>\n  y = if u then realTrue else realFalse;\n</pre>\n<p>\nwhere <code>u</code> is of <code>Boolean</code> and <code>y</code>\nof <code>Real</code> type,\nand <code>realTrue</code> and <code>realFalse</code> are parameters.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nMay 17, 2022, by Hongxiang Fu:<br/>\nCorrected documentation texts where the variables were described with wrong types.<br/>\nThis is for\n<a href=\\https://github.com/lbl-srg/modelica-buildings/issues/3016\\>Buildings, issue 3016</a>.\n</li>\n<li>\nApril 10, 2017, by Jianjun Hu:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>",
+      "S231:description": "Convert Boolean to Real signal",
+      "S231:documentation": "info=<html>\n<p>\nBlock that outputs the <code>Real</code>\nequivalent of the <code>Boolean</code> input.\n</p>\n<pre>\n  y = if u then realTrue else realFalse;\n</pre>\n<p>\nwhere <code>u</code> is of <code>Boolean</code> and <code>y</code>\nof <code>Real</code> type,\nand <code>realTrue</code> and <code>realFalse</code> are parameters.\n</p>\n</html>,revisions=<html>\n<ul>\n<li>\nMay 17, 2022, by Hongxiang Fu:<br/>\nCorrected documentation texts where the variables were described with wrong types.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/3016\\\">Buildings, issue 3016</a>.\n</li>\n<li>\nApril 10, 2017, by Jianjun Hu:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>",
       "S231:hasInput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.u"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.u"
       },
       "S231:hasOutput": {
-        "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.y"
+        "@id": "S231:Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.y"
       },
       "S231:hasParameter": [
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.realFalse"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.realFalse"
         },
         {
-          "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.realTrue"
+          "@id": "S231:Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.realTrue"
         }
       ],
-      "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),graphics={Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,fillColor={210,210,210},fillPattern=FillPattern.Solid),Ellipse(extent={{-71,7},{-85,-7}},lineColor={235,235,235},fillColor={235,235,235},fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Text(textString=\"%realFalse\",textColor={0,0,0},extent={{-68,-86},{70,-38}}),Text(textString=\"%realTrue\",textColor={0,0,0},extent={{-68,-26},{70,22}}),Text(textString=\"B\",textColor={255,0,255},extent={{-86,78},{-34,26}}),Polygon(points={{26,48},{6,68},{6,58},{-26,58},{-26,38},{6,38},{6,28},{26,48}},lineColor={0,0,127},fillColor={0,0,127},fillPattern=FillPattern.Solid),Text(textString=\"R\",textColor={0,0,127},extent={{34,82},{86,24}})}",
-      "S231:label": "BooleanToReal"
+      "S231:icon": "coordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),graphics={Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,fillColor={210,210,210},fillPattern=FillPattern.Solid),Ellipse(extent={{-71,7},{-85,-7}},lineColor=DynamicSelect({235,235,235},if u then {0,255,0} else {235,235,235}),fillColor=DynamicSelect({235,235,235},if u then {0,255,0} else {235,235,235}),fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Text(textString=\"%realFalse\",textColor={0,0,0},extent={{-68,-86},{70,-38}}),Text(textString=\"%realTrue\",textColor={0,0,0},extent={{-68,-26},{70,22}}),Text(textString=\"B\",textColor={255,0,255},extent={{-86,78},{-34,26}}),Polygon(points={{26,48},{6,68},{6,58},{-26,58},{-26,38},{6,38},{6,28},{26,48}},lineColor={0,0,127},fillColor={0,0,127},fillPattern=FillPattern.Solid),Text(textString=\"R\",textColor={0,0,127},extent={{34,82},{86,24}})}",
+      "S231:label": "BooleanToReal",
+      "LBL:annotation": "(defaultComponentName=\"booToRea\", Documentation(\n\tinfo=\"<html>\n<p>\nBlock that outputs the <code>Real</code>\nequivalent of the <code>Boolean</code> input.\n</p>\n<pre>\n  y = if u then realTrue else realFalse;\n</pre>\n<p>\nwhere <code>u</code> is of <code>Boolean</code> and <code>y</code>\nof <code>Real</code> type,\nand <code>realTrue</code> and <code>realFalse</code> are parameters.\n</p>\n</html>\",\n\trevisions=\"<html>\n<ul>\n<li>\nMay 17, 2022, by Hongxiang Fu:<br/>\nCorrected documentation texts where the variables were described with wrong types.<br/>\nThis is for\n<a href=\\\"https://github.com/lbl-srg/modelica-buildings/issues/3016\\\">Buildings, issue 3016</a>.\n</li>\n<li>\nApril 10, 2017, by Jianjun Hu:<br/>\nFirst implementation, based on the implementation of the\nModelica Standard Library.\n</li>\n</ul>\n</html>\"), Icon(\n\tcoordinateSystem(extent={{-100,-100},{100,100}},preserveAspectRatio=true),\n\tgraphics={Rectangle(extent={{-100,100},{100,-100}},borderPattern=BorderPattern.Raised,fillColor={210,210,210},fillPattern=FillPattern.Solid),Ellipse(extent={{-71,7},{-85,-7}},lineColor=DynamicSelect({235,235,235},if u then {0,255,0} else {235,235,235}),fillColor=DynamicSelect({235,235,235},if u then {0,255,0} else {235,235,235}),fillPattern=FillPattern.Solid),Text(textString=\"%name\",textColor={0,0,255},extent={{-150,150},{150,110}}),Text(textString=\"%realFalse\",textColor={0,0,0},extent={{-68,-86},{70,-38}}),Text(textString=\"%realTrue\",textColor={0,0,0},extent={{-68,-26},{70,22}}),Text(textString=\"B\",textColor={255,0,255},extent={{-86,78},{-34,26}}),Polygon(points={{26,48},{6,68},{6,58},{-26,58},{-26,38},{6,38},{6,28},{26,48}},lineColor={0,0,127},fillColor={0,0,127},fillPattern=FillPattern.Solid),Text(textString=\"R\",textColor={0,0,127},extent={{34,82},{86,24}})}))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.realFalse",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.realFalse",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Output signal for false Boolean input",
@@ -36,7 +39,7 @@
       "S231:value": 0
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.realTrue",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.realTrue",
       "@type": "S231:Parameter",
       "S231:accessSpecifier": "public",
       "S231:description": "Output signal for true Boolean input",
@@ -47,20 +50,22 @@
       "S231:value": 1
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.u",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.u",
       "@type": "S231:BooleanInput",
       "S231:accessSpecifier": "public",
       "S231:description": "Boolean signal to be converted to a Real signal",
-      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}})))",
-      "S231:label": "u"
+      "S231:graphics": "Placement(transformation(extent={{-140,-20},{-100,20}}))",
+      "S231:label": "u",
+      "LBL:annotation": "(Placement(transformation(extent={{-140,-20},{-100,20}})))"
     },
     {
-      "@id": "http://data.ashrae.org/S231#Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.y",
+      "@id": "S231:Buildings.Controls.OBC.CDL.Conversions.BooleanToReal.y",
       "@type": "S231:RealOutput",
       "S231:accessSpecifier": "public",
       "S231:description": "Converted input signal as a Real",
-      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}})))",
-      "S231:label": "y"
+      "S231:graphics": "Placement(transformation(extent={{100,-20},{140,20}}))",
+      "S231:label": "y",
+      "LBL:annotation": "(Placement(transformation(extent={{100,-20},{140,20}})))"
     }
   ]
 }

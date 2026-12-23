@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -12,7 +13,10 @@
       "S231:hasParameter": {
         "@id": "ex:FromModelica.ParameterWithInfo.kP"
       },
-      "S231:label": "ParameterWithInfo"
+      "S231:label": "ParameterWithInfo",
+      "LBL:sourceFile": "FromModelica/ParameterWithInfo.mo",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 10
     },
     {
       "@id": "ex:FromModelica.ParameterWithInfo.kP",
@@ -23,7 +27,9 @@
         "@id": "S231:Real"
       },
       "S231:label": "kP",
-      "S231:value": 1
+      "S231:value": 1,
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 3
     }
   ]
 }

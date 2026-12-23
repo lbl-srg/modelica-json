@@ -459,11 +459,21 @@
         }
       ]
     },
+    "graphicExpressions": {
+      "description": "Modelica expressions of the attributes of a graphical primitive whose value is not fully held by their own property, such as DynamicSelect",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
     "Line": {
       "description": "Line object",
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "expressions": {
+          "$ref": "#/definitions/graphicExpressions"
+        },
         "points": {
           "$ref": "#/definitions/points"
         },
@@ -492,6 +502,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "expressions": {
+          "$ref": "#/definitions/graphicExpressions"
+        },
         "extent": {
           "$ref": "#/definitions/points"
         },
@@ -547,6 +560,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "expressions": {
+          "$ref": "#/definitions/graphicExpressions"
+        },
         "extent": {
           "$ref": "#/definitions/points"
         },
@@ -587,6 +603,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "expressions": {
+          "$ref": "#/definitions/graphicExpressions"
+        },
         "points": {
           "$ref": "#/definitions/points"
         },
@@ -624,6 +643,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "expressions": {
+          "$ref": "#/definitions/graphicExpressions"
+        },
         "extent": {
           "$ref": "#/definitions/points"
         },
@@ -667,6 +689,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "expressions": {
+          "$ref": "#/definitions/graphicExpressions"
+        },
         "extent": {
           "$ref": "#/definitions/points"
         },

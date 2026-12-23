@@ -1,7 +1,8 @@
 {
   "@context": {
     "S231": "http://data.ashrae.org/S231#",
-    "ex": "http://example.org#"
+    "ex": "http://example.org#",
+    "LBL": "urn:lbl#"
   },
   "@graph": [
     {
@@ -16,17 +17,24 @@
         "@id": "ex:FromModelica.TestEvaluation_1.k1"
       },
       "S231:icon": "coordinateSystem(preserveAspectRatio=false)",
-      "S231:label": "TestEvaluation_1"
+      "S231:label": "TestEvaluation_1",
+      "LBL:annotation": "(uses(\n\tBuildings(\n\tversion=\"8.0.0\")))",
+      "LBL:sourceFile": "FromModelica/TestEvaluation_1.mo",
+      "LBL:uses": "Buildings(version=\"12.1.0\")",
+      "S231:cdlLineNumStart": 2,
+      "S231:cdlLineNumEnd": 10
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_1.con",
       "@type": "ex:Buildings.Controls.OBC.CDL.Reals.Sources.Constant",
       "S231:accessSpecifier": "public",
-      "S231:graphics": "Placement(transformation(extent={{-20,10},{0,30}})))",
+      "S231:graphics": "Placement(transformation(extent={{-20,10},{0,30}}))",
       "S231:hasInstance": {
         "@id": "ex:FromModelica.TestEvaluation_1.con.k"
       },
-      "S231:label": "con"
+      "S231:label": "con",
+      "S231:cdlLineNumStart": 4,
+      "S231:cdlLineNumEnd": 5
     },
     {
       "@id": "ex:FromModelica.TestEvaluation_1.con.k",
@@ -42,7 +50,9 @@
         "@id": "S231:Real"
       },
       "S231:label": "k1",
-      "S231:value": 1
+      "S231:value": 1,
+      "S231:cdlLineNumStart": 3,
+      "S231:cdlLineNumEnd": 3
     }
   ]
 }

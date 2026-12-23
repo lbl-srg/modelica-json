@@ -8,13 +8,29 @@
 S231:Package
   a rdfs:Class ;
   rdfs:comment "A package is a specialized class used to group multiple blocks" ;
-  rdfs:label "Block" ;
+  rdfs:label "Package" ;
 .
 
 S231:Block
   a rdfs:Class ;
+  a sh:NodeShape ;
   rdfs:comment "A block is the abstract interface of a control sequence" ;
   rdfs:label "Block" ;
+  # A block instance is typed with its class, such as ex:A.B, not with S231:Block.
+  sh:targetObjectsOf S231:containsBlock ;
+  sh:targetClass S231:Package ;
+  sh:property [
+    sh:path S231:cdlLineNumStart ;
+    rdfs:comment "An integer value indicating the starting line number for the definition of the block or package, or for the declaration of the block instance, in the CDL sequence" ;
+    sh:datatype xsd:integer ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path S231:cdlLineNumEnd ;
+    rdfs:comment "An integer value indicating the ending line number for the definition of the block or package, or for the declaration of the block instance, in the CDL sequence" ;
+    sh:datatype xsd:integer ;
+    sh:maxCount 1 ;
+  ] ;
 .
 S231:ElementaryBlock
   a rdfs:Class ;
@@ -159,12 +175,12 @@ S231:InputConnector
   sh:property [
     sh:path S231:cdlLineNumStart ;
     rdfs:comment "An integer value indicating the starting line number for the input connector definition in the CDL sequence" ;
-    sh:datatype xsd:decimal ;
+    sh:datatype xsd:integer ;
   ] ;
     sh:property [
     sh:path S231:cdlLineNumEnd ;
     rdfs:comment "An integer value indicating the ending line number for the input connector definition in the CDL sequence" ;
-    sh:datatype xsd:decimal ;
+    sh:datatype xsd:integer ;
   ] ;
 .
 S231:OutputConnector
@@ -278,12 +294,12 @@ S231:OutputConnector
   sh:property [
     sh:path S231:cdlLineNumStart ;
     rdfs:comment "An integer value indicating the starting line number for the output connector definition in the CDL sequence" ;
-    sh:datatype xsd:decimal ;
+    sh:datatype xsd:integer ;
   ] ;
     sh:property [
     sh:path S231:cdlLineNumEnd ;
     rdfs:comment "An integer value indicating the ending line number for the output connector definition in the CDL sequence" ;
-    sh:datatype xsd:decimal ;
+    sh:datatype xsd:integer ;
   ] ;
 .
 S231:Parameter
@@ -402,12 +418,12 @@ S231:Parameter
   sh:property [
     sh:path S231:cdlLineNumStart ;
     rdfs:comment "An integer value indicating the starting line number for the parameter definition in the CDL sequence" ;
-    sh:datatype xsd:decimal ;
+    sh:datatype xsd:integer ;
   ] ;
     sh:property [
     sh:path S231:cdlLineNumEnd ;
     rdfs:comment "An integer value indicating the ending line number for the parameter definition in the CDL sequence" ;
-    sh:datatype xsd:decimal ;
+    sh:datatype xsd:integer ;
   ] ;
 .
 S231:Constant
@@ -524,12 +540,12 @@ S231:Constant
   sh:property [
     sh:path S231:cdlLineNumStart ;
     rdfs:comment "An integer value indicating the starting line number for the constant definition in the CDL sequence" ;
-    sh:datatype xsd:decimal ;
+    sh:datatype xsd:integer ;
   ] ;
     sh:property [
     sh:path S231:cdlLineNumEnd ;
     rdfs:comment "An integer value indicating the ending line number for the constant definition in the CDL sequence" ;
-    sh:datatype xsd:decimal ;
+    sh:datatype xsd:integer ;
   ] ;
 .
 S231:DataType
