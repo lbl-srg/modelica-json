@@ -15,8 +15,10 @@ const fs = require('fs')
 const glob = require('glob')
 const jsonld = require('jsonld')
 const mo = require('mocha')
+const os = require('os')
 const path = require('path')
 const eq = require('./roundtrip/cdlEquivalence.js')
+const pa = require('../lib/parser.js')
 const { cxfToModelica, cxfToModelicaWithWarnings } = require('../lib/cxfToModelica.js')
 
 const referenceDir = path.join(__dirname, 'reference', 'cxf')
@@ -25,7 +27,7 @@ const core = readJson(path.join(__dirname, '..', 'CXF-Core.jsonld'))
 const fixtures = glob.sync('{FromModelica,TopLevel}/*.mo', { cwd: __dirname }).sort()
   .map((file) => ({ file, cxfFile: path.join(referenceDir, file.replace('TopLevel/', '').replace(/\.mo$/, '.jsonld')) }))
   .filter(({ cxfFile }) => fs.existsSync(cxfFile))
-  .map(({ file, cxfFile }) => ({ file, source: fs.readFileSync(path.join(__dirname, file), 'utf8'), cxf: readJson(cxfFile) }))
+  .map(({ file, cxfFile }) => ({ file, cxfFile, source: fs.readFileSync(path.join(__dirname, file), 'utf8'), cxf: readJson(cxfFile) }))
 
 const S231 = 'http://data.ashrae.org/S231#'
 const NODE_PROPERTIES = ['hasInput', 'hasOutput', 'hasParameter', 'hasConstant', 'containsBlock', 'hasInstance', 'isConnectedTo']
@@ -35,6 +37,16 @@ function withoutLbl (value) {
   if (Array.isArray(value)) return value.map(withoutLbl)
   if (value === null || typeof value !== 'object') return value
   return Object.fromEntries(Object.entries(value).filter(([key]) => !key.startsWith('LBL')).map(([key, v]) => [key, withoutLbl(v)]))
+}
+
+/** The S231 data of a document, in an order that can be compared. The lines are those of the CDL file, so they are left out. */
+function s231Data (cxf) {
+  const data = {}
+  for (const node of withoutLbl(cxf['@graph'] ?? [cxf])) {
+    data[node['@id']] = Object.fromEntries(Object.entries(node).filter(([key]) => !key.startsWith('S231:cdlLineNum'))
+      .map(([key, value]) => [key, [value].flat().map((v) => JSON.stringify(v)).sort()]))
+  }
+  return data
 }
 
 /** A context with terms, type coercion and aliases of the keywords, as a web application would use. */
@@ -273,16 +285,41 @@ mo.describe('CXF of other tools', function () {
     })
   })
 
-  mo.describe('the fixtures without any LBL: property are equivalent to their source', function () {
+  mo.describe('the fixtures without any LBL: property', function () {
     const library = [core, ...fixtures.map(({ cxf }) => withoutLbl(cxf))]
-    for (const { file, source, cxf } of fixtures) {
-      // It has an equation, which is not CDL (7.9).
-      if (file.endsWith('MisplacedInfoWithEquation.mo')) continue
-      mo.it(file, function () {
-        const modelica = cxfToModelica(withoutLbl(cxf), { ...quiet, library, autoLayout: false })
-        const result = eq.compareModelica(source, modelica)
-        as.ok(result.equivalent, eq.formatDiffs(result.diffs))
+    const translateFixture = ({ cxf }) => cxfToModelica(withoutLbl(cxf), { ...quiet, library, autoLayout: false, connectionLines: false })
+    // MisplacedInfoWithEquation has an equation, which is not CDL (7.9).
+    const cdlFixtures = fixtures.filter(({ file }) => !file.endsWith('MisplacedInfoWithEquation.mo'))
+
+    mo.describe('CXF -> CDL is equivalent to the source', function () {
+      for (const fixture of cdlFixtures) {
+        mo.it(fixture.file, function () {
+          const result = eq.compareModelica(fixture.source, translateFixture(fixture))
+          as.ok(result.equivalent, eq.formatDiffs(result.diffs))
+        })
+      }
+    })
+
+    mo.describe('CXF -> CDL -> CXF gives the same S231 data', function () {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cxf2cdl2cxf-'))
+      const moFileOf = ({ cxfFile }) => path.join(dir, path.relative(referenceDir, cxfFile).replace(/\.jsonld$/, '.mo'))
+
+      mo.before(function () {
+        // All files are written first, as the fixtures use each other
+        for (const fixture of cdlFixtures) {
+          fs.mkdirSync(path.dirname(moFileOf(fixture)), { recursive: true })
+          fs.writeFileSync(moFileOf(fixture), translateFixture(fixture))
+        }
       })
-    }
+      mo.after(() => fs.rmSync(dir, { recursive: true }))
+
+      for (const fixture of cdlFixtures) {
+        mo.it(fixture.file, function () {
+          pa.getJsons([moFileOf(fixture)], { outputFormat: 'cxf', directory: dir })
+          const result = readJson(path.join(dir, 'cxf', path.relative(referenceDir, fixture.cxfFile)))
+          as.deepStrictEqual(s231Data(result), s231Data(fixture.cxf))
+        })
+      }
+    })
   })
 })

@@ -20,7 +20,7 @@ layout out (`sourceLayout: false`):
 | `../test_roundtrip.js` | Tests the equivalence check, then the round trip of every fixture without the source layout. |
 | `compare.js` | Compares two files from the command line. |
 | `withoutLbl.js` | Compares the classes of a library after a round trip without any `LBL:` property. Run by hand. |
-| `../test_cxfOtherTools.js` | Translates CXF as another tool writes it: other forms of JSON-LD, and S231 data that this package doesn't export. |
+| `../test_cxfOtherTools.js` | Translates CXF as another tool writes it: other forms of JSON-LD, and S231 data that this package doesn't export. Also CXF → CDL → CXF of every fixture without any `LBL:` property. |
 
 The scripts that are run by hand need the versions of the Modelica Buildings
 Library and the Modelica Standard Library of `.travis.yml` in

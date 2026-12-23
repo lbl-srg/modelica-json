@@ -1,6 +1,10 @@
 # Round-Trip Testing
 
-CDL → CXF → CDL is tested in two ways. With the source layout, the result must be the original, byte for byte. As the source layout holds the text of the source, this doesn't test the translation of the S231 data, so the second test leaves the layout out, and compares the result with the original for equivalence.
+The round trip is tested in three ways:
+
+- **CDL → CXF → CDL with the source layout** must give the original, byte for byte. As the source layout holds the text of the source, this doesn't test the translation of the S231 data.
+- **CDL → CXF → CDL without the source layout** must give CDL that is equivalent to the original.
+- **CXF → CDL → CXF without any `LBL:` property** must give the same S231 data. This is the case of CXF that was not exported from a `.mo` file.
 
 ## Byte-identical round trip (`test/test_cxfToModelica.js`)
 
@@ -55,6 +59,10 @@ node test/roundtrip/withoutLbl.js DIR/cxf            # about 20 s
 Recorded results (2026-12-18, Buildings 12.1.0, `G36`, 166 CXF files): 160 are equivalent, graphics included. The other 6 are enumerations in `G36.Types` (`ControlEconomizer`, `CoolingCoil`, `FreezeStat`, `HeatingCoil`, `PressureControl`, `Title24ClimateZone`) whose literals are in another order, which S231 doesn't record. `npm test` does the same comparison for the fixtures, in `test/test_cxfOtherTools.js`. Run it on G36 only: the elementary blocks of `CDL` have equations, which CXF doesn't record.
 
 The tests below check the translation of the S231 data itself. They don't use the source layout, which would give the original text whatever the translator does.
+
+## CXF → CDL → CXF (`test/test_cxfOtherTools.js`)
+
+For every fixture, the `LBL:` properties are removed from the CXF, which is translated to CDL and exported again. The nodes and their `S231:`, `S231_SSPC:` and `qudt:` properties must be the same. Only `S231:cdlLineNumStart` and `S231:cdlLineNumEnd` are not compared, as they are the lines of the CDL file.
 
 ## AST Equivalence Testing (`test/test_roundtrip.js`, `test/roundtrip/cdlEquivalence.js`)
 
