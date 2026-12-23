@@ -132,6 +132,36 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.deepStrictEqual(lines, { B: [3, 12], y: [5, 5], u: [6, 6], k: [7, 7], a: [8, 8] })
     })
 
+    mo.describe('with the original text of a unit, displayUnit or quantity', function () {
+      const cases = {
+        'that is another spelling of its QUDT term': ['Real k(quantity="AbsolutePressure", unit="s-1")', { quantity: 'AbsolutePressure', unit: 's-1' }],
+        'of each element of an array': ['Real k[2](each quantity="HeatFlow", each unit="m3/(kg)")', { quantity: 'HeatFlow', unit: 'm3/(kg)' }],
+        'that is empty': ['Real k(quantity="", unit="", displayUnit="")', { quantity: '', unit: '', displayUnit: '' }],
+        'that its SI type has too': ['Modelica.Units.SI.Temperature k(unit="K", displayUnit="degC")', { unit: 'K', displayUnit: 'degC' }],
+        'which is only recorded if it is needed': ['Real k(final quantity="PressureDifference", unit="1/s", displayUnit="1/min")', {}]
+      }
+      const originalOf = (node) => Object.fromEntries(['quantity', 'unit', 'displayUnit'].filter((name) => `LBL:${name}` in node).map((name) => [name, node[`LBL:${name}`]]))
+      for (const [name, [declaration, original]] of Object.entries(cases)) {
+        mo.it(name, function () {
+          const text = `within P;\nblock B "b"\n  parameter ${declaration} = 1 "k";\nend B;\n`
+          const { cxf } = toCxf('B', text)
+          as.deepStrictEqual(originalOf(cxf['@graph'].find((node) => node['@id'] === 'ex:P.B.k')), original)
+          as.strictEqual(toFormattedCdl(cxf), formatCdl(text))
+        })
+      }
+
+      mo.it('but not if the QUDT term was changed after the export', function () {
+        const { cxf } = toCxf('B', 'within P;\nblock B "b"\n  parameter Real k(quantity="AbsolutePressure", unit="s-1") = 1 "k";\nend B;\n')
+        const node = cxf['@graph'].find((node) => node['@id'] === 'ex:P.B.k')
+        node['qudt:hasUnit'] = { '@id': 'unit:M' }
+        node['qudt:isDeltaQuantity'] = true
+        const warnings = []
+        const modelica = cxfToModelica(cxf, { ...quiet, onWarning: ({ code }) => warnings.push(code) })
+        as.ok(formatCdl(modelica).includes('k(quantity="PressureDifference", unit="m")'), modelica)
+        as.deepStrictEqual(warnings.filter((code) => code === 'stale-spelling').length, 2)
+      })
+    })
+
     mo.it('with a connect clause between arrays, but not if one of its connections was changed', function () {
       const cxf = readCxf('FromModelica/IndexedArrayConnections')
       as.ok(toFormattedCdl(cxf).includes('connect(con[1, :].y, y);'))

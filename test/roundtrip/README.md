@@ -9,14 +9,17 @@ the originals, exports them, translates them back, and compares every file. It
 needs `MODELICAPATH` and is run by hand, not by `npm test`; see
 `../../docs/roundtrip-testing.md` for its options and the recorded results.
 
-The tests in this directory don't use the formatter: they compare the original
-CDL with what is translated from its CXF. The controls must be the same, but not the
-text:
+That is the test of the round trip of this package's own CXF. The equivalence check in
+this directory is for the two cases where the text is not the same:
+
+- formatting a file must not change what it means,
+- CXF without any `LBL:` property, as that of another tool, must give CDL that
+  is equivalent to the source.
 
 | File | Purpose |
 |---|---|
 | `cdlEquivalence.js` | Decides whether two CDL sources are equivalent: it parses both, normalizes them into a canonical form, and compares the forms. |
-| `../test_roundtrip.js` | Tests the equivalence check, then the round trip of every fixture without formatting. |
+| `../test_roundtrip.js` | Tests the equivalence check, and the translation of single CXF constructs. |
 | `formatWorker.js` | Child process of `byteIdentical.js`, which formats and checks files in parallel. |
 | `compare.js` | Compares two files from the command line. |
 | `withoutLbl.js` | Compares the classes of a library after a round trip without any `LBL:` property. Run by hand. |
@@ -39,7 +42,7 @@ Library and the Modelica Standard Library of `.travis.yml` in
 - an annotation argument that is repeated, such as the same `__cdl(...)` twice,
 - unit spellings that map to the same QUDT unit (`1/s` and `s-1`),
 - whether a class name is written relative to its package or fully qualified,
-- what CXF doesn't record (see below).
+- with the option `s231Only`, what CXF doesn't record without its `LBL:` properties (see below).
 
 It keeps everything else, including unknown annotations, so a difference it
 doesn't understand is reported rather than ignored. Algorithm sections keep
@@ -55,19 +58,14 @@ Two known limitations:
 Neither CDL nor the S231 part of CXF can be changed, so the translator
 works with the S231 data as it is. Where S231 doesn't record something, it can
 only be restored from `LBL:` properties, which the CXF of other tools doesn't
-have. These losses are named rules in `CXF_LOSSES`, all of which the profile `s231` ignores. None of them changes
-what a controller computes. `finalOnDeclarations`, `classDescriptions` and the description in `constrainedComments`
-are recorded now, but the rules still ignore them:
+have. These losses are named rules in `CXF_LOSSES`, all of which the option
+`s231Only` ignores. None of them changes what a controller computes:
 
 | Rule | CXF drops | Example |
 |---|---|---|
-| `finalOnAttributes` | `final` on attributes (`unit`, `min`, ...). S231 has no term for it, but the export records it as `S231_SSPC:finalAttribute`. CXF keeps `final` on values (`gain(final k=k)` gives `S231:isFinal`), and that one is still compared. | `abs(u(final unit="K"))` in VariableModification |
-| `finalOnDeclarations` | nothing any more: `final` on declarations is now `S231:isFinal` | `final parameter Real TOutHigLimCutHig` in Enable |
 | `siTypes` | the type of a `Modelica.SIunits.*` parameter, which is compared as `Real` with the unit, quantity and display unit of the type | `parameter Modelica.SIunits.Area ARound` in ExtendsClause_1 |
 | `enumerationDocumentation` | the annotation of an enumeration type | `Documentation` of `G36.Types.CoolingCoil` |
-| `classDescriptions` | nothing any more: the description of a class is now `S231:description` | `block Block1 "A block that instantiates nothing"` |
-| `constrainedComments` | the annotation of a declaration with `constrainedby`, but for its `Placement`. The description is now recorded. | `con ... constrainedby ...CivilTime "Replaceable block, ..."` in ReplaceableBlock |
-| `quantityKinds` | the `quantity`, of which only the QUDT quantity kind is kept, so it is compared by that kind | `quantity="AbsolutePressure"` becomes `quantitykind:Pressure`, and is written back as `"Pressure"`. `"PressureDifference"` is kept, through `qudt:isDeltaQuantity`. |
+| `quantityKinds` | the `quantity`, of which only the QUDT quantity kind is kept, so it is compared by that kind | `quantity="AbsolutePressure"` becomes `quantitykind:Pressure`, and is written back as `"Pressure"` without `LBL:quantity`. `"PressureDifference"` is kept, through `qudt:isDeltaQuantity`. |
 | `unrecordedAnnotations` | the annotations for library management, dialogs and Modelica translators (`UNRECORDED_ANNOTATIONS`) | `Dialog(group="Gains")` in Parameter2, `defaultComponentName`, `uses` |
 | `componentDocumentation` | `Documentation` of a component (CXF keeps it for classes) | MisplacedInfoWithComponent |
 | `cdlEntries` | the `__cdl` entries that have no CXF property (`RECORDED_CDL_ENTRIES` lists those that do) | `__cdl(connection(hardwired=true), trend(...))` in MyController |
@@ -76,22 +74,16 @@ are recorded now, but the rules still ignore them:
 | `arrayConnections` | whether a connection of several array elements is one `connect` clause or one per element: the export of `lbl-srg/modelica-json#357` records one `S231:isConnectedTo` per pair of elements. Both sources are expanded with `lib/connectReference.js`, the module the export uses. | `connect(con[1, :].y, y)` in `#357`'s IndexedArrayConnections |
 
 A rule ignores exactly one kind of loss, wherever it occurs. Exempting whole
-fixtures would also hide any other difference in them. To see
-everything CXF loses, use `{ cxfLosses: [] }`. If you
+fixtures would also hide any other difference in them. If you
 find a new loss, add a rule and a test for it in the `CXF_LOSSES` test of
-`test_roundtrip.js`. That test fails while a rule has no test.
+`test_roundtrip.js`. That test fails while a rule has no test. These rules are also
+what tells if the export stops writing something as S231 data and only writes it as an
+`LBL:` property, which the byte-identical round trip doesn't notice.
 
 Some information looks missing from CXF but can still be recovered, so it is
 not a loss. For example, the enumeration type of a parameter follows from its
 value (`...SimpleController.PI`), and whether something is a parameter follows
 from `S231:hasParameter`.
-
-### Profiles
-
-| Profile | Ignores | Use |
-|---|---|---|
-| `s231` | all `CXF_LOSSES` | What the S231 data carries, graphics included. |
-| `lossless` | `quantityKinds` | What the CXF of this package carries. |
 
 ## The translator
 
@@ -121,8 +113,8 @@ Notes on the CXF that the translator reads:
 ## Running
 
 ```bash
-npx mocha --timeout 120000 test/test_roundtrip.js     # this suite only
-node test/roundtrip/compare.js ORIGINAL.mo OTHER.mo [--profile lossless] [--canonical]
+npx mocha --timeout 120000 test/test_roundtrip.js     # the equivalence check
+node test/roundtrip/compare.js ORIGINAL.mo OTHER.mo [--s231-only] [--canonical]
 ```
 
 Difference paths look like `classes/MyController/.../composition/public/add2/...`.

@@ -24,7 +24,6 @@ mo.describe('lib/cdlFormat.js', function () {
         const source = path.join(__dirname, file)
         const formatted = formatCdlFile(source)
         const { equivalent, diffs } = eq.compareModelica(fs.readFileSync(source, 'utf8'), formatted, {
-          cxfLosses: [],
           classExists: eq.classExistsBelow([__dirname, ...process.env.MODELICAPATH.split(path.delimiter)])
         })
         as.ok(equivalent, eq.formatDiffs(diffs))

@@ -15,7 +15,7 @@ const ut = require('../../lib/util.js')
 process.once('message', ({ files, libraryRoot, outputRoot }) => {
   const lookup = ut.createLookup(files.slice(0, 1).map((file) => path.join(libraryRoot, file)))
   // Nothing is ignored: neither the losses of the CXF, nor anything else that the check can see.
-  const options = { cxfLosses: [], classExists: eq.classExistsBelow(lookup.lookupPath) }
+  const options = { classExists: eq.classExistsBelow(lookup.lookupPath) }
   const results = []
   for (const file of files) {
     const source = path.join(libraryRoot, file)

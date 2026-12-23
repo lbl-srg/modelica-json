@@ -127,6 +127,7 @@ of the class to a node that is not defined (ER-3).
 | `missing-graphics` | A component has no `S231:graphics`. |
 | `extension-block` | An extension block is written as a reference to its FMU (`S231:hasFmuPath`), or it has none (FR-13). |
 | `stale-annotation` | The `__cdl` entries of `LBL:annotation` differ from the S231 properties, which are used. |
+| `stale-spelling` | `LBL:quantity`, `LBL:unit` or `LBL:displayUnit` doesn't mean what the S231 or QUDT term says, which is used. |
 | `invalid-detail` | An `LBL:connectionDetail` can't be read, and is ignored. |
 | `label-not-name` | The label of a component is not the name in its id, which is used. |
 | `inner-block` | The blocks inside of an instance of a composite block are not written. |
@@ -141,8 +142,8 @@ of the class to a node that is not defined (ER-3).
 - **Data types:** `LBL:hasSIType`, then `S231:isOfDataType`, then what follows
   from `S231:value`, from comparisons with enumeration literals, or from the
   `library`. Otherwise `Real`.
-- **Units and quantities:** through `qudt.fromCxf()`, so an alias may be
-  replaced by the QUDT name of the quantity.
+- **Units and quantities:** through `qudt.fromCxf()`, so without `LBL:quantity` and
+  `LBL:unit`, an alias is replaced by the QUDT name of the quantity, and `s-1` by `1/s`.
 - **Class names** are written with all their packages. A relative name in the
   CXF, such as `CDL.Reals.Add`, is looked up in the library.
 - **Annotations:** the S231 properties, and from `LBL:annotation` those that

@@ -1,10 +1,9 @@
 # Round-Trip Testing
 
-The round trip is tested in three ways:
+The round trip is tested in two ways:
 
 - **Formatted CDL → CXF → CDL** must give the same bytes. The CXF has no copy of the source, so this tests that all of the CDL is recorded as data. Formatting must not change what the CDL means.
-- **CDL → CXF → CDL without formatting** must give CDL that is equivalent to the original.
-- **CXF → CDL → CXF without any `LBL:` property** must give the same S231 data. This is the case of CXF that was not exported from a `.mo` file.
+- **Without any `LBL:` property**, as for CXF that was not exported from a `.mo` file, CDL → CXF → CDL must give CDL that is equivalent to the original, and CXF → CDL → CXF must give the same S231 data.
 
 ## Byte-identical round trip (`test/test_cxfToModelica.js`)
 
@@ -57,29 +56,24 @@ node test/roundtrip/withoutLbl.js DIR/cxf            # about 20 s
 
 Recorded results (2026-12-23, Buildings 12.1.0, `G36`, 166 CXF files): 160 are equivalent, graphics included. The other 6 are enumerations in `G36.Types` (`ControlEconomizer`, `CoolingCoil`, `FreezeStat`, `HeatingCoil`, `PressureControl`, `Title24ClimateZone`) whose literals are in another order, which S231 doesn't record. The export has it as `LBL:literalIndex`, which this script removes with the other `LBL:` properties. `npm test` does the same comparison for the fixtures, in `test/test_cxfOtherTools.js`. Run it on G36 only: the elementary blocks of `CDL` have equations, which CXF doesn't record.
 
-## CXF → CDL → CXF (`test/test_cxfOtherTools.js`)
+## The fixtures without any `LBL:` property (`test/test_cxfOtherTools.js`)
 
-For every fixture, the `LBL:` properties are removed from the CXF, which is translated to CDL and exported again. The nodes and their `S231:`, `S231_SSPC:` and `qudt:` properties must be the same. Only `S231:cdlLineNumStart` and `S231:cdlLineNumEnd` are not compared, as they are the lines of the CDL file.
+For every fixture, the `LBL:` properties are removed from the CXF, which is translated to CDL. The CDL must be equivalent to the fixture, and is exported again. The nodes and their `S231:`, `S231_SSPC:` and `qudt:` properties must be the same. Only `S231:cdlLineNumStart` and `S231:cdlLineNumEnd` are not compared, as they are the lines of the CDL file.
 
-## AST Equivalence Testing (`test/test_roundtrip.js`, `test/roundtrip/cdlEquivalence.js`)
+## Equivalence check (`test/roundtrip/cdlEquivalence.js`)
 
-`test/roundtrip/cdlEquivalence.js` parses both the original `.mo` file and the round-tripped `.mo` output into simplified JSON ASTs and normalizes syntactic differences (declaration order, grouped declarations, numeric literal formatting, dotted vs. nested modifications, canonical QUDT units, and qualified type names).
+`test/roundtrip/cdlEquivalence.js` parses two `.mo` files into simplified JSON ASTs and normalizes syntactic differences (declaration order, grouped declarations, numeric literal formatting, dotted vs. nested modifications, canonical QUDT units, and qualified type names).
 
-### Comparison Profiles (`PROFILES`)
-
-| Profile | `CXF_LOSSES` ignored | Purpose |
-|---|---|---|
-| `s231` | All | What `S231:` carries. Used for CXF without any `LBL:` property (`test/test_cxfOtherTools.js`, `withoutLbl.js`) |
-| `lossless` | `quantityKinds` | What `S231:`, `S231_SSPC:` and `LBL:` carry (`test/test_roundtrip.js`) |
+By default, it ignores nothing else. This checks that the formatter doesn't change what a class means. With the option `s231Only`, it also ignores what CXF doesn't record without its `LBL:` properties, which are the rules of `CXF_LOSSES`, see [test/roundtrip/README.md](../test/roundtrip/README.md#what-cxf-doesnt-record). `test/test_roundtrip.js` tests the check itself.
 
 `FromModelica/MisplacedInfoWithEquation` is left out: it has an equation, which is not valid CDL (7.9) and which CXF doesn't record.
 
 ### Commands
 
 ```bash
-# Run all round-trip and equivalence tests (~1–4s, MODELICAPATH not needed)
+# Test the equivalence check (~1 s, MODELICAPATH not needed)
 npx mocha --timeout 120000 test/test_roundtrip.js
 
 # Compare two Modelica files from the CLI
-node test/roundtrip/compare.js A.mo B.mo [--profile s231|lossless] [--canonical]
+node test/roundtrip/compare.js A.mo B.mo [--s231-only] [--canonical]
 ```

@@ -73,6 +73,24 @@ S231_SSPC:ConnectorExtensionShape
   rdfs:label "Connector extension shape" ;
   rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Connector" ;
   sh:property [
+    sh:path LBL:quantity ;
+    rdfs:comment "Original text of the quantity, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:unit ;
+    rdfs:comment "Original text of the unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:displayUnit ;
+    rdfs:comment "Original text of the display unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
     sh:path S231_SSPC:finalAttribute ;
     rdfs:comment "Name of an attribute on this connector declared with the final prefix (e.g. unit, min)" ;
     sh:datatype xsd:string ;
@@ -101,6 +119,24 @@ S231_SSPC:ParameterExtensionShape
   sh:targetClass S231:Parameter ;
   rdfs:label "Parameter extension shape" ;
   rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Parameter" ;
+  sh:property [
+    sh:path LBL:quantity ;
+    rdfs:comment "Original text of the quantity, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:unit ;
+    rdfs:comment "Original text of the unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:displayUnit ;
+    rdfs:comment "Original text of the display unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
   sh:property [
     sh:path LBL:hasSIType ;
     rdfs:comment "Qualified name of the Modelica SI type (Modelica.SIunits.* / Modelica.Units.SI.*), for the round trip only" ;
@@ -136,6 +172,24 @@ S231_SSPC:ConstantExtensionShape
   sh:targetClass S231:Constant ;
   rdfs:label "Constant extension shape" ;
   rdfs:comment "SHACL shape for proposed S231_SSPC and lossless LBL properties on S231:Constant" ;
+  sh:property [
+    sh:path LBL:quantity ;
+    rdfs:comment "Original text of the quantity, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:unit ;
+    rdfs:comment "Original text of the unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path LBL:displayUnit ;
+    rdfs:comment "Original text of the display unit, if the translator would not write it from the other terms" ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
   sh:property [
     sh:path LBL:hasSIType ;
     rdfs:comment "Qualified name of the Modelica SI type (Modelica.SIunits.* / Modelica.Units.SI.*), for the round trip only" ;
@@ -214,6 +268,27 @@ LBL:hasSIType
   a rdf:Property ;
   rdfs:label "has SI type" ;
   rdfs:comment "Qualified name of the Modelica SI type (Modelica.SIunits.* / Modelica.Units.SI.*) of a parameter or constant. S231:isOfDataType S231:Real, qudt:hasUnit and qudt:hasQuantityKind already record what the type means, and several SI types share a quantity kind and a unit (Length, Distance, Position). This property only lets the round trip retrieve the exact type name, and is not needed otherwise." ;
+  rdfs:range xsd:string ;
+.
+
+LBL:quantity
+  a rdf:Property ;
+  rdfs:label "quantity" ;
+  rdfs:comment "Original text of the Modelica attribute quantity, such as AbsolutePressure for quantitykind:Pressure. Only written if the translator would not write it from the other terms, and only read if it means the same as they do." ;
+  rdfs:range xsd:string ;
+.
+
+LBL:unit
+  a rdf:Property ;
+  rdfs:label "unit" ;
+  rdfs:comment "Original text of the Modelica attribute unit, such as s-1 for unit:PER-SEC. Written and read as LBL:quantity." ;
+  rdfs:range xsd:string ;
+.
+
+LBL:displayUnit
+  a rdf:Property ;
+  rdfs:label "display unit" ;
+  rdfs:comment "Original text of the Modelica attribute displayUnit, if it is empty or the one of the Modelica SI type. Written and read as LBL:quantity." ;
   rdfs:range xsd:string ;
 .
 

@@ -1,15 +1,17 @@
 'use strict'
 /**
- * Semantic equivalence of two CDL (Modelica) sources: the "Level A" check of
- * the CDL -> CXF -> CDL round trip.
+ * Semantic equivalence of two CDL (Modelica) sources. It checks that
+ * formatting a class doesn't change what it means, and that CXF without any LBL:
+ * property, as that of another tool, gives CDL that is equivalent to its source.
+ * The round trip of the CXF of this package needs no such check, as it is
+ * byte-identical (EQ-1 of lbl-srg/obc#174, see test_cxfToModelica.js).
  *
  * Both sources are parsed with the parser of this package into the simplified
  * `json` representation, which is then normalized into a canonical form, and
- * the two canonical forms are compared. Two sources are equivalent under a
- * profile if their canonical forms are deeply equal.
+ * the two canonical forms are compared. Two sources are equivalent if
+ * their canonical forms are deeply equal.
  *
- * The normalization only removes what a profile says to remove, and only
- * forgets what does not change the meaning of a CDL class:
+ * The normalization only forgets what does not change the meaning of a CDL class:
  *
  * - the file metadata that the parser adds (paths, checksum),
  * - the order of declarations, of modifications and of equations,
@@ -24,7 +26,7 @@
  * - whether a class name is written relative to the enclosing package or
  *   fully qualified (`SubController` within `FromModelica` is
  *   `FromModelica.SubController`),
- * - what CXF does not record, if the profile says so (see CXF_LOSSES).
+ * - with the option `s231Only`, what CXF does not record without its LBL: properties (see CXF_LOSSES).
  *
  * Anything else is kept as it is, including content of unknown structure: an
  * unknown annotation, for instance, is kept, so that a difference in it is
@@ -53,31 +55,17 @@ const { siTypeAttributes } = require('../../lib/modelicaSiTypes.js')
 const cr = require('../../lib/connectReference.js')
 
 /**
- * What the CDL-to-CXF translation of this package does not record, and that a
- * CXF-to-CDL translator therefore cannot restore. These losses are given, as
- * neither CDL nor its translation to CXF can be changed, and none of them
- * changes what a controller computes. A profile ignores the losses that it
- * lists in `cxfLosses`; a loss that is not listed is a difference.
+ * What the CXF does not record without its LBL: properties, and that a
+ * translator therefore cannot restore from the CXF of another tool. None of
+ * these losses changes what a controller computes. They are ignored with the
+ * option `s231Only`; anything else that is lost is a difference.
  */
 const CXF_LOSSES = Object.freeze({
-  // CXF records `final` on the value of a modification, as S231:isFinal on
-  // `gain.k` for `gain(final k=k)`, but not on the attributes of a variable:
-  // `u(final unit="K")` becomes qudt:hasUnit unit:K on `u`.
-  finalOnAttributes: 'the final prefix of a modification of an attribute (unit, min, ...)',
-  // `final parameter Real x = 1` becomes a parameter x with value 1.
-  finalOnDeclarations: 'the final prefix of a declaration',
-  // `parameter Modelica.SIunits.Area A` becomes a parameter A with no type.
-  // These types are Real with a unit and a quantity, which CXF records, so
-  // such a type is compared as Real with these attributes.
+  // `parameter Modelica.SIunits.Area A` becomes a parameter A of type
+  // Real with a unit and a quantity, so such a type is compared as Real with these attributes.
   siTypes: 'the type of a parameter of a Modelica SI type (Modelica.SIunits.X, Modelica.Units.SI.X)',
   // The description of an enumeration type is recorded, its Documentation isn't.
   enumerationDocumentation: 'the annotation of an enumeration type',
-  // `block B "My block"` becomes a node B with no S231:description. The
-  // descriptions of enumeration types and of components are kept.
-  classDescriptions: 'the description of a class, but for an enumeration type',
-  // The description and annotation of `replaceable A a constrainedby C "Comment" annotation(...)`
-  // follow the constraining clause, and are not recorded.
-  constrainedComments: 'the description and annotation of a declaration with a constrainedby clause',
   // quantity="AbsolutePressure" becomes qudt:hasQuantityKind quantitykind:Pressure,
   // so it is compared by the QUDT quantity kind that it maps to.
   // quantity="PressureDifference" also gets qudt:isDeltaQuantity true, and
@@ -132,17 +120,6 @@ const SI_TYPE = /^Modelica\.(?:SIunits|Units\.SI)\.[A-Za-z_][A-Za-z0-9_]*$/
 
 /** Top-level keys that the parser adds, which are not part of the source. */
 const METADATA_KEYS = new Set(['modelicaFile', 'fullMoFilePath', 'checksum', 'order'])
-
-/**
- * What a comparison ignores, as keys of CXF_LOSSES in `cxfLosses`. Another
- * selection is an object such as `{ cxfLosses: [] }`, which ignores nothing.
- */
-const PROFILES = Object.freeze({
-  // What the S231 data carries, graphics included.
-  s231: Object.freeze({ cxfLosses: Object.keys(CXF_LOSSES) }),
-  // What the CXF of this package carries. Quantities are always compared by their QUDT quantity kind.
-  lossless: Object.freeze({ cxfLosses: ['quantityKinds'] })
-})
 
 const BUILTIN_TYPES = new Set(['Real', 'Integer', 'Boolean', 'String'])
 
@@ -324,7 +301,7 @@ function normalizeKey (key, value, ctx) {
     case 'class_definition':
       return normalizeClassDefinition(value, ctx)
     case 'type_specifier':
-      if (options.cxfLosses.includes('siTypes') && SI_TYPE.test(value)) {
+      if (options.s231Only && SI_TYPE.test(value)) {
         return 'Real'
       }
       return qualifyTypeName(value, ctx)
@@ -385,9 +362,6 @@ function normalizeClassModification (args, ctx) {
       const { element_modification: _, ...flags } = emr
       const { name, ...rest } = em
       const [head, ...tail] = name.split('.')
-      if (tail.length === 0 && ATTRIBUTES.has(head) && ctx.options.cxfLosses.includes('finalOnAttributes')) {
-        delete flags.final
-      }
       const value = normalizeValue({ ...flags, ...rest }, { ...ctx, nameIsType: false })
       // `unit=fill("K", n)` is `each unit="K"`
       const element = ATTRIBUTES.has(head) && tail.length === 0 && /^fill \( ("[^"]*"|[^\s,()]+) ,[^()]*\)$/.exec(value?.modification?.expression)?.[1]
@@ -430,12 +404,12 @@ function normalizeClassModification (args, ctx) {
 
 /**
  * Compares a `unit` or `displayUnit` modification by the QUDT unit that it
- * maps to, and, if the loss quantityKinds is ignored, a `quantity`
+ * maps to, and, with the option `s231Only`, a `quantity`
  * modification by the QUDT quantity kind that it maps to, if it maps to one.
  */
 function normalizeUnit (name, value, ctx) {
   const isUnit = name === 'unit' || name === 'displayUnit'
-  const isQuantity = name === 'quantity' && ctx.options.cxfLosses.includes('quantityKinds')
+  const isQuantity = name === 'quantity' && ctx.options.s231Only
   if (!isUnit && !isQuantity) {
     return value
   }
@@ -471,10 +445,8 @@ function addElement (elements, element, ctx) {
   }
   if (isPlainObject(element.component_clause)) {
     const { component_list: components, ...clause } = element.component_clause
-    const { final, ...unfinal } = element
-    const kept = ctx.options.cxfLosses.includes('finalOnDeclarations') ? unfinal : element
     for (const component of (components || [])) {
-      const value = normalizeValue({ ...kept, component_clause: { ...clause, component } }, ctx)
+      const value = normalizeValue({ ...element, component_clause: { ...clause, component } }, ctx)
       put(component?.declaration?.identifier ?? stableStringify(value), value)
     }
   } else if (isPlainObject(element.extends_clause)) {
@@ -616,17 +588,17 @@ function argumentValue (em) {
 /**
  * Removes from an annotation (an array of arguments) what CXF does not
  * record. `where` is 'class' or 'component'. Returns the annotation that is
- * left, and the generatePointlist flags taken out of it if the loss
- * propagatedPointlists is ignored: `{ own, propagated: [[instance, flag]] }`.
+ * left, and the generatePointlist flags taken out of it, see
+ * CXF_LOSSES.propagatedPointlists: `{ own, propagated: [[instance, flag]] }`.
  */
-function forgetAnnotationLosses (annotation, where, losses) {
+function forgetAnnotationLosses (annotation, where) {
   const flags = { own: [], propagated: [] }
   const kept = []
   for (const entry of (Array.isArray(annotation) ? annotation : [])) {
     const em = namedModification(entry)
     const name = em?.name
-    if (losses.has('unrecordedAnnotations') && UNRECORDED_ANNOTATIONS.includes(name)) continue
-    if (losses.has('componentDocumentation') && where === 'component' && name === 'Documentation') continue
+    if (UNRECORDED_ANNOTATIONS.includes(name)) continue
+    if (where === 'component' && name === 'Documentation') continue
     if (name !== '__cdl' || !Array.isArray(em.modification?.class_modification)) {
       kept.push(entry)
       continue
@@ -634,8 +606,8 @@ function forgetAnnotationLosses (annotation, where, losses) {
     const args = []
     for (const arg of em.modification.class_modification) {
       const argEm = namedModification(arg)
-      if (losses.has('cdlEntries') && !RECORDED_CDL_ENTRIES[where].includes(argEm?.name)) continue
-      if (losses.has('propagatedPointlists') && where === 'class' && argEm?.name === 'propagate') {
+      if (!RECORDED_CDL_ENTRIES[where].includes(argEm?.name)) continue
+      if (where === 'class' && argEm?.name === 'propagate') {
         const entries = (argEm.modification?.class_modification || []).map(namedModification).filter((e) => e !== null)
         const instance = argumentValue(entries.find((e) => e.name === 'instance'))
         const flag = argumentValue(entries.find((e) => e.name === 'generatePointlist'))
@@ -644,7 +616,7 @@ function forgetAnnotationLosses (annotation, where, losses) {
         }
         continue
       }
-      if (losses.has('propagatedPointlists') && where === 'component' && argEm?.name === 'generatePointlist') {
+      if (where === 'component' && argEm?.name === 'generatePointlist') {
         flags.own.push(argumentValue(argEm))
         continue
       }
@@ -767,29 +739,24 @@ function addSiAttributes (component, type) {
 }
 
 /**
- * Returns a copy of a class definition without what CXF does not record,
- * for the losses that are ignored (see CXF_LOSSES). The losses that the
- * normalization handles itself (finalOnAttributes, finalOnDeclarations,
- * siTypes, quantityKinds) are left to it.
+ * Returns a copy of a class definition without what CXF does not record, see
+ * CXF_LOSSES. The type of siTypes, and quantityKinds, are left to the normalization.
  */
-function forgetCxfLosses (classDefinition, losses) {
+function forgetCxfLosses (classDefinition) {
   const cd = JSON.parse(JSON.stringify(classDefinition))
   const enumeration = cd?.class_specifier?.short_class_specifier?.value
-  if (losses.has('enumerationDocumentation') && enumeration?.enum_list !== undefined && isPlainObject(enumeration.description)) {
+  if (enumeration?.enum_list !== undefined && isPlainObject(enumeration.description)) {
     delete enumeration.description.annotation
   }
   const ls = cd?.class_specifier?.long_class_specifier
   if (!isPlainObject(ls)) {
     return cd
   }
-  if (losses.has('classDescriptions')) {
-    delete ls.description_string
-  }
   const composition = ls.composition
   if (!isPlainObject(composition)) {
     return cd
   }
-  // generatePointlist flags by instance, if propagatedPointlists is ignored.
+  // generatePointlist flags by instance
   const pointlists = new Map()
   const addFlag = (instance, flag) => {
     if (!pointlists.has(instance)) pointlists.set(instance, new Set())
@@ -800,19 +767,16 @@ function forgetCxfLosses (classDefinition, losses) {
     ...(composition.element_sections || []).flatMap((s) => s.public_element_list || s.protected_element_list || [])
   ]
   for (const element of elements) {
-    if (losses.has('constrainedComments') && element.constraining_clause !== undefined) {
-      delete element.description
-    }
     if (isPlainObject(element.class_definition)) {
-      element.class_definition = forgetCxfLosses(element.class_definition, losses)
+      element.class_definition = forgetCxfLosses(element.class_definition)
     }
-    if (losses.has('siTypes') && SI_TYPE.test(element.component_clause?.type_specifier)) {
+    if (SI_TYPE.test(element.component_clause?.type_specifier)) {
       (element.component_clause.component_list || []).forEach((component) => addSiAttributes(component, element.component_clause.type_specifier))
     }
     for (const component of (element.component_clause?.component_list || [])) {
       const description = component.description
       if (!isPlainObject(description) || description.annotation === undefined) continue
-      const { annotation, flags } = forgetAnnotationLosses(description.annotation, 'component', losses)
+      const { annotation, flags } = forgetAnnotationLosses(description.annotation, 'component')
       flags.own.forEach((flag) => addFlag(component.declaration?.identifier, flag))
       if (annotation.length > 0) {
         description.annotation = annotation
@@ -821,25 +785,14 @@ function forgetCxfLosses (classDefinition, losses) {
       }
     }
   }
-  if (losses.has('connectionComments')) {
-    for (const section of (composition.element_sections || [])) {
-      for (const equation of (section.equation_section?.equation || [])) {
-        if (equation.connect_clause !== undefined) {
-          delete equation.description
-        }
-      }
-    }
-  }
-  if (losses.has('arrayConnections')) {
-    const instances = sizedInstances(elements)
-    for (const section of (composition.element_sections || [])) {
-      if (Array.isArray(section.equation_section?.equation)) {
-        section.equation_section.equation = section.equation_section.equation.flatMap((e) => expandConnection(e, instances))
-      }
-    }
+  const instances = sizedInstances(elements)
+  for (const { equation_section: section } of (composition.element_sections || [])) {
+    if (!Array.isArray(section?.equation)) continue
+    section.equation.filter((e) => e.connect_clause !== undefined).forEach((e) => { delete e.description })
+    section.equation = section.equation.flatMap((e) => expandConnection(e, instances))
   }
   if (composition.annotation !== undefined) {
-    const { annotation, flags } = forgetAnnotationLosses(composition.annotation, 'class', losses)
+    const { annotation, flags } = forgetAnnotationLosses(composition.annotation, 'class')
     flags.propagated.forEach(([instance, flag]) => addFlag(instance, flag))
     composition.annotation = annotation
   }
@@ -858,18 +811,12 @@ function forgetCxfLosses (classDefinition, losses) {
  * Canonical form of the simplified json representation of a source.
  *
  * @param {object} json - simplified json, as returned by parseModelica()
- * @param {object} [options=PROFILES.s231] - what to ignore, see PROFILES. It may also have a
- *   `classExists(qualifiedName)` function, see qualifyTypeName().
+ * @param {object} [options] - see compareModelica()
  * @returns {object} canonical form
  */
-function normalize (json, options = PROFILES.s231) {
-  const unknownLosses = options.cxfLosses.filter((loss) => CXF_LOSSES[loss] === undefined)
-  if (unknownLosses.length > 0) {
-    throw new Error(`Unknown CXF loss ${unknownLosses.join(', ')}, expected one of: ${Object.keys(CXF_LOSSES).join(', ')}`)
-  }
+function normalize (json, options = {}) {
   const within = json.within || ''
-  const losses = new Set(options.cxfLosses)
-  const classDefinitions = (json.stored_class_definitions || []).map((cd) => forgetCxfLosses(cd, losses))
+  const classDefinitions = (json.stored_class_definitions || []).map((cd) => (options.s231Only ? forgetCxfLosses(cd) : cd))
   const localClasses = new Map()
   for (const cd of classDefinitions) {
     collectLocalClasses(cd, within, localClasses)
@@ -950,15 +897,17 @@ function formatDiffs (diffs, { labels = ['original', 'round trip'], max = 25 } =
  *
  * @param {string} expectedText - the original source
  * @param {string} actualText - the source to check against it
- * @param {object} [profile=PROFILES.s231] - what to ignore, see PROFILES
+ * @param {object} [options]
+ * @param {boolean} [options.s231Only=false] - whether to ignore what CXF does not record without its LBL: properties, see CXF_LOSSES
+ * @param {function(string): boolean} [options.classExists] - see qualifyTypeName()
  * @returns {{equivalent: boolean, diffs: Array, expected: object, actual: object}}
  *   the result, with the two canonical forms
  */
-function compareModelica (expectedText, actualText, profile = PROFILES.s231) {
-  const expected = normalize(parseModelica(expectedText), profile)
-  const actual = normalize(parseModelica(actualText), profile)
+function compareModelica (expectedText, actualText, options = {}) {
+  const expected = normalize(parseModelica(expectedText), options)
+  const actual = normalize(parseModelica(actualText), options)
   const diffs = diff(expected, actual)
   return { equivalent: diffs.length === 0, diffs, expected, actual }
 }
 
-module.exports = { CXF_LOSSES, PROFILES, classExistsBelow, compareModelica, diff, formatDiffs, parseModelica, stableStringify }
+module.exports = { CXF_LOSSES, classExistsBelow, compareModelica, diff, formatDiffs, parseModelica, stableStringify }

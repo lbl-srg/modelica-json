@@ -29,12 +29,13 @@ Properties that capture CDL semantics missing from `S231:` and are candidates fo
 
 ## `LBL:` (`urn:lbl#`) — Lossless Round-Trip Metadata
 
-Properties that preserve Modelica/CDL syntax, annotations, and graphics needed for a lossless round trip (`PROFILES.lossless`):
+Properties that preserve Modelica/CDL syntax, annotations, and graphics needed for a lossless round trip:
 
 | Property | Range / Datatype | Used On | Meaning |
 |---|---|---|---|
 | `LBL:annotation` | `xsd:string` | `S231:Block`, `S231:Connector`, `S231:Parameter`, `S231:Constant`, sub-block instances | The Modelica `annotation (...)` without the parts that S231 has: `Placement` of components, and `Icon`, `Diagram` and `Documentation` of classes. What is left is `Dialog`, `Evaluate`, `defaultComponentName`, `uses`, `__cdl(...)`, `__Buildings(...)`, and the whole annotation of an enumeration |
 | `LBL:hasSIType` | `xsd:string` | `S231:Parameter`, `S231:Constant` | Qualified name of the Modelica SI type (`Modelica.SIunits.*` / `Modelica.Units.SI.*`), see the note below |
+| `LBL:quantity`, `LBL:unit`, `LBL:displayUnit` | `xsd:string` | `S231:Connector`, `S231:Parameter`, `S231:Constant`, sub-instance nodes | Original text of the attribute, only if the translator would not write it from the other terms, see the note below |
 | `LBL:connectionDetail` | `xsd:string` | `S231:Block` | A `connect` clause as JSON, `{ from, to, order, pairs, description, annotation, comment }`, see below |
 | `LBL:sourceFile` | `xsd:string` | class node | Path of the CDL source relative to the root of its library, such as `FromModelica/MyController.mo` |
 | `LBL:containsClass` | class node | package node | A class that is defined in the package and has only base classes and annotations, such as `Conventions` in `Buildings.Controls.OBC.UsersGuide` |
@@ -80,8 +81,8 @@ between arrays, which are the `pairs`. The S231 data stays authoritative: the
 clause is only written if the S231 data has all of its connections. Otherwise,
 those that are left are written one by one.
 
-The elementary blocks have none of these properties, as they are never
-written from their CXF, so `CXF-Core.jsonld` doesn't have them either.
+The elementary blocks are never written from their CXF. So `CXF-Core.jsonld` only has
+`LBL:annotation` and `LBL:connectionDetail` of these properties.
 
 ---
 
@@ -97,10 +98,27 @@ Modelica type does not have to be retrieved: without it, the declaration
 becomes `parameter Real len(quantity="Length", unit="m")`, which is equivalent
 (the `siTypes` rule of `CXF_LOSSES` in `test/roundtrip/cdlEquivalence.js`).
 
+### Original text of units and quantities
+
+QUDT has one term for all the spellings of a unit, and for several Modelica
+quantities. `LBL:quantity`, `LBL:unit` and `LBL:displayUnit` keep the original
+text only where it would not come back:
+
+| CDL | Recorded as | Without the `LBL:` property |
+|---|---|---|
+| `unit="s-1"` | `qudt:hasUnit unit:PER-SEC`, `LBL:unit "s-1"` | `unit="1/s"` |
+| `quantity="AbsolutePressure"` | `qudt:hasQuantityKind q:Pressure`, `LBL:quantity "AbsolutePressure"` | `quantity="Pressure"` |
+| `Modelica.Units.SI.Length len(unit="m")` | as `Modelica.Units.SI.Length len`, `LBL:unit "m"` | `Modelica.Units.SI.Length len` |
+| `unit=""` | `LBL:unit ""` | no unit |
+
+The QUDT and S231 terms stay authoritative: a text that doesn't mean what they
+say is ignored, with a `stale-spelling` warning. A `quantity` or `displayUnit` that is
+set to a parameter, and not to a string, is not supported: it is written back as a string.
+
 ---
 
 ## QUDT Quantities & `qudt:isDeltaQuantity`
 
-Modelica/CDL `quantity="..."` attributes are translated to standardized QUDT `qudt:hasQuantityKind` IRIs (with unmapped custom strings falling back to `S231:hasQuantityKind`). Because quantities are canonicalized through QUDT, round-tripping back to CDL may replace non-canonical alias spellings (for example, `"AbsolutePressure"` → `"Pressure"`, `"Duration"` → `"Time"`) with the standardized QUDT quantity name.
+Modelica/CDL `quantity="..."` attributes are translated to standardized QUDT `qudt:hasQuantityKind` IRIs (with unmapped custom strings falling back to `S231:hasQuantityKind`). Because quantities are canonicalized through QUDT, translating CXF without `LBL:quantity` back to CDL replaces non-canonical alias spellings (for example, `"AbsolutePressure"` → `"Pressure"`, `"HeatFlow"` → `"HeatFlowRate"`) with the standardized QUDT quantity name.
 
 When a variable or connector has `quantity="PressureDifference"`, `lib/qudt.js` and `lib/cxfExtractor.js` emit `qudt:isDeltaQuantity true` alongside `qudt:hasQuantityKind q:Pressure`. This preserves the distinction between `PressureDifference` and `AbsolutePressure`, which is required by CDL §7.7.4 (removed `RealInput` defaults: `0 Pa` vs. `101325 Pa`) and §7.17.1.

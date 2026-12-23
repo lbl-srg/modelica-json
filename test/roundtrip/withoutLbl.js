@@ -44,7 +44,7 @@ function main () {
   const directory = process.argv[2]
   if (process.argv.length !== 3) throw new Error('Usage: withoutLbl.js DIR')
   const roots = (process.env.MODELICAPATH ?? '').split(path.delimiter).filter(Boolean).map((p) => path.resolve(p))
-  const options = { ...eq.PROFILES.s231, classExists: eq.classExistsBelow(roots) }
+  const options = { s231Only: true, classExists: eq.classExistsBelow(roots) }
   const files = findCxfFiles(directory)
   const documents = files.map((file) => withoutLbl(JSON.parse(fs.readFileSync(file, 'utf8'))))
   const library = [JSON.parse(fs.readFileSync(CXF_CORE, 'utf8')), ...documents]

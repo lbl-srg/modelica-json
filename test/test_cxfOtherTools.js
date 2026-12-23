@@ -363,7 +363,7 @@ mo.describe('CXF of other tools', function () {
     mo.describe('CXF -> CDL is equivalent to the source', function () {
       for (const fixture of cdlFixtures) {
         mo.it(fixture.file, function () {
-          const result = eq.compareModelica(fixture.source, translateFixture(fixture))
+          const result = eq.compareModelica(fixture.source, translateFixture(fixture), { s231Only: true })
           as.ok(result.equivalent, eq.formatDiffs(result.diffs))
         })
       }
