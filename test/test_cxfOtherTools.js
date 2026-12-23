@@ -279,9 +279,79 @@ mo.describe('CXF of other tools', function () {
       as.deepStrictEqual(codes({ warnings }), ['literal-order'])
     })
 
+    mo.it('an enumeration: LBL:literalIndex gives the order of its literals', function () {
+      const enumeration = (...indices) => translate({
+        '@context': { S231, LBL: 'urn:lbl#', ex: 'http://example.org#' },
+        '@graph': [
+          { '@id': 'ex:P.E', '@type': 'S231:EnumerationDatatype' },
+          ...indices.map((index, i) => ({
+            '@id': `ex:P.E.${'abc'[i]}`, '@type': 'ex:P.E', ...(index === undefined ? {} : { 'LBL:literalIndex': index })
+          }))
+        ]
+      })
+      const integer = (value) => ({ '@value': value, '@type': 'http://www.w3.org/2001/XMLSchema#integer' })
+      const cases = [
+        { indices: [3, 1, 2], order: 'bca' },
+        { indices: [integer('10'), integer('9'), integer('1')], order: 'cba' },
+        // A literal was removed
+        { indices: [5, 1, 3], order: 'bca' },
+        // The index of a literal is missing, not valid, or that of another one
+        { indices: [undefined, 2, 1], order: 'cba', isReported: true },
+        { indices: [0, 2, 1], order: 'cba', isReported: true },
+        { indices: ['x', 2, 1], order: 'cba', isReported: true },
+        { indices: [2, 2, 1], order: 'cab', isReported: true }
+      ]
+      for (const { indices, order, isReported = false } of cases) {
+        const { modelica, warnings } = enumeration(...indices)
+        as.strictEqual(modelica, `within P;\ntype E = enumeration(\n    ${[...order].join(',\n    ')});\n`, JSON.stringify(indices))
+        as.deepStrictEqual(codes({ warnings }), isReported ? ['literal-order'] : [], JSON.stringify(indices))
+      }
+    })
+
     mo.it('a final attribute whose value is missing is reported', function () {
       const { warnings } = translate(gainBlock(({ u }) => { u['S231_SSPC:finalAttribute'] = ['unit', 'min'] }))
       as.ok(warnings.some(({ code, message }) => code === 'lost-attribute' && message.includes('min, unit of ex:P.B.u')))
+    })
+  })
+
+  mo.describe('order of the literals of an enumeration', function () {
+    const source = 'within P;\ntype E = enumeration(\n    winter "W",\n    autumn,\n    summer "S",\n    fall) "Seasons";\n'
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'literal-order-'))
+    mo.after(() => fs.rmSync(dir, { recursive: true }))
+
+    /** CDL -> CXF */
+    const toCxf = (text) => {
+      fs.mkdirSync(path.join(dir, 'P'), { recursive: true })
+      fs.writeFileSync(path.join(dir, 'P', 'E.mo'), text)
+      pa.getJsons([path.join(dir, 'P', 'E.mo')], { outputFormat: 'cxf', directory: dir })
+      return readJson(path.join(dir, 'cxf', 'P', 'E.jsonld'))
+    }
+    const indices = (cxf) => Object.fromEntries(cxf['@graph'].filter((node) => 'LBL:literalIndex' in node)
+      .map((node) => [node['S231:label'], node['LBL:literalIndex']]))
+
+    mo.it('is kept by several round trips without the source layout, whatever the order of the nodes', function () {
+      let text = source
+      for (let i = 0; i < 3; i++) {
+        const cxf = toCxf(text)
+        as.deepStrictEqual(indices(cxf), { winter: 1, autumn: 2, summer: 3, fall: 4 })
+        for (const node of cxf['@graph']) delete node['LBL:sourceLayout']
+        const results = [cxf['@graph'], [...cxf['@graph']].reverse()].map((nodes) => translate({ ...cxf, '@graph': nodes }))
+        for (const { modelica, warnings } of results) {
+          as.strictEqual(modelica, source)
+          as.deepStrictEqual(codes({ warnings }), [])
+        }
+        text = results[1].modelica
+      }
+    })
+
+    mo.it('is that of the index if it was changed after the export', function () {
+      const cxf = toCxf(source)
+      for (const node of cxf['@graph']) {
+        if ('LBL:literalIndex' in node) node['LBL:literalIndex'] = 5 - node['LBL:literalIndex']
+      }
+      const { modelica, warnings } = translate(cxf)
+      as.deepStrictEqual(modelica.match(/winter|autumn|summer|fall/g), ['fall', 'summer', 'autumn', 'winter'])
+      as.deepStrictEqual(codes({ warnings }), ['source-changed'])
     })
   })
 

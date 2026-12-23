@@ -56,7 +56,7 @@ node test/roundtrip/byteIdentical.js --g36 --work DIR
 node test/roundtrip/withoutLbl.js DIR/cxf            # about 20 s
 ```
 
-Recorded results (2026-12-18, Buildings 12.1.0, `G36`, 166 CXF files): 160 are equivalent, graphics included. The other 6 are enumerations in `G36.Types` (`ControlEconomizer`, `CoolingCoil`, `FreezeStat`, `HeatingCoil`, `PressureControl`, `Title24ClimateZone`) whose literals are in another order, which S231 doesn't record. `npm test` does the same comparison for the fixtures, in `test/test_cxfOtherTools.js`. Run it on G36 only: the elementary blocks of `CDL` have equations, which CXF doesn't record.
+Recorded results (2026-12-18, Buildings 12.1.0, `G36`, 166 CXF files): 160 are equivalent, graphics included. The other 6 are enumerations in `G36.Types` (`ControlEconomizer`, `CoolingCoil`, `FreezeStat`, `HeatingCoil`, `PressureControl`, `Title24ClimateZone`) whose literals are in another order, which S231 doesn't record. The export has it as `LBL:literalIndex`, which this script removes with the other `LBL:` properties. `npm test` does the same comparison for the fixtures, in `test/test_cxfOtherTools.js`. Run it on G36 only: the elementary blocks of `CDL` have equations, which CXF doesn't record.
 
 The tests below check the translation of the S231 data itself. They don't use the source layout, which would give the original text whatever the translator does.
 

@@ -113,7 +113,7 @@ of the class to a node that is not defined (ER-3).
 | `inner-block` | The blocks inside of an instance of a composite block are not written. |
 | `unordered-values` | A parameter has several values, whose order JSON-LD doesn't define. |
 | `lost-attribute` | `S231_SSPC:finalAttribute` names an attribute whose value is not in the CXF. |
-| `literal-order` | The order of the literals of an enumeration is not in the S231 data. |
+| `literal-order` | The literals of an enumeration don't each have a different `LBL:literalIndex`, and S231 doesn't record their order. |
 | `missing-condition` | A conditional component has no condition. |
 | `inferred-type` | The type of a parameter is not recorded, so it is inferred. |
 
@@ -161,10 +161,10 @@ What another tool can write differently from this package:
   classes, are exported without a source layout, with a warning. Neither
   occurs in `Buildings.Controls.OBC` of Buildings 12.1.0
   (`test/roundtrip/byteIdentical.js`).
-- S231 doesn't record the order of the literals of an enumeration. Without
-  `LBL:sourceLayout`, they are written in the order of the nodes in the file,
-  which is alphabetical in the export of this package. This changes
-  `Integer(x)` and `x < y`.
+- S231 doesn't record the order of the literals of an enumeration, on which
+  `Integer(x)` and `x < y` depend. The export adds it as `LBL:literalIndex`.
+  Literals without it, as in the CXF of another tool, are written last, in the
+  order of the nodes in the file, with a `literal-order` warning.
 - An attribute of an array, such as `unit=fill("K", n)` or `each unit="K"`, is
   exported as the value of one element. Without `LBL:sourceLayout`, it is
   written with `each`. A `fill` of an expression, such as `fill(2*k, n)`, is

@@ -161,6 +161,20 @@ S231_SSPC:ConstantExtensionShape
   ] ;
 .
 
+LBL:EnumerationLiteralShape
+  a sh:NodeShape ;
+  sh:targetSubjectsOf LBL:literalIndex ;
+  rdfs:label "Enumeration literal shape" ;
+  rdfs:comment "SHACL shape for the LBL property on the literals of an S231:EnumerationDatatype" ;
+  sh:property [
+    sh:path LBL:literalIndex ;
+    rdfs:comment "Position of the literal in its enumeration, starting at 1" ;
+    sh:datatype xsd:integer ;
+    sh:minInclusive 1 ;
+    sh:maxCount 1 ;
+  ] ;
+.
+
 # ---------------------------------------------------------------------------
 # S231_SSPC RDF property declarations (proposed S231 standard extensions)
 # ---------------------------------------------------------------------------
@@ -245,4 +259,11 @@ LBL:uses
   rdfs:label "uses" ;
   rdfs:comment "Library that a class uses, with its version, as in the Modelica annotation uses, such as Buildings(version=12.1.0) with the version in quotes" ;
   rdfs:range xsd:string ;
+.
+
+LBL:literalIndex
+  a rdf:Property ;
+  rdfs:label "literal index" ;
+  rdfs:comment "Position of a literal in its enumeration, starting at 1, which is the value of Integer(x) in Modelica. S231 doesn't record the order of the literals." ;
+  rdfs:range xsd:integer ;
 .

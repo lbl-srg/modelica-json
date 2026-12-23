@@ -41,6 +41,7 @@ Properties that preserve Modelica/CDL syntax, annotations, and graphics needed f
 | `LBL:packageOrder` | `xsd:string` | package node | Content of `package.order` |
 | `LBL:version` | `xsd:string` | class node | Version of the library of the class, as the Modelica annotation `version` |
 | `LBL:uses` | `xsd:string` | class node | Each other library that the class uses, as the Modelica annotation `uses`, such as `Buildings(version="12.1.0")` |
+| `LBL:literalIndex` | `xsd:integer` | literals of an `S231:EnumerationDatatype` | Position of the literal in its enumeration, starting at 1, which is the value of `Integer(x)` |
 
 ### Source lines
 
