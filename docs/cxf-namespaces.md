@@ -101,7 +101,7 @@ retrieved from them. `LBL:hasSIType` keeps its name so that the translator
 writes the original declaration back. It is not needed if the exact path of the
 Modelica type does not have to be retrieved: without it, the declaration
 becomes `parameter Real len(quantity="Length", unit="m")`, which is equivalent
-(the `siTypes` rule of `CXF_LOSSES` in `lib/cdlEquivalence.js`).
+(the `siTypes` rule of `CXF_LOSSES` in `test/roundtrip/cdlEquivalence.js`).
 
 ---
 

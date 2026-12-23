@@ -16,21 +16,20 @@ layout out (`sourceLayout: false`):
 
 | File | Purpose |
 |---|---|
-| `../../lib/cdlEquivalence.js` | Decides whether two CDL sources are equivalent: it parses both, normalizes them into a canonical form, and compares the forms. |
+| `cdlEquivalence.js` | Decides whether two CDL sources are equivalent: it parses both, normalizes them into a canonical form, and compares the forms. |
 | `../test_roundtrip.js` | Tests the equivalence check, then the round trip of every fixture without the source layout. |
-| `cases/` | Handwritten sources used by the tests of the equivalence check. |
 | `compare.js` | Compares two files from the command line. |
 | `withoutLbl.js` | Compares the classes of a library after a round trip without any `LBL:` property. Run by hand. |
 | `../test_cxfOtherTools.js` | Translates CXF as another tool writes it: other forms of JSON-LD, and S231 data that this package doesn't export. |
 
-To set up the environment and run the tests, see `CLAUDE.md` at the root of
-the repository.
+The scripts that are run by hand need the versions of the Modelica Buildings
+Library and the Modelica Standard Library of `.travis.yml` in
+`MODELICAPATH`, as absolute paths.
 
 ## What "equivalent" means
 
-`lib/cdlEquivalence.js` documents its rules at the top. In short, it ignores:
+`cdlEquivalence.js` documents its rules at the top. In short, it ignores:
 
-- the annotations of the profile,
 - the order of declarations, modifications, annotation arguments and equations,
 - the direction of `connect`,
 - `Real a, b;` written as two declarations,
@@ -54,7 +53,7 @@ Two known limitations:
 Neither CDL nor the S231 part of CXF can be changed, so the translator
 works with the S231 data as it is. Where S231 doesn't record something, it can
 only be restored from `LBL:` properties, which the CXF of other tools doesn't
-have. These losses are named rules in `CXF_LOSSES`, and the profiles `fidelity` and `graphics` ignore all of them (`cxfLosses`). None of them changes
+have. These losses are named rules in `CXF_LOSSES`, all of which the profile `s231` ignores. None of them changes
 what a controller computes:
 
 | Rule | CXF drops | Example |
@@ -67,7 +66,7 @@ what a controller computes:
 | `classDescriptions` | the description of a class (not of an enumeration type) | `block Block1 "A block that instantiates nothing"` |
 | `constrainedComments` | the description and annotation of a declaration with `constrainedby` | `con ... constrainedby ...CivilTime "Replaceable block, ..."` in ReplaceableBlock |
 | `quantityKinds` | the `quantity`, of which only the QUDT quantity kind is kept, so it is compared by that kind | `quantity="PressureDifference"` becomes `quantitykind:Pressure` in ParameterWithAttributes |
-| `unrecordedAnnotations` | the annotations of the categories `documentation` (but `Documentation`), `dialog` and `toolHints` (`UNRECORDED_ANNOTATIONS`) | `Dialog(group="Gains")` in Parameter2, `defaultComponentName`, `uses` |
+| `unrecordedAnnotations` | the annotations for library management, dialogs and Modelica translators (`UNRECORDED_ANNOTATIONS`) | `Dialog(group="Gains")` in Parameter2, `defaultComponentName`, `uses` |
 | `componentDocumentation` | `Documentation` of a component (CXF keeps it for classes) | MisplacedInfoWithComponent |
 | `cdlEntries` | the `__cdl` entries that have no CXF property (`RECORDED_CDL_ENTRIES` lists those that do) | `__cdl(connection(hardwired=true), trend(...))` in MyController |
 | `connectionComments` | the description and annotation of a `connect` clause, such as its `Line`: CXF records only the two connectors (`S231:isConnectedTo`) | `connect(add2.y, y) annotation (Line(points={{12,0},{120,0}}, ...))` in MyController |
@@ -76,7 +75,7 @@ what a controller computes:
 
 A rule ignores exactly one kind of loss, wherever it occurs. Exempting whole
 fixtures would also hide any other difference in them. To see
-everything CXF loses, use `{ ...PROFILES.graphics, cxfLosses: [] }`. If you
+everything CXF loses, use `{ cxfLosses: [] }`. If you
 find a new loss, add a rule and a test for it in the `CXF_LOSSES` test of
 `test_roundtrip.js`. That test fails while a rule has no test.
 
@@ -85,24 +84,12 @@ not a loss. For example, the enumeration type of a parameter follows from its
 value (`...SimpleController.PI`), and whether something is a parameter follows
 from `S231:hasParameter`.
 
-### Profiles: what is removed
+### Profiles
 
-| Profile | Removes | Use |
+| Profile | Ignores | Use |
 |---|---|---|
-| `fidelity` | annotations in the `graphics` category | Everything CXF carries but the graphics. |
-| `graphics` | nothing | Everything CXF carries, including the `Placement` of the components and the `Icon` and `Diagram` of the class. |
-| `lossless` | nothing, and ignores no loss but `arrayConnections` | Everything the CXF of this package carries, without the source layout. |
-
-The annotation names in each category are in `ANNOTATION_CATEGORIES`. To
-change what is removed:
-
-- **A variant of a profile:** spread it, for example
-  `{ ...PROFILES.fidelity, stripAnnotations: annotationsIn('documentation') }`.
-- **Remove a new annotation:** add its name to a category.
-- **Add a profile:** add an entry to `PROFILES`. the tests name
-  the profile that they use.
-
-An annotation that is in no category is kept by every profile.
+| `s231` | all `CXF_LOSSES` | What the S231 data carries, graphics included. |
+| `lossless` | `arrayConnections` and `quantityKinds` | What the CXF of this package carries, without the source layout. |
 
 ## The translator
 
@@ -132,7 +119,7 @@ Notes on the CXF that the translator reads:
 
 ```bash
 npx mocha --timeout 120000 test/test_roundtrip.js     # this suite only
-node test/roundtrip/compare.js ORIGINAL.mo OTHER.mo [--profile fidelity] [--canonical]
+node test/roundtrip/compare.js ORIGINAL.mo OTHER.mo [--profile lossless] [--canonical]
 ```
 
 Difference paths look like `classes/MyController/.../composition/public/add2/...`.
@@ -147,19 +134,3 @@ CDL, whose equation section "can only contain connections and annotations"
 (CDL specification, section 7.9 Equations). CXF records only connect clauses,
 so the equation is lost. The fixture
 exists to test where the parser accepts a `Documentation` annotation.
-
-## Loop for an agent
-
-1. Run `npx mocha --timeout 120000 test/test_roundtrip.js` and pick the
-   simplest failing fixture. Start with the flat ones (`Block1`, `Parameter*`,
-   `MyController`), then conditional instances and arrays, then `extends`,
-   `replaceable` and `redeclare`.
-2. Make it pass in `lib/cxfToModelica.js`. Don't change `lib/cdlEquivalence.js`
-   to make a fixture pass: if the check is wrong, fix it in its own change,
-   with a test in the first part of `test_roundtrip.js`.
-3. If the information isn't in the CXF at all, confirm that in
-   `test/reference/cxf/`, then add a `CXF_LOSSES` rule with a test. Only do
-   that if the loss doesn't change what the controller computes. If it does,
-   stop and report it: the round trip can't be equivalent, and that decision
-   belongs to a person.
-4. Run the whole suite and the linter (`npm test`), then commit.

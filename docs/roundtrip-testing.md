@@ -39,24 +39,13 @@ node test/roundtrip/byteIdentical.js --package Buildings.Controls.OBC.CDL --json
   - have a constant of type `Modelica.Units.SI.Time` (7.4.3): `Utilities.PIDWithAutotuning.Relay.BaseClasses.TuningMonitor`;
   - use one of these: `G36.AHUs.SingleZone.VAV.Economizers.Controller`, `Utilities.PIDWithAutotuning.FirstOrderAMIGO`, `.Relay.ResponseProcess`, `.SystemIdentification.FirstOrderTimeDelay.ControlProcessModel`.
 
-`Buildings.Controls.OBC.ASHRAE.G36`: 117 class files, 49 `package.mo` and 49 `package.order` are identical (3 classes can't be exported, see above). The earlier count of 166 (2026-12-14) was these 117 classes and 49 packages.
+`Buildings.Controls.OBC.ASHRAE.G36`: 117 class files, 49 `package.mo` and 49 `package.order` are identical (3 classes can't be exported, see above).
 
-#### Recorded results (2026-12-18, Buildings master at `8646cbec`)
-
-The 10 classes above were reported in [modelica-buildings#4907](https://github.com/lbl-srg/modelica-buildings/issues/4907) and fixed in [modelica-buildings#4947](https://github.com/lbl-srg/modelica-buildings/pull/4947) (merged 2026-12-09 as `8646cbec`, not in a release yet). At that commit, **all 10 are exported and byte-identical**.
-
-The script was run once for each subpackage of `Buildings.Controls.OBC` and of `ASHRAE.G36`, as the export of the whole package stops at `G36.Plants.Chillers` (below). Without `Plants`: 182 class files, 69 `package.mo` and 69 `package.order` are identical, none differ, and no class is rejected.
-
-`G36.Plants.Chillers`, which 12.1.0 doesn't have, can't be exported on this branch: it connects single elements of arrays of blocks (`Cannot find instance halRes[1].y`), which needs [modelica-json#357](https://github.com/lbl-srg/modelica-json/pull/357). modelica-json master (`834ef25`), which has #357, exports its 103 files and rejects none. Their round trip has not been tested.
-
-The first run on `Buildings.Controls.OBC` found two problems of the translator, which are fixed:
-
-- It rejected the empty CXF of the CDL connectors, so that nothing could be translated. A file with an empty `@graph` now defines no class.
-- It dropped the `discrete` variables of `Buildings.Utilities.Time.CalendarTime`, which the export writes as nodes without an S231 type, so the translator took them for removed components. Their declaration is now copied from the source layout, with a warning, as the equations that have no S231 equivalent.
+The 10 classes were fixed in [modelica-buildings#4947](https://github.com/lbl-srg/modelica-buildings/pull/4947), which is not in a release yet. With it, all 10 are exported and byte-identical.
 
 ### Without any `LBL:` property (`test/roundtrip/withoutLbl.js`)
 
-The CXF of another tool has no `LBL:` property. This script removes them all from the CXF that `byteIdentical.js` exported, translates it, and compares each class with the library using `lib/cdlEquivalence.js`:
+The CXF of another tool has no `LBL:` property. This script removes them all from the CXF that `byteIdentical.js` exported, translates it, and compares each class with the library using `test/roundtrip/cdlEquivalence.js`:
 
 ```bash
 node test/roundtrip/byteIdentical.js --g36 --work DIR
@@ -67,17 +56,16 @@ Recorded results (2026-12-18, Buildings 12.1.0, `G36`, 166 CXF files): 160 are e
 
 The tests below check the translation of the S231 data itself. They don't use the source layout, which would give the original text whatever the translator does.
 
-## AST Equivalence Testing (`test/test_roundtrip.js`, `lib/cdlEquivalence.js`)
+## AST Equivalence Testing (`test/test_roundtrip.js`, `test/roundtrip/cdlEquivalence.js`)
 
-`lib/cdlEquivalence.js` parses both the original `.mo` file and the round-tripped `.mo` output into simplified JSON ASTs and normalizes syntactic differences (declaration order, grouped declarations, numeric literal formatting, dotted vs. nested modifications, canonical QUDT units, and qualified type names).
+`test/roundtrip/cdlEquivalence.js` parses both the original `.mo` file and the round-tripped `.mo` output into simplified JSON ASTs and normalizes syntactic differences (declaration order, grouped declarations, numeric literal formatting, dotted vs. nested modifications, canonical QUDT units, and qualified type names).
 
 ### Comparison Profiles (`PROFILES`)
 
-| Profile | Annotations stripped | `CXF_LOSSES` ignored | Purpose |
-|---|---|---|---|
-| `fidelity` | `graphics` | All | What `S231:` carries, but the graphics |
-| `graphics` | None | All | What `S231:` carries. Used for CXF without any `LBL:` property (`test/test_cxfOtherTools.js`, `withoutLbl.js`) |
-| `lossless` | None | `arrayConnections` only | What `S231:`, `S231_SSPC:` and `LBL:` carry, without the source layout (`test/test_roundtrip.js`) |
+| Profile | `CXF_LOSSES` ignored | Purpose |
+|---|---|---|
+| `s231` | All | What `S231:` carries. Used for CXF without any `LBL:` property (`test/test_cxfOtherTools.js`, `withoutLbl.js`) |
+| `lossless` | `arrayConnections`, `quantityKinds` | What `S231:`, `S231_SSPC:` and `LBL:` carry, without the source layout (`test/test_roundtrip.js`) |
 
 `FromModelica/MisplacedInfoWithEquation` is left out: it has an equation, which is not valid CDL (7.9) and which CXF doesn't record.
 
@@ -88,5 +76,5 @@ The tests below check the translation of the S231 data itself. They don't use th
 npx mocha --timeout 120000 test/test_roundtrip.js
 
 # Compare two Modelica files from the CLI
-node test/roundtrip/compare.js A.mo B.mo [--profile lossless|graphics|fidelity] [--canonical]
+node test/roundtrip/compare.js A.mo B.mo [--profile s231|lossless] [--canonical]
 ```

@@ -11,7 +11,6 @@
  * The normalization only removes what a profile says to remove, and only
  * forgets what does not change the meaning of a CDL class:
  *
- * - the annotations listed in the profile (see ANNOTATION_CATEGORIES),
  * - the file metadata that the parser adds (paths, checksum),
  * - the order of declarations, of modifications and of equations,
  * - the direction of connect clauses,
@@ -44,46 +43,12 @@
 
 const fs = require('fs')
 const path = require('path')
-const mj = require('./modelicaToJSON.js')
-const jq = require('./jsonquery.js')
-const expressionPrinter = require('../json2mo/expression.js')
-const qudt = require('./qudt.js')
-const { siTypeAttributes } = require('./modelicaSiTypes.js')
-const cr = require('./connectReference.js')
-
-/**
- * Annotations by category. A profile strips annotations by category, or by
- * name. An annotation that is in no category is kept by every built-in
- * profile; add it to a category to change that.
- */
-const ANNOTATION_CATEGORIES = Object.freeze({
-  // Graphical layout of the diagram and icon.
-  graphics: ['Placement', 'Line', 'Icon', 'Diagram'],
-  // Documentation and library management.
-  documentation: ['Documentation', 'DocumentationClass', 'preferredView', 'uses',
-    'version', 'versionDate', 'dateModified', 'revisionId', 'conversion'],
-  // Presentation in a graphical user interface.
-  dialog: ['Dialog', 'choices', 'choicesAllMatching', 'HideResult',
-    'defaultComponentName', 'defaultComponentPrefixes'],
-  // Hints to a Modelica translator, which do not change the results.
-  toolHints: ['Evaluate', 'Inline', 'InlineAfterIndexReduction', 'derivative', 'absoluteValue']
-})
-
-/**
- * Returns the names of the annotations in the given categories.
- *
- * @param {...string} categories - keys of ANNOTATION_CATEGORIES
- * @returns {Array<string>} the annotation names
- */
-function annotationsIn (...categories) {
-  return categories.flatMap((category) => {
-    const names = ANNOTATION_CATEGORIES[category]
-    if (names === undefined) {
-      throw new Error(`Unknown annotation category '${category}', expected one of: ${Object.keys(ANNOTATION_CATEGORIES).join(', ')}`)
-    }
-    return names
-  })
-}
+const mj = require('../../lib/modelicaToJSON.js')
+const jq = require('../../lib/jsonquery.js')
+const expressionPrinter = require('../../json2mo/expression.js')
+const qudt = require('../../lib/qudt.js')
+const { siTypeAttributes } = require('../../lib/modelicaSiTypes.js')
+const cr = require('../../lib/connectReference.js')
 
 /**
  * What the CDL-to-CXF translation of this package does not record, and that a
@@ -121,7 +86,7 @@ const CXF_LOSSES = Object.freeze({
   // stays different from Pressure.
   quantityKinds: 'the quantity of a variable, of which only the QUDT quantity kind is recorded',
   // CXF has no property for the annotations listed in UNRECORDED_ANNOTATIONS.
-  unrecordedAnnotations: 'the annotations of the categories documentation (but Documentation), dialog and toolHints',
+  unrecordedAnnotations: 'the annotations for library management, dialogs and Modelica translators, such as uses, Dialog and Evaluate',
   // CXF records Documentation of a class (S231:documentation), not of a component.
   componentDocumentation: 'the Documentation annotation of a component',
   // CXF records the __cdl entries listed in RECORDED_CDL_ENTRIES, and no other.
@@ -147,8 +112,12 @@ const CXF_LOSSES = Object.freeze({
 
 /** Annotations that CXF has no property for, see CXF_LOSSES.unrecordedAnnotations. */
 const UNRECORDED_ANNOTATIONS = Object.freeze([
-  ...annotationsIn('documentation').filter((name) => name !== 'Documentation'),
-  ...annotationsIn('dialog', 'toolHints')
+  // Documentation and library management
+  'DocumentationClass', 'preferredView', 'uses', 'version', 'versionDate', 'dateModified', 'revisionId', 'conversion',
+  // Presentation in a graphical user interface
+  'Dialog', 'choices', 'choicesAllMatching', 'HideResult', 'defaultComponentName', 'defaultComponentPrefixes',
+  // Hints to a Modelica translator, which do not change the results
+  'Evaluate', 'Inline', 'InlineAfterIndexReduction', 'derivative', 'absoluteValue'
 ])
 
 /** Entries of __cdl that CXF records, of a class and of a component; see CXF_LOSSES.cdlEntries. */
@@ -166,46 +135,19 @@ const ATTRIBUTES = new Set(['quantity', 'unit', 'displayUnit', 'min', 'max', 'st
 
 const SI_TYPE = /^Modelica\.(?:SIunits|Units\.SI)\.[A-Za-z_][A-Za-z0-9_]*$/
 
+/** Top-level keys that the parser adds, which are not part of the source. */
+const METADATA_KEYS = new Set(['modelicaFile', 'fullMoFilePath', 'checksum', 'order'])
+
 /**
- * Built-in comparison profiles. A profile is a plain object, so a variant is
- * made by spreading one: `{ ...PROFILES.fidelity, stripAnnotations: annotationsIn('documentation') }`
- * compares graphics too.
- *
- * - `stripAnnotations`: names of the annotations to remove.
- * - `metadataKeys`: top-level keys added by the parser, removed.
- * - `canonicalUnits`: compare units by the QUDT unit they map to.
- * - `qualifyTypeNames`: compare class names fully qualified.
- * - `cxfLosses`: keys of CXF_LOSSES to ignore.
+ * What a comparison ignores, as keys of CXF_LOSSES in `cxfLosses`. Another
+ * selection is an object such as `{ cxfLosses: [] }`, which ignores nothing.
  */
 const PROFILES = Object.freeze({
-  // Everything CXF carries but the graphics, which is all but the CXF_LOSSES and the graphics.
-  fidelity: Object.freeze({
-    stripAnnotations: annotationsIn('graphics'),
-    metadataKeys: ['modelicaFile', 'fullMoFilePath', 'checksum', 'order'],
-    canonicalUnits: true,
-    qualifyTypeNames: true,
-    cxfLosses: Object.keys(CXF_LOSSES)
-  }),
-  // Everything CXF carries, graphics included: the placement of the
-  // components, and the icon and diagram of the class.
-  graphics: Object.freeze({
-    stripAnnotations: [],
-    metadataKeys: ['modelicaFile', 'fullMoFilePath', 'checksum', 'order'],
-    canonicalUnits: true,
-    qualifyTypeNames: true,
-    cxfLosses: Object.keys(CXF_LOSSES)
-  }),
-  // Lossless round trip: all annotations, graphics, descriptions, and no CXF losses
-  // (units and quantities are compared canonically via QUDT). A connection of several
-  // array elements is compared element by element, as only LBL:sourceLayout has its slices.
-  lossless: Object.freeze({
-    stripAnnotations: [],
-    metadataKeys: ['modelicaFile', 'fullMoFilePath', 'checksum', 'order'],
-    canonicalUnits: true,
-    canonicalQuantities: true,
-    qualifyTypeNames: true,
-    cxfLosses: ['arrayConnections']
-  })
+  // What the S231 data carries, graphics included.
+  s231: Object.freeze({ cxfLosses: Object.keys(CXF_LOSSES) }),
+  // What the CXF of this package carries without the source layout, which alone has the
+  // slices of a connection. Quantities are always compared by their QUDT quantity kind.
+  lossless: Object.freeze({ cxfLosses: ['arrayConnections', 'quantityKinds'] })
 })
 
 const BUILTIN_TYPES = new Set(['Real', 'Integer', 'Boolean', 'String'])
@@ -294,18 +236,6 @@ function canonicalExpression (expression) {
 }
 
 /**
- * The name of an annotation entry of the simplified json: graphical
- * annotations are keyed by their name, the others carry a `name`.
- */
-function annotationName (entry) {
-  const em = entry?.element_modification_or_replaceable?.element_modification
-  if (!isPlainObject(em)) {
-    return undefined
-  }
-  return em.name ?? Object.keys(em)[0]
-}
-
-/**
  * Fully qualified name of a class referenced in a class of package `within`.
  *
  * A name is kept if it is a built-in type, or if its first part is a top-level
@@ -386,12 +316,9 @@ function normalizeValue (value, ctx) {
 function normalizeKey (key, value, ctx) {
   const options = ctx.options
   switch (key) {
-    case 'annotation': {
+    case 'annotation':
       // An annotation is a class modification, so it is keyed the same way.
-      const kept = (Array.isArray(value) ? value : [value])
-        .filter((entry) => !options.stripAnnotations.includes(annotationName(entry)))
-      return normalizeClassModification(kept, ctx)
-    }
+      return normalizeClassModification(Array.isArray(value) ? value : [value], ctx)
     case 'description_string':
       return String(value).replace(/\s+/g, ' ').trim()
     case 'expression':
@@ -406,12 +333,12 @@ function normalizeKey (key, value, ctx) {
       if (options.cxfLosses.includes('siTypes') && SI_TYPE.test(value)) {
         return 'Real'
       }
-      return options.qualifyTypeNames ? qualifyTypeName(value, ctx) : value
+      return qualifyTypeName(value, ctx)
     case 'name':
       // The class name of an extends clause, of a constraining clause, and of
       // a short class definition; the name of a modification is handled by
       // normalizeClassModification().
-      return options.qualifyTypeNames && ctx.nameIsType ? qualifyTypeName(value, ctx) : value
+      return ctx.nameIsType ? qualifyTypeName(value, ctx) : value
     case 'extends_clause':
     case 'constraining_clause':
       return normalizeValue(value, { ...ctx, nameIsType: true })
@@ -503,8 +430,8 @@ function normalizeClassModification (args, ctx) {
  * modification by the QUDT quantity kind that it maps to, if it maps to one.
  */
 function normalizeUnit (name, value, ctx) {
-  const isUnit = ctx.options.canonicalUnits && (name === 'unit' || name === 'displayUnit')
-  const isQuantity = (ctx.options.canonicalQuantities || ctx.options.cxfLosses.includes('quantityKinds')) && name === 'quantity'
+  const isUnit = name === 'unit' || name === 'displayUnit'
+  const isQuantity = name === 'quantity' && ctx.options.cxfLosses.includes('quantityKinds')
   if (!isUnit && !isQuantity) {
     return value
   }
@@ -927,13 +854,11 @@ function forgetCxfLosses (classDefinition, losses) {
  * Canonical form of the simplified json representation of a source.
  *
  * @param {object} json - simplified json, as returned by parseModelica()
- * @param {object} [profile=PROFILES.fidelity] - comparison profile; options
- *   missing from it are taken from PROFILES.fidelity. It may also have a
+ * @param {object} [options=PROFILES.s231] - what to ignore, see PROFILES. It may also have a
  *   `classExists(qualifiedName)` function, see qualifyTypeName().
  * @returns {object} canonical form
  */
-function normalize (json, profile = PROFILES.fidelity) {
-  const options = { ...PROFILES.fidelity, ...profile }
+function normalize (json, options = PROFILES.s231) {
   const unknownLosses = options.cxfLosses.filter((loss) => CXF_LOSSES[loss] === undefined)
   if (unknownLosses.length > 0) {
     throw new Error(`Unknown CXF loss ${unknownLosses.join(', ')}, expected one of: ${Object.keys(CXF_LOSSES).join(', ')}`)
@@ -952,7 +877,7 @@ function normalize (json, profile = PROFILES.fidelity) {
     out.classes[ident] = normalizeClassDefinition(cd, ctx)
   }
   for (const [key, value] of Object.entries(json)) {
-    if (key === 'within' || key === 'stored_class_definitions' || options.metadataKeys.includes(key)) {
+    if (key === 'within' || key === 'stored_class_definitions' || METADATA_KEYS.has(key)) {
       continue
     }
     const normalized = normalizeValue(value, ctx)
@@ -1021,29 +946,15 @@ function formatDiffs (diffs, { labels = ['original', 'round trip'], max = 25 } =
  *
  * @param {string} expectedText - the original source
  * @param {string} actualText - the source to check against it
- * @param {object} [profile=PROFILES.fidelity] - comparison profile
+ * @param {object} [profile=PROFILES.s231] - what to ignore, see PROFILES
  * @returns {{equivalent: boolean, diffs: Array, expected: object, actual: object}}
  *   the result, with the two canonical forms
  */
-function compareModelica (expectedText, actualText, profile = PROFILES.fidelity) {
+function compareModelica (expectedText, actualText, profile = PROFILES.s231) {
   const expected = normalize(parseModelica(expectedText), profile)
   const actual = normalize(parseModelica(actualText), profile)
   const diffs = diff(expected, actual)
   return { equivalent: diffs.length === 0, diffs, expected, actual }
 }
 
-module.exports = {
-  ANNOTATION_CATEGORIES,
-  CXF_LOSSES,
-  PROFILES,
-  annotationsIn,
-  classExistsBelow,
-  canonicalExpressionText,
-  compareModelica,
-  diff,
-  formatDiffs,
-  normalize,
-  parseModelica,
-  qualifyTypeName,
-  stableStringify
-}
+module.exports = { CXF_LOSSES, PROFILES, classExistsBelow, compareModelica, diff, formatDiffs, parseModelica, stableStringify }

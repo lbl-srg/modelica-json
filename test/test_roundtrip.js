@@ -2,7 +2,7 @@
 /**
  * CDL -> CXF -> CDL without the source layout: the CDL that is translated back
  * from the CXF reference of a fixture must be equivalent to the fixture, as
- * decided by lib/cdlEquivalence.js.
+ * decided by roundtrip/cdlEquivalence.js.
  *
  * The first part tests the equivalence check itself. That the round trip with
  * the source layout is byte-identical (EQ-1 of lbl-srg/obc#174) is tested in
@@ -14,7 +14,7 @@ const mo = require('mocha')
 const fs = require('fs')
 const path = require('path')
 const glob = require('glob')
-const eq = require('../lib/cdlEquivalence.js')
+const eq = require('./roundtrip/cdlEquivalence.js')
 const translator = require('../lib/cxfToModelica.js')
 
 const testDir = __dirname
@@ -61,99 +61,57 @@ function assertDifferent (expectedText, actualText, pattern, profile) {
 
 const block = (body) => `within P;\nblock B\n${body}\nend B;\n`
 
-mo.describe('lib/cdlEquivalence.js', function () {
-  mo.describe('ignores what does not change a class', function () {
-    const original = read('FromModelica/MyController.mo')
-    const rewritten = read('roundtrip/cases/MyControllerRewritten.mo')
+mo.describe('roundtrip/cdlEquivalence.js', function () {
+  const nothing = { cxfLosses: [] }
 
-    mo.it('graphics, order, connection direction and qualified names', function () {
-      assertEquivalent(original, rewritten, eq.PROFILES.fidelity)
-    })
-    mo.it('but descriptions and non-graphical annotations are compared', function () {
-      assertDifferent(original, mutate(rewritten, /"Real input 1"/, '"Input"'), /description_string/)
-      assertDifferent(original, mutate(rewritten, /__cdl\(controlledDevice="My Device", /, '__cdl('), /controlledDevice/)
-    })
-    mo.it('dotted modifications', function () {
-      const text = read('FromModelica/VariableModification.mo')
-      const dotted = mutate(text, /u\(final unit="K", displayUnit="degC"\),/, 'u.displayUnit="degC", final u.unit="K",')
-      assertEquivalent(text, dotted)
-    })
-    mo.it('unit spellings that map to the same QUDT unit', function () {
-      const text = read('FromModelica/ParameterWithValidUnits.mo')
-      assertEquivalent(text, mutate(text, /unit="1\/s"/, 'unit="s-1"'))
-    })
-    mo.it('grouped declarations', function () {
-      assertEquivalent(
-        block('  parameter Real a = 1;\n  parameter Real b = 2;'),
-        block('  parameter Real b = 2, a = 1;'))
-    })
-    mo.it('the order of arguments of a repeated name', function () {
-      const text = block('  parameter Real k = 1;\n  annotation(__cdl(propagate(instance="a", generatePointlist=true), propagate(instance="b", generatePointlist=false)));')
-      assertEquivalent(text, mutate(text, /\(propagate\((.*)\), propagate\((.*)\)\)\)/, '(propagate($2), propagate($1)))'), { ...eq.PROFILES.fidelity, cxfLosses: [] })
-    })
-    mo.it('whitespace and the spelling of numeric literals', function () {
-      assertEquivalent(
-        block('  parameter Real k = 1e3*(x +1);\n  parameter Real x = 0.50;'),
-        block('  parameter Real k=1000.0 * ( x+1 );\n  parameter Real x=5e-1;'))
-      assertEquivalent(block('  parameter Real k = +0.25;'), block('  parameter Real k = 0.25;'))
-      assertDifferent(block('  parameter Real k = -0.25;'), block('  parameter Real k = 0.25;'), /k\//)
-    })
+  mo.describe('ignores what does not change a class', function () {
+    const cases = {
+      'the order of declarations and equations, the direction of connections, and relative class names': [
+        'within A.B;\nblock C\n  D d;\n  A.B.E e;\nequation\n  connect(d.y, e.u);\n  connect(e.y, d.u);\nend C;\n',
+        'within A.B;\nblock C\n  A.B.E e;\n  A.B.D d;\nequation\n  connect(d.u, e.y);\n  connect(d.y, e.u);\nend C;\n',
+        { classExists: (name) => ['A.B.D', 'A.B.E'].includes(name) }],
+      'dotted modifications': [block('  Q.C c(u(final unit="K", displayUnit="degC"));'), block('  Q.C c(u.displayUnit="degC", final u.unit="K");')],
+      'unit spellings that map to the same QUDT unit': [block('  parameter Real k(unit="1/s");'), block('  parameter Real k(unit="s-1");')],
+      'grouped declarations': [block('  parameter Real a = 1;\n  parameter Real b = 2;'), block('  parameter Real b = 2, a = 1;')],
+      'the order of arguments of a repeated name': [
+        block('  annotation(__cdl(propagate(instance="a", generatePointlist=true), propagate(instance="b", generatePointlist=false)));'),
+        block('  annotation(__cdl(propagate(instance="b", generatePointlist=false), propagate(instance="a", generatePointlist=true)));')],
+      'whitespace and the spelling of numeric literals': [
+        block('  parameter Real k = 1e3*(x +1);\n  parameter Real x = +0.50;'),
+        block('  parameter Real k=1000.0 * ( x+1 );\n  parameter Real x=5e-1;')]
+    }
+    for (const [name, [a, b, options]] of Object.entries(cases)) {
+      mo.it(name, function () { assertEquivalent(a, b, { ...nothing, ...options }) })
+    }
   })
 
-  mo.describe('detects what changes a class', function () {
+  mo.describe('detects what changes a class, under every profile', function () {
     const myController = read('FromModelica/MyController.mo')
     const conditional = read('FromModelica/ConditionalBlock.mo')
     const variableModification = read('FromModelica/VariableModification.mo')
     const extendsClause = read('FromModelica/ExtendsClause_1.mo')
-
-    mo.it('a missing connection', function () {
-      assertDifferent(myController, mutate(myController, /connect\(u2, subCon2\.u\)[^;]*;/, ''), /equations/)
-    })
-    mo.it('a connection to another connector', function () {
-      assertDifferent(myController, mutate(myController, /connect\(u2, subCon1\.u\)/, 'connect(u1, subCon1.u)'), /equations/)
-    })
-    mo.it('an instance of another class', function () {
-      assertDifferent(myController, mutate(myController, /Reals\.Add add2/, 'Reals.Subtract add2'), /add2\/component_clause\/type_specifier/)
-    })
-    mo.it('a missing condition of a conditional instance', function () {
-      assertDifferent(conditional, mutate(conditional, / if not enaBlo/, ''), /abs\/component_clause\/component\/condition_attribute/)
-    })
-    mo.it('another parameter value', function () {
-      assertDifferent(conditional, mutate(conditional, /enaBlo = true/, 'enaBlo = false'), /enaBlo\/.*expression/)
-    })
-    mo.it('a missing final prefix of a modification, which CXF records', function () {
-      assertDifferent(extendsClause, mutate(extendsClause, /gain\(final k=k\)/, 'gain(k=k)'), /gain\/.*\/k\/final/)
-    })
-    mo.it('another unit', function () {
-      assertDifferent(variableModification, mutate(variableModification, /u\(final unit="K"/, 'u(final unit="degC"'), /\/unit\/modification\/expression/)
-    })
-    mo.it('another modification of an extends clause', function () {
-      assertDifferent(extendsClause, mutate(extendsClause, /k=2,/, 'k=3,'), /extends Buildings\.Controls\.OBC\.CDL\.Reals\.PID\/.*\/k\//)
-    })
-    mo.it('a protected element made public', function () {
-      assertDifferent(extendsClause, mutate(extendsClause, /\nprotected\n/, '\n'), /(public|protected)\/ARound/)
-    })
-    mo.it('another numeric literal', function () {
-      assertDifferent(block('  parameter Integer n = 2;'), block('  parameter Integer n = 20;'), /n\/.*expression/)
-    })
-    mo.it('another argument of a repeated name', function () {
-      const text = block('  parameter Real k = 1;\n  annotation(__cdl(propagate(instance="a", generatePointlist=true), propagate(instance="b", generatePointlist=true)));')
-      assertDifferent(text, mutate(text, /instance="a"/, 'instance="c"'), /propagate/, { ...eq.PROFILES.fidelity, cxfLosses: [] })
-    })
-    mo.it('a pressure difference made an absolute pressure, under every built-in profile', function () {
-      // CXF records PressureDifference with qudt:isDeltaQuantity true. CDL
-      // needs it: a removed input with unit="Pa" defaults to 0 Pa for a
-      // PressureDifference and 101325 Pa otherwise (CDL specification, 7.7.4).
-      const text = block('  Buildings.Controls.OBC.CDL.Interfaces.RealInput dp(final unit="Pa", final quantity="PressureDifference") if have_dp;\n  parameter Boolean have_dp = true;')
-      for (const profile of Object.values(eq.PROFILES)) {
-        assertDifferent(text, mutate(text, /"PressureDifference"/, '"Pressure"'), /dp\/.*\/quantity\//, profile)
-      }
-    })
-    mo.it('an unknown annotation, under every built-in profile', function () {
-      for (const profile of Object.values(eq.PROFILES)) {
-        assertDifferent(block('  parameter Real k = 1 annotation(__vendor(x=1));'), block('  parameter Real k = 1;'), /__vendor/, profile)
-      }
-    })
+    const pressure = block('  Buildings.Controls.OBC.CDL.Interfaces.RealInput dp(final unit="Pa", final quantity="PressureDifference");')
+    const cases = {
+      'a missing connection': [myController, /connect\(u2, subCon2\.u\)[^;]*;/, '', /equations/],
+      'a connection to another connector': [myController, /connect\(u2, subCon1\.u\)/, 'connect(u1, subCon1.u)', /equations/],
+      'an instance of another class': [myController, /Reals\.Add add2/, 'Reals.Subtract add2', /add2\/component_clause\/type_specifier/],
+      'another description': [myController, /"Real input 1"/, '"Input"', /description_string/],
+      'another placement': [myController, /extent=\{\{-10,-10\},\{10,10\}\}/, 'extent={{-10,-12},{10,8}}', /add2\/.*Placement/],
+      'a missing condition of a conditional instance': [conditional, / if not enaBlo/, '', /abs\/component_clause\/component\/condition_attribute/],
+      'another parameter value': [conditional, /enaBlo = true/, 'enaBlo = false', /enaBlo\/.*expression/],
+      'a missing final prefix of a modification': [extendsClause, /gain\(final k=k\)/, 'gain(k=k)', /gain\/.*\/k\/final/],
+      'another modification of an extends clause': [extendsClause, /k=2,/, 'k=3,', /extends Buildings\.Controls\.OBC\.CDL\.Reals\.PID\/.*\/k\//],
+      'a protected element made public': [extendsClause, /\nprotected\n/, '\n', /(public|protected)\/ARound/],
+      'another unit': [variableModification, /u\(final unit="K"/, 'u(final unit="degC"', /\/unit\/modification\/expression/],
+      // A removed input with unit="Pa" defaults to 0 Pa for a PressureDifference and to 101325 Pa otherwise (CDL specification, 7.7.4).
+      'a pressure difference made an absolute pressure': [pressure, /"PressureDifference"/, '"Pressure"', /dp\/.*\/quantity\//],
+      'an unknown annotation': [block('  parameter Real k = 1 annotation(__vendor(x=1));'), / annotation\(__vendor\(x=1\)\)/, '', /__vendor/]
+    }
+    for (const [name, [text, pattern, replacement, difference]] of Object.entries(cases)) {
+      mo.it(name, function () {
+        for (const profile of Object.values(eq.PROFILES)) assertDifferent(text, mutate(text, pattern, replacement), difference, profile)
+      })
+    }
   })
 
   // Connections of array elements, as in IndexedArrayConnections.mo of
@@ -171,7 +129,6 @@ mo.describe('lib/cdlEquivalence.js', function () {
     '  connect(gai.y, yGai);')
 
   mo.describe('ignores what CXF does not record, unless the profile says otherwise', function () {
-    const noLosses = { ...eq.PROFILES.graphics, cxfLosses: [] }
     const cases = {
       finalOnAttributes: [
         read('FromModelica/VariableModification.mo'),
@@ -235,51 +192,31 @@ mo.describe('lib/cdlEquivalence.js', function () {
     as.deepStrictEqual(Object.keys(cases).sort(), Object.keys(eq.CXF_LOSSES).sort(), 'every CXF loss has a test')
     for (const [loss, [text, change, pattern]] of Object.entries(cases)) {
       mo.it(loss, function () {
-        assertEquivalent(text, change(text), eq.PROFILES.fidelity)
-        assertDifferent(text, change(text), pattern, noLosses)
+        assertEquivalent(text, change(text))
+        assertDifferent(text, change(text), pattern, nothing)
       })
     }
     mo.it('arrayConnections expands the connections as the export does', function () {
       const elements = (t) => mutate(t, /connect\(con\[1, :\]\.y, y\);/,
         'connect(con[1,1].y, y[1]);\n  connect(con[1,2].y, y[2]);\n  connect(con[1,3].y, y[3]);')
       // Elements paired differently are a different class.
-      assertDifferent(arrays, mutate(elements(arrays), /con\[1,2\]\.y, y\[2\]/, 'con[1,2].y, y[3]'), /equations/, eq.PROFILES.fidelity)
-      assertDifferent(arrays, mutate(elements(arrays), /\n {2}connect\(con\[1,3\]\.y, y\[3\]\);/, ''), /equations/, eq.PROFILES.fidelity)
+      assertDifferent(arrays, mutate(elements(arrays), /con\[1,2\]\.y, y\[2\]/, 'con[1,2].y, y[3]'), /equations/)
+      assertDifferent(arrays, mutate(elements(arrays), /\n {2}connect\(con\[1,3\]\.y, y\[3\]\);/, ''), /equations/)
       // The size n is a parameter that is not final, so the export keeps
       // connect(u, gai.u) as written, and so does the comparison.
       const uElements = mutate(arrays, /connect\(u, gai\.u\);/, 'connect(u[1], gai[1].u);\n  connect(u[2], gai[2].u);')
-      assertDifferent(arrays, uElements, /equations/, eq.PROFILES.fidelity)
+      assertDifferent(arrays, uElements, /equations/)
       // With n final, the export writes one connection per element.
       const final = (t) => mutate(t, /parameter Integer n = 2;/, 'final parameter Integer n = 2;')
-      assertEquivalent(final(arrays), final(uElements), eq.PROFILES.fidelity)
+      assertEquivalent(final(arrays), final(uElements))
     })
     mo.it('only the losses that exist', function () {
       as.throws(() => eq.compareModelica(block(''), block(''), { cxfLosses: ['siType'] }), /Unknown CXF loss siType/)
     })
   })
 
-  mo.describe('profiles', function () {
-    mo.it('graphics compares the graphics, which the others do not', function () {
-      const original = read('FromModelica/MyController.mo')
-      const rewritten = read('roundtrip/cases/MyControllerRewritten.mo')
-      assertDifferent(original, rewritten, /Placement/, eq.PROFILES.graphics)
-      // The lines of the connections are a CXF loss, see connectionComments.
-      assertDifferent(original, rewritten, /Line/, { ...eq.PROFILES.graphics, cxfLosses: [] })
-      const moved = mutate(original, /extent=\{\{-10,-10\},\{10,10\}\}/, 'extent={{-10,-12},{10,8}}')
-      assertDifferent(original, moved, /add2\/.*Placement/, eq.PROFILES.graphics)
-      assertEquivalent(original, moved, eq.PROFILES.fidelity)
-      assertDifferent(original, mutate(original, /Text\(\n\s*lineColor=\{0,0,255\}/, 'Text(\n lineColor={0,0,254}'), /Icon/, eq.PROFILES.graphics)
-    })
-    mo.it('are built from annotation categories, which must exist', function () {
-      as.deepStrictEqual(eq.annotationsIn('graphics'), ['Placement', 'Line', 'Icon', 'Diagram'])
-      as.throws(() => eq.annotationsIn('graphic'), /Unknown annotation category 'graphic'/)
-    })
-  })
-
-  mo.describe('parsing', function () {
-    mo.it('throws on a syntax error instead of recovering from it', function () {
-      as.throws(() => eq.parseModelica(block('  parameter Real k = 1\n  parameter Real j = 2;')), /syntax errors/)
-    })
+  mo.it('throws on a syntax error instead of recovering from it', function () {
+    as.throws(() => eq.parseModelica(block('  parameter Real k = 1\n  parameter Real j = 2;')), /syntax errors/)
   })
 })
 
@@ -301,6 +238,8 @@ mo.describe('CDL -> CXF -> CDL without the source layout is lossless', function 
 })
 
 mo.describe('lib/cxfToModelica.js', function () {
+  const plain = { autoLayout: false, connectionLines: false }
+
   // CXF stores a string value without its quotes, and doesn't record the type
   // of a parameter that is set in a modification of a component. The CXF of
   // the component's class, here CXF-Core.jsonld, gives that type.
@@ -320,7 +259,7 @@ mo.describe('lib/cxfToModelica.js', function () {
 
   mo.it('quotes a String set in a modification of a component, given the CXF of its class', function () {
     const library = [JSON.parse(read('reference/cxf-core/CXF-Core.jsonld'))]
-    assertEquivalent(original, translator.cxfToModelica(cxf, { library }), eq.PROFILES.fidelity)
+    assertEquivalent(original, translator.cxfToModelica(cxf, { ...plain, library }))
   })
   mo.it('does not know that it is a String without the CXF of its class', function () {
     as.ok(translator.cxfToModelica(cxf).includes('final message = Above 10%, the fan is on!'))
@@ -338,7 +277,7 @@ mo.describe('lib/cxfToModelica.js', function () {
         { '@id': 'ex:P.B.u', '@type': 'S231:RealInput', 'S231:label': 'u', 'S231:description': 'Input', 'S231:conditionalExpression': `venStd == ${enumType}.California_Title_24` }
       ]
     }
-    assertEquivalent(original, translator.cxfToModelica(enumCxf), eq.PROFILES.fidelity)
+    assertEquivalent(original, translator.cxfToModelica(enumCxf, plain))
   })
   mo.it('takes the type of an enumeration parameter without a value from a binding to a component', function () {
     const original = `within P;\nblock B\n  parameter ${enumType} venStd "Standard";\n` +
@@ -357,7 +296,7 @@ mo.describe('lib/cxfToModelica.js', function () {
         { '@id': 'ex:P.B.c.std', 'S231:isFinal': true, 'S231:value': 'venStd' }
       ]
     }
-    assertEquivalent(original, translator.cxfToModelica(enumCxf, { library }), eq.PROFILES.fidelity)
+    assertEquivalent(original, translator.cxfToModelica(enumCxf, { ...plain, library }))
     as.ok(translator.cxfToModelica(enumCxf).includes('parameter Real venStd'), 'without the library, the type is unknown')
   })
 
@@ -397,7 +336,7 @@ mo.describe('lib/cxfToModelica.js', function () {
         { '@id': `${ex}P.B.mul%5B1%5D.y`, '@type': 'S231:RealOutput', 'S231:isConnectedTo': { '@id': `${ex}P.B.y%5B1%5D` } }
       ]
     }
-    assertEquivalent(original, translator.cxfToModelica(arrayCxf), eq.PROFILES.fidelity)
+    assertEquivalent(original, translator.cxfToModelica(arrayCxf, plain))
   })
 
   // CXF doesn't record `each`, which a scalar modification of an array of
@@ -442,7 +381,7 @@ mo.describe('lib/cxfToModelica.js', function () {
         ...component('gaiArr', 'ks')
       ]
     }
-    assertEquivalent(original, translator.cxfToModelica(eachCxf), eq.PROFILES.fidelity)
+    assertEquivalent(original, translator.cxfToModelica(eachCxf, plain))
   })
 
   mo.describe('S231 schema validation', function () {

@@ -93,11 +93,11 @@ mo.describe('json2mo/graphic.js', function () {
   mo.it('prints the Placements of a class so that they parse and are unchanged', function () {
     const fs = require('fs')
     const path = require('path')
-    const eq = require('../lib/cdlEquivalence.js')
+    const eq = require('./roundtrip/cdlEquivalence.js')
     const storedDefinition = require('../json2mo/storedDefinition.js')
     const json = JSON.parse(fs.readFileSync(path.join(__dirname, 'reference', 'json', 'FromModelica', 'MyController.json'), 'utf8'))
     const original = fs.readFileSync(path.join(__dirname, 'FromModelica', 'MyController.mo'), 'utf8')
-    const result = eq.compareModelica(original, storedDefinition.parse(json, false), eq.PROFILES.graphics)
+    const result = eq.compareModelica(original, storedDefinition.parse(json, false))
     as.ok(result.equivalent, eq.formatDiffs(result.diffs))
   })
 })

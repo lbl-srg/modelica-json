@@ -6,35 +6,22 @@
  *
  * The script reads the CXF that byteIdentical.js exported, removes every LBL:
  * property, translates it with lib/cxfToModelica.js, and compares the result
- * with the file of the library with lib/cdlEquivalence.js. It exits with 1 if
+ * with the file of the library with cdlEquivalence.js. It exits with 1 if
  * a class differs by more than the order of the literals of an enumeration,
  * which S231 doesn't record.
  *
  * Usage (MODELICAPATH must hold Buildings and the Modelica Standard Library):
  *
  *   node test/roundtrip/byteIdentical.js --g36 --work DIR
- *   node test/roundtrip/withoutLbl.js DIR/cxf [--profile fidelity]
+ *   node test/roundtrip/withoutLbl.js DIR/cxf
  */
 const fs = require('fs')
 const path = require('path')
-const eq = require('../../lib/cdlEquivalence.js')
+const eq = require('./cdlEquivalence.js')
 const { cxfToModelicaWithWarnings } = require('../../lib/cxfToModelica.js')
 const { findCxfFiles } = require('../../lib/cxfPackage.js')
 
 const CXF_CORE = path.join(__dirname, '..', '..', 'CXF-Core.jsonld')
-
-function parseArgs (argv) {
-  const opts = { directory: null, profile: 'graphics' }
-  for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--profile') opts.profile = argv[++i]
-    else if (!argv[i].startsWith('--') && opts.directory === null) opts.directory = argv[i]
-    else throw new Error(`Unknown option ${argv[i]}`)
-  }
-  if (opts.directory === null || eq.PROFILES[opts.profile] === undefined) {
-    throw new Error(`Usage: withoutLbl.js DIR [--profile ${Object.keys(eq.PROFILES).join('|')}]`)
-  }
-  return opts
-}
 
 function withoutLbl (value) {
   if (Array.isArray(value)) return value.map(withoutLbl)
@@ -54,9 +41,10 @@ function sortLiterals (json) {
 }
 
 function main () {
-  const { directory, profile } = parseArgs(process.argv.slice(2))
+  const directory = process.argv[2]
+  if (process.argv.length !== 3) throw new Error('Usage: withoutLbl.js DIR')
   const roots = (process.env.MODELICAPATH ?? '').split(path.delimiter).filter(Boolean).map((p) => path.resolve(p))
-  const options = { ...eq.PROFILES[profile], classExists: eq.classExistsBelow(roots) }
+  const options = { ...eq.PROFILES.s231, classExists: eq.classExistsBelow(roots) }
   const files = findCxfFiles(directory)
   const documents = files.map((file) => withoutLbl(JSON.parse(fs.readFileSync(file, 'utf8'))))
   const library = [JSON.parse(fs.readFileSync(CXF_CORE, 'utf8')), ...documents]
@@ -87,7 +75,7 @@ function main () {
       console.log(`FAILED  ${name}: ${err.message}`)
     }
   })
-  console.log(`\n${files.length} CXF files, profile ${profile}: ${count.equivalent} equivalent, ${count.order} differ only by the order ` +
+  console.log(`\n${files.length} CXF files: ${count.equivalent} equivalent, ${count.order} differ only by the order ` +
     `of the literals of an enumeration, ${count.differs} differ or failed, ${count.skipped} skipped (no source)`)
   console.log(`Warnings: ${[...warnings].map(([code, n]) => `${code} ${n}`).join(', ') || 'none'}`)
   process.exitCode = count.differs > 0 || count.equivalent === 0 ? 1 : 0

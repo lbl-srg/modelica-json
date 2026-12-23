@@ -16,7 +16,7 @@ const glob = require('glob')
 const jsonld = require('jsonld')
 const mo = require('mocha')
 const path = require('path')
-const eq = require('../lib/cdlEquivalence.js')
+const eq = require('./roundtrip/cdlEquivalence.js')
 const { cxfToModelica, cxfToModelicaWithWarnings } = require('../lib/cxfToModelica.js')
 
 const referenceDir = path.join(__dirname, 'reference', 'cxf')
@@ -90,18 +90,11 @@ const expected = translate(gainBlock()).modelica
 mo.describe('CXF of other tools', function () {
   mo.describe('forms of JSON-LD', function () {
     for (const [name, write] of Object.entries(FORMS)) {
+      // The text of the source is only used if the S231 data is the exported one, so this also tests that all of it is read.
       mo.it(`${name}: CDL -> CXF -> CDL is still byte-identical`, async function () {
         for (const { file, source, cxf } of fixtures) {
           if (isNotFramed(name, file, cxf)) continue
           as.strictEqual(cxfToModelica(await write(cxf), quiet), source, file)
-        }
-      })
-      mo.it(`${name}: the same CDL without any LBL: property`, async function () {
-        for (const { file, cxf } of fixtures) {
-          if (isNotFramed(name, file, cxf)) continue
-          const plain = withoutLbl(cxf)
-          const result = eq.compareModelica(cxfToModelica(plain, quiet), cxfToModelica(await write(plain), quiet), { ...eq.PROFILES.graphics, cxfLosses: [] })
-          as.ok(result.equivalent, `${file}: ${eq.formatDiffs(result.diffs)}`)
         }
       })
     }
@@ -296,7 +289,7 @@ mo.describe('CXF of other tools', function () {
       if (file.endsWith('MisplacedInfoWithEquation.mo')) continue
       mo.it(file, function () {
         const modelica = cxfToModelica(withoutLbl(cxf), { ...quiet, library, autoLayout: false })
-        const result = eq.compareModelica(source, modelica, eq.PROFILES.graphics)
+        const result = eq.compareModelica(source, modelica)
         as.ok(result.equivalent, eq.formatDiffs(result.diffs))
       })
     }

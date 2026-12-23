@@ -6,7 +6,7 @@ Documentation for the bidirectional translation between Modelica/CDL and CXF (JS
 
 - [CXF Namespaces & Schema Extensions](cxf-namespaces.md) — The `S231`, `S231_SSPC`, `LBL`, and `qudt` namespaces, `lib/s231ClassesProperties.ttl`, and `lib/s231ClassesProperties-ext.ttl`.
 - [CXF-to-CDL Translator](cxf-to-cdl-translation.md) — How to translate CXF to CDL from the command line, packages and the classes they use, the byte-identical round trip, and validation, errors and warnings.
-- [Round-Trip Testing](roundtrip-testing.md) — The byte-identical round trip, and the equivalence check (`lib/cdlEquivalence.js`) of what is translated from the S231 data.
+- [Round-Trip Testing](roundtrip-testing.md) — The byte-identical round trip, and the equivalence check (`test/roundtrip/cdlEquivalence.js`) of what is translated from the S231 data.
 
 ## Related Files
 

@@ -76,7 +76,7 @@ function findLibrary (top) {
   const entries = (process.env.MODELICAPATH ?? '').split(path.delimiter).filter(Boolean).map((p) => path.resolve(p))
   const root = entries.find((dir) => fs.existsSync(path.join(dir, top, 'package.mo')))
   if (root === undefined) {
-    console.error(`${top} is not in MODELICAPATH (${process.env.MODELICAPATH ?? 'not set'}). See CLAUDE.md.`)
+    console.error(`${top} is not in MODELICAPATH (${process.env.MODELICAPATH ?? 'not set'}).`)
     process.exit(2)
   }
   return root

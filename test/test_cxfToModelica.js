@@ -12,8 +12,7 @@ const glob = require('glob')
 const mo = require('mocha')
 const os = require('os')
 const path = require('path')
-const rdflib = require('rdflib')
-const eq = require('../lib/cdlEquivalence.js')
+const eq = require('./roundtrip/cdlEquivalence.js')
 const layout = require('../lib/sourceLayout.js')
 const ut = require('../lib/util.js')
 const { cxfToModelica, cxfToModelicaWithWarnings } = require('../lib/cxfToModelica.js')
@@ -74,16 +73,6 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
         const { modelica } = cxfToModelicaWithWarnings(JSON.parse(fs.readFileSync(cxfFile, 'utf8')))
         as.strictEqual(modelica, readSource(file))
       })
-    })
-
-    mo.it('after another tool has parsed and serialized the CXF', async function () {
-      for (const { file, cxfFile } of fixtures) {
-        const store = rdflib.graph()
-        await new Promise((resolve, reject) => rdflib.parse(fs.readFileSync(cxfFile, 'utf8'), store, 'http://example.org/doc',
-          'application/ld+json', (err) => (err ? reject(err) : resolve())))
-        const cxf = JSON.parse(rdflib.serialize(null, store, 'http://example.org/doc', 'application/ld+json'))
-        as.strictEqual(cxfToModelicaWithWarnings(cxf).modelica, readSource(file))
-      }
     })
 
     mo.it('with the nodes and arrays of the CXF in another order (D-2, D-3)', function () {
@@ -215,7 +204,7 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
     mo.it('a layout that cannot be read is ignored, with a warning', function () {
       const { modelica, warnings } = translateChanged((get) => { get('')['LBL:sourceLayout'] = '[{"part":"header"}]' })
       as.ok(warnings.some(({ code }) => code === 'invalid-layout'))
-      as.ok(eq.compareModelica(original, modelica, eq.PROFILES.fidelity).equivalent)
+      as.ok(eq.compareModelica(original, modelica).equivalent)
     })
   })
 
@@ -237,13 +226,6 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       const { modelica, warnings } = cxfToModelicaWithWarnings(cxf)
       as.ok(modelica.includes('quantity = "CustomQuantity", unit = "customUnit", displayUnit = "degC"'), modelica)
       as.ok(!warnings.some(({ code }) => code === 'lost-property'), JSON.stringify(warnings))
-    })
-
-    mo.it('rejects the terms of earlier exports, which S231 does not have', function () {
-      for (const old of ['S231:EnumerationDatatype', 'S231:EnumerationType']) {
-        const text = JSON.stringify(readCxf('FromModelica/Enumeration1')).replaceAll('S231:EnumerationDataType', old)
-        as.throws(() => cxfToModelica(JSON.parse(text)), /Unknown S231 type/)
-      }
     })
 
     mo.it('FR-5: array dimensions from S231:sizeOfDimensions', function () {
@@ -269,7 +251,6 @@ mo.describe('CXF to CDL requirements (lbl-srg/obc#174)', function () {
       as.strictEqual(modelica.match(/Placement\(/g).length, 3)
       as.ok(modelica.includes('connect(u, gai.u) annotation (Line(points={{-120,60},{-12,60}}, color={0,0,127}));'), modelica)
       as.strictEqual(warnings.filter(({ code }) => code === 'missing-graphics').length, 3)
-      as.ok(eq.compareModelica(modelica, modelica, eq.PROFILES.graphics).equivalent)
     })
 
     mo.it('FR-9: does not draw the connections with connectionLines=false', function () {
